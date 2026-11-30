@@ -77,6 +77,14 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
     ［適用］で反映する他のタブとはタブ単位で分け、［適用］・［キャンセル］の対象にしない
 - 標準の枠は消してある（`WindowStyle="None"` ＋ `WindowChrome`）。移動・最大化・最小化・閉じるは自前。
   ウィンドウの大きさは `settings.json` に覚える
+- 自前の最大化ボタンに乗せると、Windows 11 のスナップレイアウトが出る（`Views/SnapLayout.cs`）。Windows は `WM_NCHITTEST` に `HTMAXBUTTON` と答えた場所を最大化ボタンとみなして一覧を出すので、窓の手続きに割り込み、ボタンの上ではそう答える。
+  - `HTMAXBUTTON` と答えた場所は非クライアント領域になり、WPF にマウスの入力が届かない。マウスでは `Click`・`IsMouseOver`・`IsPressed` が動かず、ToolTip も出ない（代わりに一覧が出る）。
+  - そのためホバーと押下は、非クライアントのメッセージ（`WM_NCMOUSEMOVE`・`WM_NCMOUSELEAVE`・`WM_NCLBUTTONDOWN`・`WM_NCLBUTTONUP`）から `SnapLayout.ButtonState` に起こす。`Themes/Theme.xaml` の `MaximizeIconButton` のトリガーがそれを読み、`IconButton` のホバー・押下と同じ見た目にする。離したときはボタンの `Click` を上げるので、最大化はクリックと同じ処理を通る。
+  - キーボードと UI オートメーションは、`Button` の `Click` をそのまま通る。
+  - 割り込みは `OnSourceInitialized` で `base` の後に足す。`WindowChrome` も `WM_NCHITTEST` に答え、後から足した手続きほど先に呼ばれるため。
+  - 窓の縁の大きさを変える帯（`WindowChrome` の `ResizeBorderThickness`）と、確認ダイアログの層に覆われたボタンには `HTMAXBUTTON` と答えない。
+  - `WindowStyle` は `None` のままにする。`None` と `WindowChrome` の組み合わせでも、`HTMAXBUTTON` と答えれば一覧が出る。
+  - 最大化ボタンを持つ窓を足すときは、ボタンの `Style` を `MaximizeIconButton` にし、`OnSourceInitialized` で `SnapLayout.Attach` を呼ぶ。
 - 単語ウィンドウ・単語数ウィンドウ・持ち出したタブの独立ウィンドウは意図的に別 HWND
 - WebView2 は子 HWND なのでキャプチャに映るが、WPF より手前に描画される（airspace 問題）。窓全体を覆う
   確認ダイアログを開いている間は自動で隠す。他のタブとは枠を分け合うだけなので隠さない
