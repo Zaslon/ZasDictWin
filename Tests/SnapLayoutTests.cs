@@ -201,6 +201,37 @@ public class SnapLayoutTests
         Assert.Equal(0, rig.Clicks);
     });
 
+    // 最大化ボタンの上では、マウスで IsMouseOver・IsPressed が立たない。ButtonState のホバー・押下が、
+    // 隣の最小化ボタン（IconButton）のマウスでのホバー・押下と同じ塗りになることを、IconButton の側のトリガーと突き合わせる。
+    [Theory]
+    [InlineData(CaptionButtonState.Hover, "IsMouseOver")]
+    [InlineData(CaptionButtonState.Pressed, "IsPressed")]
+    public void MaximizeButtonState_PaintsLikeTheMouseOnOtherCaptionButtons(CaptionButtonState state, string mouseProperty) => AppThread.Run(() =>
+    {
+        var button = new Button { Style = (Style)Application.Current.FindResource("MaximizeIconButton") };
+        SnapLayout.SetButtonState(button, state);
+        var expected = MouseSetters((Style)Application.Current.FindResource("IconButton"), mouseProperty);
+        Assert.NotEmpty(expected);
+        foreach (var (property, value) in expected)
+            Assert.Equal((property.Name, Paint(button, value)), (property.Name, Paint(button, button.GetValue(property))));
+    });
+
+    /// <summary>スタイルとその元のスタイルで、マウスのトリガーが立ったときに効く値。後のスタイル・後のトリガーが勝つ。</summary>
+    private static Dictionary<DependencyProperty, object> MouseSetters(Style style, string mouseProperty)
+    {
+        var chain = new List<Style>();
+        for (var s = style; s is not null; s = s.BasedOn) chain.Insert(0, s);
+        var values = new Dictionary<DependencyProperty, object>();
+        var triggers = chain.SelectMany(s => s.Triggers).OfType<Trigger>()
+            .Where(t => t.Property.Name == mouseProperty && Equals(t.Value, true));
+        foreach (var setter in triggers.SelectMany(t => t.Setters).OfType<Setter>())
+            values[setter.Property] = setter.Value;
+        return values;
+    }
+
+    private static string Paint(FrameworkElement element, object value)
+        => (value is DynamicResourceExtension dynamic ? element.FindResource(dynamic.ResourceKey) : value)?.ToString() ?? "null";
+
     // ダブルクリックは 2 度の押下と同じく 2 回の Click になり、WM_NCLBUTTONDBLCLK そのものでは押したことにならない。
     [Fact]
     public void DoubleClick_ClicksOncePerRelease() => Sta.Run(() =>

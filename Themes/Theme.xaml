@@ -322,6 +322,22 @@
         </Style.Triggers>
     </Style>
 
+    <!-- ウィンドウの最大化ボタン。スナップレイアウトのために v:SnapLayout がボタンの上を非クライアント領域として答えるので、
+         マウスでは IsMouseOver・IsPressed が立たない。代わりに v:SnapLayout.ButtonState で、IconButton のホバー・押下と同じ見た目にする。
+         IconButton のホバー・押下を変えたら、ここも合わせる（Tests/SnapLayoutTests.cs が食い違いを見つける）。 -->
+    <Style x:Key="MaximizeIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Style.Triggers>
+            <Trigger Property="v:SnapLayout.ButtonState" Value="Hover">
+                <Setter Property="Background" Value="{DynamicResource RowHover}" />
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+            </Trigger>
+            <Trigger Property="v:SnapLayout.ButtonState" Value="Pressed">
+                <Setter Property="Background" Value="{DynamicResource RowHover}" />
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- 入力欄。v:Placeholder.Text を付けると、空のときだけ薄い案内文字が出る。
          フォーカス表示は FocusVisualStyle ではなく枠で示す（ZasDesignSystem implementation/wpf.md「フォーカス表示」の入力欄の例外）。
          入力先を示すため、クリックで選んだときも同じにする。 -->
