@@ -163,6 +163,24 @@
                     <!-- フッタは 1 行固定。折り返すと状況によってフッタの高さが変わり、下端の位置が動く -->
                     <!-- Padding と負の Margin を打ち消し合わせ、光る範囲だけ広げてレイアウトへの影響を消している。
                          StatusFlashBrush は Status が変わるたびに FlashStatus が StatusFlashStoryboard で光らせる。 -->
+                    <!-- 高コントラストでは強調の色で光らせず、失敗の通知を表示している間だけ図と地を反転する
+                         （ZasDesignSystem tokens.md「高コントラストモード」のステータスバーの強調）。反転の面は光る面の後ろに敷く。 -->
+                    <Grid>
+                    <v:SquircleBorder CornerRadius="6" Margin="-6,-2,-6,-2" Visibility="{Binding Status, Converter={StaticResource NullVis}}">
+                        <v:SquircleBorder.Style>
+                            <Style TargetType="v:SquircleBorder">
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding Source={x:Static v:ContrastState.Instance}, Path=IsHigh}" Value="True" />
+                                            <Condition Binding="{Binding StatusSemantic}" Value="{x:Static vm:StatusSemantic.Error}" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Background" Value="{DynamicResource StatusText}" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </v:SquircleBorder.Style>
+                    </v:SquircleBorder>
                     <v:SquircleBorder x:Name="StatusFlashBorder" CornerRadius="6" Padding="6,2" Margin="-6,-2,-6,-2">
                         <v:SquircleBorder.Background>
                             <SolidColorBrush x:Name="StatusFlashBrush" Color="{DynamicResource StatusErrorColor}" Opacity="0" />
@@ -197,17 +215,40 @@
                                                         <Setter Property="Fill" Value="{DynamicResource NotifyError}" />
                                                         <Setter Property="AutomationProperties.Name" Value="{x:Static res:Strings.Status_Error}" />
                                                     </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding Source={x:Static v:ContrastState.Instance}, Path=IsHigh}" Value="True" />
+                                                            <Condition Binding="{Binding StatusSemantic}" Value="{x:Static vm:StatusSemantic.Error}" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Fill" Value="{DynamicResource FooterFill}" />
+                                                    </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Path.Style>
                                     </Path>
                                 </Canvas>
                             </Viewbox>
-                            <TextBlock v:LocalizedText.Text="{Binding Status}" Foreground="{DynamicResource StatusText}"
+                            <TextBlock v:LocalizedText.Text="{Binding Status}"
                                        FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
-                                       VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                       VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource StatusText}" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Source={x:Static v:ContrastState.Instance}, Path=IsHigh}" Value="True" />
+                                                    <Condition Binding="{Binding StatusSemantic}" Value="{x:Static vm:StatusSemantic.Error}" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Foreground" Value="{DynamicResource FooterFill}" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </DockPanel>
                     </v:SquircleBorder>
+                    </Grid>
                 </DockPanel>
             </Border>
 

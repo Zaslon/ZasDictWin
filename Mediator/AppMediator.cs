@@ -490,6 +490,10 @@ public sealed partial class AppMediator
             case IntentKind.ExampleWordRemoveRequested:
                 if (payload is ExampleWord ew) OpenOf<ExampleEditViewModel>()?.RemoveWord(ew);
                 break;
+            case IntentKind.SettingsHighContrastSelected:
+                if (_settingsState is { } contrastForm && payload is string hc && bool.TryParse(hc, out var highContrast))
+                    contrastForm.HighContrast = highContrast;
+                break;
 
             case IntentKind.WindowCloseRequested:
                 OnWindowClose(intent);
@@ -1044,10 +1048,11 @@ public sealed partial class AppMediator
         s.SortOrder = string.IsNullOrWhiteSpace(form.SortOrder) ? TextProcessor.DefaultSortOrder : form.SortOrder;
 
         s.AutoSave = form.AutoSave;
-        if (s.Theme != form.Theme)
+        if (s.Theme != form.Theme || s.HighContrast != form.HighContrast)
         {
             s.Theme = form.Theme;
-            Queue(new HostCommand.ApplyTheme(s.Theme));
+            s.HighContrast = form.HighContrast;
+            Queue(new HostCommand.ApplyTheme(s.Theme, s.HighContrast));
         }
         s.WindowWidth = Math.Max(form.WindowWidth, MinWindowWidth);
         s.WindowHeight = Math.Max(form.WindowHeight, MinWindowHeight);

@@ -93,12 +93,16 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
 
 ## テーマの制約
 
-配色は `Themes/Dark.xaml` と `Themes/Light.xaml`、コントロールの外見は `Themes/Theme.xaml` に置く。
+配色は `Themes/Dark.xaml`・`Themes/Light.xaml`・`Themes/HighContrast.xaml`、コントロールの外見は `Themes/Theme.xaml` に置く。
 キー名を変えるとオーバーレイ類まで壊れるため、調整は値の変更でおこなう。
 
-- 起動時に `Views/ThemePalette.cs` が、設定の配色（OS に合わせる・ライト・ダーク）から配色の辞書を選ぶ。そのあとアイコンの辞書（`Themes/Icons.xaml`）、外見の辞書の順に読み込む
-- 設定で配色を変えて［適用］すると、`AppMediator` が `HostCommand.ApplyTheme` を出し、`App` が `ThemePalette.Load` で配色の辞書を入れ替える。
-  再起動は要らない。配色を変えずに［適用］したときは入れ替えない
+- 起動時に `Views/ThemePalette.cs` が配色の辞書を選び、そのあとアイコンの辞書（`Themes/Icons.xaml`）、外見の辞書の順に読み込む。選び方は `ThemePalette.Select` のとおり
+  - Windows のハイコントラストがオンなら、それに従う。OS の色（`SystemColors`）で配色を組み立て、アプリの配色と高コントラストの設定は使わない（設定画面の選択肢も無効にする）
+  - そうでなく、設定の高コントラストがオンなら、白黒の配色にする。地の色は設定の配色で決まり、ライトなら白、ダークなら黒にする
+  - どちらでもなければ、設定の配色（OS に合わせる・ライト・ダーク）に従う
+- 設定で配色か高コントラストを変えて［適用］すると、`AppMediator` が `HostCommand.ApplyTheme` を出し、`App` が `ThemePalette.Load` で配色の辞書を入れ替える。
+  再起動は要らない。値を変えずに［適用］したときは入れ替えない
+- Windows のハイコントラストの切り替えと、その色やアプリ モードの変更は、`ThemePalette` が OS の通知を受けて読み直す
 - **配色の辞書にあるキー（色・ブラシ）は `DynamicResource` で、それ以外（スタイル・アイコン・変換器・画面の中のキー）は `StaticResource` で引く**。
   `Theme.xaml` の中も画面の XAML もコードも同じ
   - 配色を選び直すときは `ThemePalette.Load` を呼び直すだけで済む。配色の辞書だけを同じ位置で入れ替え、外見は読み直さない
@@ -114,7 +118,21 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
   スタイルで `v:PanelHover.IsOn` を立て、中の部品が引く `RowHover` を `RowHoverOnPanelColor` に差し替える。中の部品は `RowHover` を `DynamicResource` で引く
   - 差し替えを `Style.Resources` にブラシで置いてはいけない。同じスタイルの器すべてでブラシ 1 つを共有し、配色を切り替えても色が追随しない。
     `Views/PanelHover.cs` は器ごとにブラシを作る
-- `Dark.xaml` と `Light.xaml` は同じキーを持つ。片方にしか無いキーは、その配色のときだけ見つからずに落ちる
+- `Dark.xaml`・`Light.xaml`・`HighContrast.xaml` は同じキーを持つ。どれかにしか無いキーは、その配色のときだけ見つからずに落ちる
+- 高コントラスト（ZasDesignSystem tokens.md「高コントラストモード」）は地と図の 2 色だけで描き、選択中や押下は図と地の反転で示す。
+  ライト・ダークでは気付かない取り違えが、高コントラストでだけ文字が消える形で出る
+  - ファイルで持つのは地が白の組（`HighContrast.xaml`）だけで、地が黒の組と OS の色の組は `ThemePalette` がその色を値で置き換えて作る。
+    そのため `HighContrast.xaml` には白・黒・`#767676`（無効）・透明以外の色を書かない。`Tests/ThemePaletteTests.cs` が検査する
+  - 影・半透明・背面を覆う色は使わない。`Scrim` と運び先・結合の塗り（`DropFill`・`JoinFill`）は透明にし、運び先は破線（`DropBorder`）、結合は実線（`JoinBorder`）の枠で示す
+  - ホバーの面（`RowHover`・`ButtonHover`）は地と同じ色になるので、ホバーは `Views/HoverRing.cs` が部品の内側に重ねる太さ 2 の枠で示す。
+    ホバーで見た目が変わる部品のスタイル（一覧の行の ⋯ の `RowMenuButton` を含む）には `v:HoverRing.IsOn` を立てる。
+    部品の `BorderThickness` を太くすると中身が動くため、枠は AdornerLayer に描く
+  - ステータスバーは光らせない。失敗の通知を表示している間だけ、図と地を反転する（`Views/MainWindow.xaml`）
+  - 配色の値だけでは表せない切り替えは、`Views/ContrastState.cs` の `IsHigh`・`FollowsSystem` を `{x:Static}` でバインドして行う
+  - 押下で背景を塗るボタンの文字（`ButtonTextActive`）は地の色になる。背景を塗らないボタン（`GhostButton` とそれを継ぐもの）の押下には `GhostTextActive` を使う
+  - 選択中の面（`AccentDim`）は図の色になる。その上の文字は `SelectedText` にする
+  - 選択していないタブの枠は `TabBorder` で引く。ライト・ダークでは透明で、高コントラストではタブ列とページが同じ地になるため図の色になる
+  - タブの間隔を `TabItem` の右の正の `Margin` で取らない。`TabPanel` はその分だけタブの右端を削り、右の枠が消える。間隔はテンプレートの中の要素の `Margin` で取る
 - 既定の TextBlock スタイルは文字色を本文色に固定する。`App` のリソースにある暗黙のスタイルなので、`ContentPresenter` が文字列から作る TextBlock にも掛かる。
   - 塗りや状態で文字色を変える部品のテンプレートでは、`ContentPresenter.Resources` に `<Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />` を置き、部品の `Foreground` を継がせる。
   - 置き場所は `ContentPresenter.Resources` に限る。`ContentPresenter` が作る TextBlock は、暗黙のスタイルを探すときにテンプレートの中の祖先（枠の `Border` など）を見ず、`ContentPresenter` の次はアプリのリソースへ飛ぶ。祖先の Resources に置いても効かない。

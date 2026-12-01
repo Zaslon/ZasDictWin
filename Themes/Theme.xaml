@@ -17,7 +17,7 @@
     <v:SplitMarginConverter x:Key="SplitMargin" />
     <v:PlainTextConverter x:Key="PlainText" />
 
-    <!-- 配色は Themes/Dark.xaml と Themes/Light.xaml に分けてあり、ThemePalette がどちらかを読み込む。
+    <!-- 配色は Themes/Dark.xaml・Light.xaml・HighContrast.xaml に分けてあり、ThemePalette がどれかを読み込む。
          配色を選び直すときは配色の辞書だけが入れ替わるので、ここに色の値を書かず、配色のキーは DynamicResource で引く。 -->
 
     <Style TargetType="TextBlock">
@@ -122,6 +122,9 @@
          枠のボタンのホバー色になる。派生スタイルは自分の Style.Triggers で上書きする
          （同じ条件のトリガーは後に書いたものが勝つので、BasedOn の派生側が勝つ）。 -->
     <Style TargetType="Button">
+        <!-- 高コントラストでホバーの面が地と同じ色になるため、ホバー中は枠を重ねる（Views/HoverRing.cs）。
+             ホバーを持つ部品のスタイルには同じ Setter を付ける。 -->
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
         <Setter Property="Background" Value="{DynamicResource Raised}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorder}" />
@@ -235,9 +238,11 @@
                 <Setter Property="Foreground" Value="{DynamicResource ButtonTextHover}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Trigger>
+            <!-- ButtonTextActive は押下で塗る背景の上の文字で、高コントラストでは地の色になる。背景を塗らないこのボタンに使うと
+                 地の上に地の文字が載って消えるので、GhostTextActive を使う。 -->
             <Trigger Property="IsPressed" Value="True">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />
-                <Setter Property="Foreground" Value="{DynamicResource ButtonTextActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource GhostTextActive}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
@@ -354,6 +359,7 @@
          フォーカス表示は FocusVisualStyle ではなく枠で示す（ZasDesignSystem implementation/wpf.md「フォーカス表示」の入力欄の例外）。
          入力先を示すため、クリックで選んだときも同じにする。 -->
     <Style TargetType="TextBox">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="CaretBrush" Value="{DynamicResource Accent}" />
         <Setter Property="Background" Value="{DynamicResource Field}" />
@@ -501,6 +507,7 @@
     <!-- 既定の CheckBox は明るい灰の箱で、ダークテーマに馴染まないため作り直す。
          チェックは Path で描く（記号フォントの有無に依存しない）。 -->
     <Style TargetType="CheckBox">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Margin" Value="{v:Space '0,4'}" />
         <Setter Property="Cursor" Value="Hand" />
@@ -638,6 +645,7 @@
     <!-- 上の ContextMenu の 1 行。行は MenuItemButton と同じく hover の面だけで示す。
          入れ子のサブメニューは標準メニューに無いので描かない。 -->
     <Style x:Key="EditorMenuItem" TargetType="MenuItem">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="{v:Space '11,6'}" />
@@ -700,6 +708,7 @@
     </Style>
 
     <Style TargetType="ListBoxItem">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Padding" Value="{v:Space '10,8'}" />
         <Setter Property="Margin" Value="2,1" />
@@ -731,6 +740,7 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDim}" />
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedText}" />
                             <Setter TargetName="mark" Property="Opacity" Value="1" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -780,16 +790,21 @@
          TabItem に置くと、選択中のページの中身まで丸ごとその色・太さになる。
          とくに FlowDocument（凡例タブ）は自前で FontWeight を持たないため全文が太字になる。 -->
     <Style TargetType="TabItem">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Padding" Value="{v:Space '14,7'}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-        <!-- 下の -1 はページ枠との重ね代。0 に戻すと選択タブとページの間に枠線が残って分断される -->
-        <Setter Property="Margin" Value="0,0,2,-1" />
+        <!-- 下の -1 はページ枠との重ね代。0 に戻すと選択タブとページの間に枠線が残って分断される。
+             タブの間隔は右の Margin で取らず、テンプレートの Grid の Margin で取る。TabPanel は Margin を除いた大きさで
+             並べるため、右の正の Margin は間隔にならず、タブの右端を削って右の枠を消す。 -->
+        <Setter Property="Margin" Value="0,0,0,-1" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Grid>
-                        <v:SquircleBorder x:Name="bd" Background="Transparent" BorderBrush="Transparent"
+                    <Grid Margin="0,0,2,0">
+                        <!-- 選択していないタブの枠は TabBorder。ライト・ダークでは透明、高コントラストでは地とページの面が
+                             同じ色になってタブが文字だけに見えるため図の色になる。 -->
+                        <v:SquircleBorder x:Name="bd" Background="Transparent" BorderBrush="{DynamicResource TabBorder}"
                                 BorderThickness="1,1,1,0" CornerRadius="8,8,0,0"
                                 Padding="{TemplateBinding Padding}"
                                 TextElement.Foreground="{DynamicResource Muted}">
@@ -951,19 +966,23 @@
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
                 <Style TargetType="TabItem">
+                    <Setter Property="v:HoverRing.IsOn" Value="True" />
                     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
                     <Setter Property="Foreground" Value="{DynamicResource Muted}" />
                     <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <!-- 選択していないタブの枠。ライト・ダークでは透明、高コントラストでは図の色（TabItem の暗黙のスタイルと同じ理由）。 -->
+                    <Setter Property="BorderBrush" Value="{DynamicResource TabBorder}" />
                     <Setter Property="BorderThickness" Value="1,1,1,0" />
                     <Setter Property="Padding" Value="{v:Space '12,7,12,7'}" />
-                    <Setter Property="Margin" Value="0,0,2,0" />
+                    <!-- タブの間隔は TabItem の右の Margin で取らず、テンプレートの Root の Margin で取る
+                         （TabPanel は右の正の Margin の分だけタブの右端を削り、右の枠を消す）。 -->
+                    <Setter Property="Margin" Value="0" />
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="TabItem">
                                 <v:SquircleBorder x:Name="Root"
                                         Padding="{TemplateBinding Padding}"
-                                        Margin="{TemplateBinding Margin}"
+                                        Margin="0,0,2,0"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}"
@@ -988,7 +1007,8 @@
                                         <Setter Property="Foreground" Value="{DynamicResource Text}" />
                                         <Setter Property="Background" Value="{DynamicResource Panel}" />
                                         <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
-                                        <Setter Property="Margin" Value="0,0,2,-1" />
+                                        <Setter Property="Margin" Value="0,0,0,-1" />
+                                        <Setter TargetName="Root" Property="Margin" Value="0,0,2,-1" />
                                         <Setter Property="Padding" Value="{v:Space '12,7,12,8'}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
@@ -1024,13 +1044,16 @@
     <!-- 枠のタブ。裏のタブは面も枠も持たず、タブ列（HeaderFill）に文字だけを置く。裏まで箱で囲むと
          タブが増えたときに縦線ばかりが並び、表のタブを探しにくい。表のタブだけを中身と同じ Panel で
          塗り、上と左右に枠を付けて、下端を区切り線に 1px 重ねて中身と一枚につなげる。
-         裏にも同じ太さの透明な枠を持たせてあるのは、表裏の切り替えで文字の位置がずれないようにするため。
+         裏にも同じ太さの枠（ライト・ダークでは透明）を持たせてあるのは、表裏の切り替えで文字の位置がずれないようにするため。
          高さは行なりに伸ばす（VerticalAlignment は既定の Stretch）。閉じるボタンの有無でタブの
          背は変わるので、伸ばさないと表のタブが区切り線まで届かず、中身との間に隙間が残る。 -->
     <Style x:Key="DockTab" TargetType="v:SquircleBorder">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="CornerRadius" Value="8,8,0,0" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <!-- 裏のタブの枠。ライト・ダークでは透明。高コントラストではタブ列と中身が同じ地になり、文字だけでは
+             タブと分からないので図の色で囲む。 -->
+        <Setter Property="BorderBrush" Value="{DynamicResource TabBorder}" />
         <Setter Property="BorderThickness" Value="1,1,1,0" />
         <!-- 閉じるボタンの有無に関わらず左右対称。片方だけ小さくすると、閉じるボタンの無い
              据え置きタブ（検索・単語詳細）で文字列が右へ寄って見える。 -->
@@ -1112,7 +1135,7 @@
          大きさを持たない（当たり判定を邪魔しないよう素通りさせる） -->
     <Style x:Key="DropHighlight" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource DropFill}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DropBorder}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
@@ -1120,7 +1143,7 @@
     <!-- 結合の下見。消える側の枠を丸ごと塗る -->
     <Style x:Key="JoinHighlight" TargetType="Border" BasedOn="{StaticResource DropHighlight}">
         <Setter Property="Background" Value="{DynamicResource JoinFill}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource JoinBorder}" />
     </Style>
 
     <!-- 枠の四隅のつまみ。普段は見えず、触れたときだけ「引ける角」だと分かる印を出す
@@ -1191,6 +1214,7 @@
          OBS のウィンドウキャプチャにも映る。DropDownPanel / DropDownList はコントロール側が
          キー名で引くので、名前を変えるときは DropDown.cs も合わせること。 -->
     <Style TargetType="{x:Type v:DropDown}">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="{DynamicResource Field}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
@@ -1309,6 +1333,7 @@
          末尾に開閉の三角だけ足す。中身（MenuActionSpec の列）は DropDownPanel と同じ器で
          AdornerLayer に描く。 -->
     <Style TargetType="{x:Type v:MenuButton}">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -1357,6 +1382,7 @@
          中身は MenuButton の仕組みをそのまま借りる（右クリックでも同じものを開けるよう Open() を公開）。
          アイコンだけなので、使う側で AutomationProperties.Name を付けること。 -->
     <Style x:Key="RowMenuButton" TargetType="{x:Type v:MenuButton}">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="Background" Value="Transparent" />
         <!-- 操作範囲は size-target-pointer（28）を下回らせない -->
@@ -1446,6 +1472,7 @@
     <!-- メニューバーの見出し（v:MenuButton）。標準のメニューバーと同じく、枠も開閉の三角も持たない。
          Tab の移動先に含めない（Alt か F10 で移る）。下線はリンクと紛れるので引かない。 -->
     <Style x:Key="MenuBarButton" TargetType="{x:Type v:MenuButton}">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="{v:Space '10,6'}" />
@@ -1468,6 +1495,7 @@
                         </Trigger>
                         <Trigger Property="IsOpen" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDim}" />
+                            <Setter Property="Foreground" Value="{DynamicResource SelectedText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
@@ -1489,6 +1517,7 @@
     </Style>
 
     <Style x:Key="RadioGroupItem" TargetType="RadioButton">
+        <Setter Property="v:HoverRing.IsOn" Value="True" />
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="{DynamicResource Raised}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Line}" />

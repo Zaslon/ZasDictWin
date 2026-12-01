@@ -43,10 +43,15 @@
     <SolidColorBrush x:Key="RowHover" Color="#212121" />            <!-- bg-dark-1 -->
     <Color x:Key="RowHoverOnPanelColor">#2A2A2A</Color>             <!-- bg-dark-2 -->
     <SolidColorBrush x:Key="AccentDim" Color="#141D94" />           <!-- color-selected-background -->
+    <!-- 選択中の面（AccentDim）の上の文字。ライト・ダークでは本文色と同じ値で、高コントラストだけ面が図になるため地の値になる -->
+    <SolidColorBrush x:Key="SelectedText" Color="#FFFFFF" />
     <!-- color-drop-target。下の中身を透かして「どの枠に入るか」を見せるため半透明で重ねる -->
     <SolidColorBrush x:Key="DropFill" Color="#1C2EA6" Opacity="0.6" />
     <!-- 結合で消える側の面。タブは残る枠へ移るが、枠そのものは無くなるので失敗の強調色で塗り分ける -->
     <SolidColorBrush x:Key="JoinFill" Color="#850000" Opacity="0.6" />
+    <!-- 運び先・結合の下見の枠。高コントラストでは塗りを使えないため、枠の線の種類で見分ける -->
+    <SolidColorBrush x:Key="DropBorder" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="JoinBorder" Color="{StaticResource DangerColor}" />
     <SolidColorBrush x:Key="ThumbBrush" Color="#999999" />          <!-- color-scrollbar-thumb -->
     <SolidColorBrush x:Key="ThumbHover" Color="#B3B3B3" />
     <SolidColorBrush x:Key="ScrollTrack" Color="#333333" />         <!-- color-scrollbar-track -->
@@ -58,6 +63,10 @@
     <SolidColorBrush x:Key="ButtonActive" Color="#2238B0" />
     <SolidColorBrush x:Key="ButtonTextHover" Color="#B9CDFF" />
     <SolidColorBrush x:Key="ButtonTextActive" Color="#D8E3FF" />
+    <!-- テキストのボタンの押下時の文字。ButtonTextActive は押下で塗る背景の上の文字のため、背景を塗らないボタンには別に持つ -->
+    <SolidColorBrush x:Key="GhostTextActive" Color="#D8E3FF" />
+    <!-- 選択していないタブの枠。地（Ink）とページの面（Panel）の色の差で区切りが見えるため付けない -->
+    <SolidColorBrush x:Key="TabBorder" Color="Transparent" />
 
     <!-- 塗りのボタン。面はすべて単色。グラデーションは縁に明暗の段が出て、隣り合う面との境目が二重に見える。 -->
     <SolidColorBrush x:Key="AccentFill" Color="{StaticResource AccentFillColor}" />

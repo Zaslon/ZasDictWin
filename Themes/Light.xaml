@@ -34,8 +34,12 @@
     <SolidColorBrush x:Key="RowHover" Color="#E6E6E6" />
     <Color x:Key="RowHoverOnPanelColor">#E6E6E6</Color>
     <SolidColorBrush x:Key="AccentDim" Color="#D8E3FF" />
+    <SolidColorBrush x:Key="SelectedText" Color="#000000" />
     <SolidColorBrush x:Key="DropFill" Color="#B9CDFF" Opacity="0.6" />
     <SolidColorBrush x:Key="JoinFill" Color="#FFDADA" Opacity="0.7" />
+    <!-- 運び先・結合の下見の枠。高コントラストでは塗りを使えないため、枠の線の種類で見分ける -->
+    <SolidColorBrush x:Key="DropBorder" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="JoinBorder" Color="{StaticResource DangerColor}" />
     <SolidColorBrush x:Key="ThumbBrush" Color="#767676" />
     <SolidColorBrush x:Key="ThumbHover" Color="#4D4D4D" />
     <SolidColorBrush x:Key="ScrollTrack" Color="#E6E6E6" />
@@ -46,6 +50,8 @@
     <SolidColorBrush x:Key="ButtonActive" Color="#9AB6FF" />
     <SolidColorBrush x:Key="ButtonTextHover" Color="#141D94" />
     <SolidColorBrush x:Key="ButtonTextActive" Color="#060A50" />
+    <SolidColorBrush x:Key="GhostTextActive" Color="#060A50" />
+    <SolidColorBrush x:Key="TabBorder" Color="Transparent" />
 
     <SolidColorBrush x:Key="AccentFill" Color="{StaticResource AccentFillColor}" />
     <SolidColorBrush x:Key="AccentFillHover" Color="#141D94" />

@@ -35,6 +35,10 @@ public class ThemePaletteTests
     public void LightAndDark_HaveTheSameKeys()
         => Assert.Equal(Keys("Dark.xaml").OrderBy(k => k), Keys("Light.xaml").OrderBy(k => k));
 
+    [Fact]
+    public void HighContrastAndDark_HaveTheSameKeys()
+        => Assert.Equal(Keys("Dark.xaml").OrderBy(k => k), Keys("HighContrast.xaml").OrderBy(k => k));
+
     // 配色を選び直すときは配色の辞書だけを入れ替える。Theme.xaml に色を置くと切り替えの対象から漏れる。
     [Fact]
     public void Theme_HoldsNoColors()
@@ -53,7 +57,7 @@ public class ThemePaletteTests
         var palette = Keys("Dark.xaml");
         var themes = Path.GetDirectoryName(ThemeFile("Theme.xaml"))!;
         var root = Path.GetDirectoryName(themes)!;
-        var paletteFiles = new[] { "Dark.xaml", "Light.xaml" }.Select(n => Path.Combine(themes, n)).ToHashSet();
+        var paletteFiles = new[] { "Dark.xaml", "Light.xaml", "HighContrast.xaml" }.Select(n => Path.Combine(themes, n)).ToHashSet();
         var reference = new System.Text.RegularExpressions.Regex(@"\{(StaticResource|DynamicResource)\s+([^\s}]+)\s*\}");
         var wrong = Directory.EnumerateFiles(root, "*.xaml", SearchOption.AllDirectories)
             .Where(f => !paletteFiles.Contains(f) && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
@@ -66,7 +70,7 @@ public class ThemePaletteTests
     }
 
     // 配色を選び直すと、表示中の部品（キー付きのスタイル、暗黙のスタイル、器が差し替えるホバー色）に届く。
-    // Light.xaml は実行時に初めて読むので、壊れていても起動まで気づかない。他のテストのために、終わったら元の辞書に戻す。
+    // Light.xaml・HighContrast.xaml は実行時に初めて読むので、壊れていても起動まで気づかない。他のテストのために、終わったら元の辞書に戻す。
     [Fact]
     public void SwitchingPalette_ReachesElementsAlreadyShown() => AppThread.Run(() =>
     {
@@ -76,7 +80,7 @@ public class ThemePaletteTests
         try
         {
             app.Resources.MergedDictionaries.Clear();
-            ThemePalette.Load(app, AppTheme.Dark);
+            ThemePalette.Load(app, AppTheme.Dark, highContrast: false);
             var card = new SquircleBorder { Style = (Style)app.FindResource("Card") };
             var button = new Button();
             // 器のスタイルが持つホバー色を、同じスタイルの器 2 つで確かめる（1 つのブラシを共有していると追随しない）。
@@ -89,9 +93,9 @@ public class ThemePaletteTests
             }
             window = new Window { Content = panel };
 
-            foreach (var theme in new[] { AppTheme.Light, AppTheme.Dark, AppTheme.Light })
+            foreach (var (theme, highContrast) in new[] { (AppTheme.Light, false), (AppTheme.Dark, true), (AppTheme.Dark, false), (AppTheme.Light, false) })
             {
-                ThemePalette.Load(app, theme);
+                ThemePalette.Load(app, theme, highContrast);
                 Assert.Equal(((SolidColorBrush)app.FindResource("Panel")).Color, ((SolidColorBrush)card.Background!).Color);
                 Assert.Equal(((SolidColorBrush)app.FindResource("Raised")).Color, ((SolidColorBrush)button.Background!).Color);
                 foreach (var hover in hovers)
@@ -119,9 +123,9 @@ public class ThemePaletteTests
         try
         {
             app.Resources.MergedDictionaries.Clear();
-            ThemePalette.Load(app, AppTheme.Light);
+            ThemePalette.Load(app, AppTheme.Light, highContrast: false);
             var count = app.Resources.MergedDictionaries.Count;
-            ThemePalette.Load(app, AppTheme.Dark);
+            ThemePalette.Load(app, AppTheme.Dark, highContrast: false);
             Assert.Equal(count, app.Resources.MergedDictionaries.Count);
         }
         finally
@@ -144,7 +148,7 @@ public class ThemePaletteTests
         try
         {
             app.Resources.MergedDictionaries.Clear();
-            ThemePalette.Load(app, AppTheme.Light);
+            ThemePalette.Load(app, AppTheme.Light, highContrast: false);
             var style = (Style)app.FindResource(styleKey);
             Control control = style.TargetType == typeof(RadioButton)
                 ? new RadioButton { Style = style, Content = "label", IsChecked = true }
@@ -242,7 +246,7 @@ public class ThemePaletteTests
         try
         {
             app.Resources.MergedDictionaries.Clear();
-            ThemePalette.Load(app, AppTheme.Dark);
+            ThemePalette.Load(app, AppTheme.Dark, highContrast: false);
             var onInk = ((SolidColorBrush)app.FindResource("RowHover")).Color;
             var onPanel = (Color)app.FindResource("RowHoverOnPanelColor");
             Assert.NotEqual(onInk, onPanel);
@@ -277,4 +281,140 @@ public class ThemePaletteTests
     [Fact]
     public void FollowingWindows_ResolvesToLightOrDark()
         => Assert.Contains(ThemePalette.Resolve(AppTheme.System), new[] { AppTheme.Light, AppTheme.Dark });
+
+    // ---- 高コントラスト ------------------------------------------------------------------
+
+    // OS に設定があればそれに従い、無ければアプリの設定に従う（ZasDesignSystem rules.md「高コントラストモード」）。
+    // アプリの高コントラストの地の白・黒は、配色の選択で決まる。
+    [Theory]
+    [InlineData(AppTheme.Light, false, false, PaletteKind.Light)]
+    [InlineData(AppTheme.Dark, false, false, PaletteKind.Dark)]
+    [InlineData(AppTheme.Light, true, false, PaletteKind.HighContrastLight)]
+    [InlineData(AppTheme.Dark, true, false, PaletteKind.HighContrastDark)]
+    [InlineData(AppTheme.Light, false, true, PaletteKind.SystemHighContrast)]
+    [InlineData(AppTheme.Dark, true, true, PaletteKind.SystemHighContrast)]
+    public void Select_PrefersWindowsHighContrast(AppTheme theme, bool highContrast, bool system, PaletteKind expected)
+        => Assert.Equal(expected, ThemePalette.Select(theme, highContrast, system));
+
+    // 地が黒の組と OS の色の組は HighContrast.xaml の色を値で置き換えて作るので、置き換えの対象外の色を書くと
+    // その色だけが元のまま残る。
+    [Fact]
+    public void HighContrast_UsesOnlyGroundFigureAndDisabledGray()
+    {
+        var allowed = new[] { "#FFFFFF", "#000000", "#767676", "Transparent" };
+        var colors = XDocument.Load(ThemeFile("HighContrast.xaml")).Descendants()
+            .SelectMany(e => e.Name.LocalName == "Color" ? new[] { e.Value.Trim() }
+                : new[] { (string?)e.Attribute("Color"), (string?)e.Attribute("Brush") }.OfType<string>())
+            .ToList();
+        Assert.NotEmpty(colors);
+        Assert.All(colors, c => Assert.Contains(c, allowed));
+    }
+
+    [Fact]
+    public void HighContrastDark_SwapsGroundAndFigure() => AppThread.Run(() =>
+    {
+        var light = ThemePalette.Build(PaletteKind.HighContrastLight);
+        var dark = ThemePalette.Build(PaletteKind.HighContrastDark);
+
+        Assert.Equal(light.Keys.Cast<object>().OrderBy(k => k.ToString()), dark.Keys.Cast<object>().OrderBy(k => k.ToString()));
+        Assert.Equal(Colors.Black, ((SolidColorBrush)dark["Ink"]).Color);
+        Assert.Equal(Colors.White, ((SolidColorBrush)dark["Text"]).Color);
+        Assert.Equal(Colors.Black, (Color)dark["InkColor"]);
+        // 透明は透明のまま（背面を覆う色は使わない）、無効の灰色はそのまま。
+        Assert.Equal(0, ((SolidColorBrush)dark["Scrim"]).Color.A);
+        Assert.Equal(ThemePalette.DisabledGray, ((SolidColorBrush)dark["Disabled"]).Color);
+        // 破線の運び先の枠も図の色になる。
+        var dash = (GeometryDrawing)((DrawingBrush)dark["DropBorder"]).Drawing;
+        Assert.Equal(Colors.White, ((SolidColorBrush)dash.Brush).Color);
+    });
+
+    [Fact]
+    public void SystemHighContrast_UsesWindowsColors() => AppThread.Run(() =>
+    {
+        var palette = ThemePalette.Build(PaletteKind.SystemHighContrast);
+        Assert.Equal(SystemColors.WindowColor, ((SolidColorBrush)palette["Ink"]).Color);
+        Assert.Equal(SystemColors.WindowTextColor, ((SolidColorBrush)palette["Text"]).Color);
+        Assert.Equal(SystemColors.GrayTextColor, ((SolidColorBrush)palette["DisabledText"]).Color);
+        Assert.Equal(SystemColors.HighlightColor, ((SolidColorBrush)palette["AccentDim"]).Color);
+        Assert.Equal(SystemColors.HighlightTextColor, ((SolidColorBrush)palette["SelectedText"]).Color);
+    });
+
+    [Theory]
+    [InlineData(false, false, false, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, true, true, true)]
+    public void Load_TellsWhetherContrastIsHigh(bool highContrast, bool system, bool isHigh, bool followsSystem) => AppThread.Run(() =>
+    {
+        var app = Application.Current;
+        var saved = app.Resources.MergedDictionaries.ToList();
+        try
+        {
+            app.Resources.MergedDictionaries.Clear();
+            ThemePalette.Load(app, AppTheme.Light, highContrast, system);
+            Assert.Equal((isHigh, followsSystem, !followsSystem),
+                (ContrastState.Instance.IsHigh, ContrastState.Instance.FollowsSystem, ContrastState.Instance.AppChoiceEnabled));
+        }
+        finally
+        {
+            ThemePalette.Load(app, AppTheme.Dark, false, false);
+            app.Resources.MergedDictionaries.Clear();
+            foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
+        }
+    });
+
+    // ホバーで面の色が変わる部品は、高コントラストでは面の色の差が無くなるので、枠を重ねて示す。
+    [Theory]
+    [InlineData(typeof(Button))]
+    [InlineData(typeof(TextBox))]
+    [InlineData(typeof(CheckBox))]
+    [InlineData(typeof(ListBoxItem))]
+    [InlineData(typeof(TabItem))]
+    [InlineData(typeof(DropDown))]
+    [InlineData(typeof(MenuButton))]
+    public void HoverableControls_ShowTheHoverRing(Type type) => AppThread.Run(() =>
+        Assert.True(Apply((FrameworkElement)Activator.CreateInstance(type)!, (Style)Application.Current.FindResource(type))));
+
+    [Theory]
+    [InlineData("GhostButton")]
+    [InlineData("PrimaryButton")]
+    [InlineData("RadioGroupItem")]
+    [InlineData("MenuBarButton")]
+    [InlineData("EditorMenuItem")]
+    [InlineData("DockTab")]
+    [InlineData("RowMenuButton")]
+    public void KeyedHoverableStyles_ShowTheHoverRing(string key) => AppThread.Run(() =>
+    {
+        var style = (Style)Application.Current.FindResource(key);
+        Assert.True(Apply((FrameworkElement)Activator.CreateInstance(style.TargetType)!, style));
+    });
+
+    private static FrameworkElement WithStyle(FrameworkElement fe, Style style) { fe.Style = style; return fe; }
+    private static bool Apply(FrameworkElement fe, Style style) => HoverRing.GetIsOn(WithStyle(fe, style));
+
+    [Fact]
+    public void HoverRing_ShowsOnlyInHighContrast() => AppThread.Run(() =>
+    {
+        var button = new Button();
+        try
+        {
+            ContrastState.Instance.IsHigh = false;
+            SnapLayout.SetButtonState(button, CaptionButtonState.Hover);
+            Assert.False(HoverRing.ShouldShow(button));
+            ContrastState.Instance.IsHigh = true;
+            Assert.True(HoverRing.ShouldShow(button));
+            button.IsEnabled = false;
+            Assert.False(HoverRing.ShouldShow(button));
+        }
+        finally { ContrastState.Instance.IsHigh = false; }
+    });
+
+    [Fact]
+    public void HoverRing_FollowsTheTemplateCorner() => AppThread.Run(() =>
+    {
+        var button = new Button { Content = "x" };
+        button.Measure(new Size(200, 50));
+        button.Arrange(new Rect(0, 0, 200, 50));
+        Assert.NotEqual(default, HoverRing.CornerOf(button));
+    });
 }
+

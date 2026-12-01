@@ -683,12 +683,17 @@ public class AppMediatorTests
 
     // ---- 設定の適用 ----------------------------------------------------------------------
 
+    private static SettingsViewModel OpenSettings(MediatorHarness h)
+    {
+        h.Send(IntentKind.SettingsRequested);
+        return Assert.IsType<HostCommand.OpenSettings>(h.HostCommands.Last()).State;
+    }
+
     [Fact]
     public void SettingsApply_ClampsAndSkipsEmptyRelations()
     {
         var h = new MediatorHarness();
-        h.Send(IntentKind.SettingsRequested);
-        var form = Assert.IsType<HostCommand.OpenSettings>(h.HostCommands.Last()).State;
+        var form = OpenSettings(h);
         form.StreamFontScale = 0.5;
         form.WindowWidth = 100;
         form.WindowHeight = 100;
@@ -709,8 +714,7 @@ public class AppMediatorTests
     public void SettingsApply_ClampsOppositeBounds_AndSavesRelations()
     {
         var h = new MediatorHarness();
-        h.Send(IntentKind.SettingsRequested);
-        var form = Assert.IsType<HostCommand.OpenSettings>(h.HostCommands.Last()).State;
+        var form = OpenSettings(h);
         form.StreamFontScale = 9;
         form.ReciprocalText = "a=b";
         h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
@@ -724,8 +728,7 @@ public class AppMediatorTests
     {
         var h = new MediatorHarness();
         h.Services.Settings.HeksaFontPath = @"C:\fonts\Fazik-regular.ttf";
-        h.Send(IntentKind.SettingsRequested);
-        var form = Assert.IsType<HostCommand.OpenSettings>(h.HostCommands.Last()).State;
+        var form = OpenSettings(h);
 
         h.Send(IntentKind.SettingsHeksaSourceSelected, "Installed");
         Assert.False(form.IsHeksaFromFile);
@@ -751,8 +754,7 @@ public class AppMediatorTests
     public void Settings_ThemeIntentChangesOnlyTheFormUntilApplied()
     {
         var h = new MediatorHarness();
-        h.Send(IntentKind.SettingsRequested);
-        var form = Assert.IsType<HostCommand.OpenSettings>(h.HostCommands.Last()).State;
+        var form = OpenSettings(h);
 
         h.Send(IntentKind.SettingsThemeSelected, nameof(AppTheme.Dark));
         Assert.Equal(AppTheme.Dark, form.Theme);
@@ -762,7 +764,24 @@ public class AppMediatorTests
         h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
         Assert.Equal(AppTheme.Dark, h.Services.Settings.Theme);
         // 再起動を待たず、適用した時点で配色を入れ替える。
-        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.Dark), Assert.Single(h.HostCommands.OfType<HostCommand.ApplyTheme>()));
+        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.Dark, false), Assert.Single(h.HostCommands.OfType<HostCommand.ApplyTheme>()));
+    }
+
+    // 高コントラストも配色と同じく［適用］で反映する。
+    [Fact]
+    public void Settings_HighContrastIntentChangesOnlyTheFormUntilApplied()
+    {
+        var h = new MediatorHarness();
+        var form = OpenSettings(h);
+
+        h.Send(IntentKind.SettingsHighContrastSelected, "True");
+        Assert.True(form.HighContrast);
+        Assert.False(h.Services.Settings.HighContrast);
+        Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
+
+        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
+        Assert.True(h.Services.Settings.HighContrast);
+        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.System, true), Assert.Single(h.HostCommands.OfType<HostCommand.ApplyTheme>()));
     }
 
     // 配色を変えずに適用しても、配色の辞書は入れ替えない（入れ替えのたびに全画面の色が引き直される）。
@@ -770,7 +789,7 @@ public class AppMediatorTests
     public void Settings_ApplyWithoutThemeChange_LeavesThePaletteAlone()
     {
         var h = new MediatorHarness();
-        h.Send(IntentKind.SettingsRequested);
+        OpenSettings(h);
         h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
         Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
     }

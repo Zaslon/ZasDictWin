@@ -354,6 +354,11 @@ public static class Strings
     public static string Settings_ThemeSystem => Get();
     public static string Settings_ThemeLight => Get();
     public static string Settings_ThemeDark => Get();
+    public static string Settings_HighContrastLabel => Get();
+    public static string Settings_HighContrastOff => Get();
+    public static string Settings_HighContrastOn => Get();
+    public static string Settings_HighContrastNote => Get();
+    public static string Settings_SystemHighContrastNote => Get();
 
     public static string GitHub_LoadButton => Get();
     public static string GitHub_LoadButtonTooltip => Get();

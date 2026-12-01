@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 高コントラストモードの配色。ZasDesignSystem tokens.md「高コントラストモード」の、地を白・図を黒とする組。
+         中間色を使わず、押下・選択中は図と地の反転で示す。無効要素だけは gray-536 で示す。
+         キーは Dark.xaml・Light.xaml と同じものを全部持つ（ThemePaletteTests が確かめる）。
+         地が黒の組と Windows のハイコントラストの配色は、ThemePalette がこの辞書の色を置き換えて作る。
+         置き換えは色の値で判断するので、白（地）・黒（図）・#767676（無効）と透明以外の色を書かない。 -->
+    <Color x:Key="InkColor">#FFFFFF</Color>
+    <Color x:Key="PanelColor">#FFFFFF</Color>
+    <Color x:Key="RaisedColor">#FFFFFF</Color>
+    <Color x:Key="LineColor">#000000</Color>
+    <Color x:Key="AccentColor">#000000</Color>
+    <Color x:Key="AccentFillColor">#000000</Color>
+    <Color x:Key="DangerColor">#000000</Color>
+    <Color x:Key="ChromeColor">#FFFFFF</Color>
+    <!-- ステータスバーは強調しない。地と同じ白にして、光らせても見た目が変わらないようにする -->
+    <Color x:Key="StatusInfoColor">#FFFFFF</Color>
+    <Color x:Key="StatusSuccessColor">#FFFFFF</Color>
+    <Color x:Key="StatusWarningColor">#FFFFFF</Color>
+    <Color x:Key="StatusErrorColor">#FFFFFF</Color>
+
+    <SolidColorBrush x:Key="Ink" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Raised" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Line" Color="#000000" />
+    <SolidColorBrush x:Key="Divider" Color="#000000" />
+    <SolidColorBrush x:Key="Accent" Color="#000000" />
+    <SolidColorBrush x:Key="Text" Color="#000000" />
+    <SolidColorBrush x:Key="Muted" Color="#000000" />
+    <SolidColorBrush x:Key="Danger" Color="#000000" />
+    <!-- 背面を覆う色は使わない。透明でも塗りがあるので、下の画面への操作は止めたままになる -->
+    <SolidColorBrush x:Key="Scrim" Color="Transparent" />
+    <SolidColorBrush x:Key="OnFill" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="Field" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="InputBorder" Color="#000000" />
+    <SolidColorBrush x:Key="RowHover" Color="#FFFFFF" />
+    <Color x:Key="RowHoverOnPanelColor">#FFFFFF</Color>
+    <SolidColorBrush x:Key="AccentDim" Color="#000000" />
+    <SolidColorBrush x:Key="SelectedText" Color="#FFFFFF" />
+    <!-- 運び先・結合の下見。半透明を使わないので塗らず、枠だけで示す。運び先は破線（tokens.md「高コントラストモード」）、
+         結合で消える側は実線にして見分ける。破線は 4 px 角の市松模様を敷き詰め、太さ 2 の枠に掛けると 4 px おきの線になる。 -->
+    <SolidColorBrush x:Key="DropFill" Color="Transparent" />
+    <SolidColorBrush x:Key="JoinFill" Color="Transparent" />
+    <DrawingBrush x:Key="DropBorder" TileMode="Tile" Viewport="0,0,8,8" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Brush="#000000" Geometry="M0,0 H4 V4 H0 Z M4,4 H8 V8 H4 Z" />
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <SolidColorBrush x:Key="JoinBorder" Color="#000000" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#000000" />
+    <SolidColorBrush x:Key="ThumbHover" Color="#000000" />
+    <SolidColorBrush x:Key="ScrollTrack" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="ButtonText" Color="#000000" />
+    <SolidColorBrush x:Key="ButtonBorder" Color="#000000" />
+    <SolidColorBrush x:Key="ButtonHover" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonActive" Color="#000000" />
+    <SolidColorBrush x:Key="ButtonTextHover" Color="#000000" />
+    <SolidColorBrush x:Key="ButtonTextActive" Color="#FFFFFF" />
+    <!-- テキストのボタンは押下でも背景を塗らないため、文字は図のまま -->
+    <SolidColorBrush x:Key="GhostTextActive" Color="#000000" />
+    <!-- 選択していないタブの枠。地とページの面が同じ白になり、色の差で区切りが見えないため枠で示す -->
+    <SolidColorBrush x:Key="TabBorder" Color="#000000" />
+
+    <SolidColorBrush x:Key="AccentFill" Color="#000000" />
+    <SolidColorBrush x:Key="AccentFillHover" Color="#000000" />
+    <SolidColorBrush x:Key="AccentFillActive" Color="#000000" />
+    <SolidColorBrush x:Key="DangerFill" Color="#000000" />
+    <SolidColorBrush x:Key="DangerFillHover" Color="#000000" />
+    <SolidColorBrush x:Key="DangerFillActive" Color="#000000" />
+    <SolidColorBrush x:Key="DangerOutline" Color="#000000" />
+    <SolidColorBrush x:Key="DangerOutlineHover" Color="#000000" />
+    <SolidColorBrush x:Key="DangerOutlineActive" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DangerOutlineHoverBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DangerOutlineActiveBackground" Color="#000000" />
+
+    <SolidColorBrush x:Key="Disabled" Color="#767676" />            <!-- gray-536 -->
+    <SolidColorBrush x:Key="OnDisabled" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DisabledText" Color="#767676" />
+
+    <SolidColorBrush x:Key="HeaderFill" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FooterFill" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="StatusText" Color="#000000" />
+
+    <SolidColorBrush x:Key="NotifyInfo" Color="#000000" />
+    <SolidColorBrush x:Key="NotifySuccess" Color="#000000" />
+    <SolidColorBrush x:Key="NotifyWarning" Color="#000000" />
+    <SolidColorBrush x:Key="NotifyError" Color="#000000" />
+</ResourceDictionary>

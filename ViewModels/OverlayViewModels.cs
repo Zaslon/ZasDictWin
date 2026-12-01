@@ -98,6 +98,7 @@ public sealed class SettingsViewModel : OverlayViewModel
         SortOrder = settings.SortOrder;
         AutoSave = settings.AutoSave;
         _theme = settings.Theme;
+        _highContrast = settings.HighContrast;
         WindowWidth = settings.WindowWidth;
         WindowHeight = settings.WindowHeight;
         HeksaEnabled = settings.HeksaEnabled;
@@ -159,7 +160,7 @@ public sealed class SettingsViewModel : OverlayViewModel
 
     private string Snapshot() => JsonSerializer.Serialize(new object?[]
     {
-        Language, SortOrder, AutoSave, Theme, WindowWidth, WindowHeight,
+        Language, SortOrder, AutoSave, Theme, HighContrast, WindowWidth, WindowHeight,
         HeksaEnabled, HeksaFontSource, HeksaFontPath, HeksaFontName, ReciprocalText, Punctuations, IgnoredPattern,
         StreamBackground, StreamFontScale, StreamTopmost, StreamShowTranslations, StreamShowContents,
         BrowserVisible, BrowserStartUrl,
@@ -206,6 +207,10 @@ public sealed class SettingsViewModel : OverlayViewModel
     private AppTheme _theme;
     /// <summary>配色。チップの選択表示が追随するよう PropertyChanged を出す（反映は［適用］のとき）。</summary>
     public AppTheme Theme { get => _theme; internal set => Set(ref _theme, value); }
+
+    private bool _highContrast;
+    /// <summary>高コントラストモード。地の色（白・黒）は <see cref="Theme"/> のライト・ダークで決まる。反映は［適用］のとき。</summary>
+    public bool HighContrast { get => _highContrast; internal set => Set(ref _highContrast, value); }
 
     public double WindowWidth { get; set; }
     public double WindowHeight { get; set; }

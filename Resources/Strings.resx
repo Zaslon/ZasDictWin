@@ -323,6 +323,11 @@
   <data name="Settings_ThemeSystem" xml:space="preserve"><value>OS の設定に合わせる</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>ライト</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="Settings_HighContrastLabel" xml:space="preserve"><value>高コントラスト</value></data>
+  <data name="Settings_HighContrastOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="Settings_HighContrastOn" xml:space="preserve"><value>オン</value></data>
+  <data name="Settings_HighContrastNote" xml:space="preserve"><value>オンの間は白と黒だけで表示します。地の色は配色に従い、ライトでは白、ダークでは黒になります。</value></data>
+  <data name="Settings_SystemHighContrastNote" xml:space="preserve"><value>Windows のハイコントラストがオンの間は、その色で表示します。配色と高コントラストの設定は使いません。</value></data>
 
   <!-- GitHub -->
   <data name="GitHub_LoadButton" xml:space="preserve"><value>GitHubから読み込む</value></data>

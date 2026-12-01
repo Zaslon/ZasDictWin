@@ -56,7 +56,7 @@ public enum IntentKind
 
     // ---- 設定 ----
     SettingsRequested, SettingsApplyRequested, PickHeksaFontRequested, SettingsHeksaSourceSelected,
-    SettingsModeSelected, SettingsThemeSelected, SettingsReciprocalResetRequested,
+    SettingsModeSelected, SettingsThemeSelected, SettingsHighContrastSelected, SettingsReciprocalResetRequested,
 
     // ---- 編集フォームの行（書きかけの入れ物を触るだけ。辞書へは保存まで書かない）----
     TranslationRowAddRequested, TranslationRowRemoveRequested,

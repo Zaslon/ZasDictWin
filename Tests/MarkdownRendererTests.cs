@@ -143,7 +143,7 @@ public class MarkdownRendererTests
         try
         {
             app.Resources.MergedDictionaries.Clear();
-            ThemePalette.Load(app, AppTheme.Dark);
+            ThemePalette.Load(app, AppTheme.Dark, highContrast: false);
             var doc = Markdown.ToFlowDocument("- [a](https://example.com)");
             var item = (Paragraph)doc.Blocks.First();
             var marker = (Run)item.Inlines.First();
@@ -153,7 +153,7 @@ public class MarkdownRendererTests
             Color Of(string key) => ((SolidColorBrush)app.FindResource(key)).Color;
             foreach (var theme in new[] { AppTheme.Light, AppTheme.Dark })
             {
-                ThemePalette.Load(app, theme);
+                ThemePalette.Load(app, theme, highContrast: false);
                 Assert.Equal(Of("Text"), ((SolidColorBrush)doc.Foreground).Color);
                 Assert.Equal(Of("Muted"), ((SolidColorBrush)marker.Foreground).Color);
                 Assert.Equal(Of("Accent"), ((SolidColorBrush)link.Foreground).Color);

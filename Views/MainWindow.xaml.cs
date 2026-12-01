@@ -98,6 +98,8 @@ public partial class MainWindow : Window, IUiHost
     // （ZasDesignSystem implementation/common.md「ステータスバー」）。
     public void FlashStatus(StatusSemantic semantic)
     {
+        // 高コントラストでは強調しない。失敗の反転は MainWindow.xaml のトリガーが表示している間ずっと掛ける。
+        if (ContrastState.Instance.IsHigh) return;
         StatusFlashBrush.Color = (Color)FindResource(semantic switch
         {
             StatusSemantic.Error => "StatusErrorColor",

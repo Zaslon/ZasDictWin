@@ -323,6 +323,11 @@
   <data name="Settings_ThemeSystem" xml:space="preserve"><value>Match Windows</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>Light</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Settings_HighContrastLabel" xml:space="preserve"><value>High Contrast</value></data>
+  <data name="Settings_HighContrastOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings_HighContrastOn" xml:space="preserve"><value>On</value></data>
+  <data name="Settings_HighContrastNote" xml:space="preserve"><value>While on, the app is shown in black and white only. The background follows the color theme: white for Light, black for Dark.</value></data>
+  <data name="Settings_SystemHighContrastNote" xml:space="preserve"><value>While Windows high contrast is on, the app uses its colors. The color theme and high contrast settings are not used.</value></data>
 
   <!-- GitHub -->
   <data name="GitHub_LoadButton" xml:space="preserve"><value>Load from GitHub</value></data>

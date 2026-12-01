@@ -106,17 +106,17 @@ public sealed class AppDataTests : IDisposable
     public void Settings_Missing_LoadsDefaults()
     {
         var s = AppSettings.Load();
-        Assert.Equal((Languages.Default, EditMode.Local, 1.0), (s.Language, s.Mode, s.FontScale));
+        Assert.Equal((Languages.Default, EditMode.Local, AppTheme.System, false, 1.0), (s.Language, s.Mode, s.Theme, s.HighContrast, s.FontScale));
     }
 
     [Fact]
     public void Settings_RoundTrip_WritesEnumsByName()
     {
-        new AppSettings { Mode = EditMode.GitHub, FontScale = 1.5, GitHubOwner = "o" }.Save();
+        new AppSettings { Mode = EditMode.GitHub, Theme = AppTheme.Dark, HighContrast = true, FontScale = 1.5, GitHubOwner = "o" }.Save();
 
         Assert.Contains("\"GitHub\"", File.ReadAllText(PathOf("settings.json")));
         var loaded = AppSettings.Load();
-        Assert.Equal((EditMode.GitHub, 1.5, "o"), (loaded.Mode, loaded.FontScale, loaded.GitHubOwner));
+        Assert.Equal((EditMode.GitHub, AppTheme.Dark, true, 1.5, "o"), (loaded.Mode, loaded.Theme, loaded.HighContrast, loaded.FontScale, loaded.GitHubOwner));
     }
 
     [Fact]

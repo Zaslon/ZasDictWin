@@ -44,6 +44,9 @@ public sealed class AppSettings
     // 起動時と、設定の［適用］で反映する（ThemePalette）。
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    // 高コントラストモード（ZasDesignSystem rules.md「高コントラストモード」）。真の間は Theme より優先し、白黒の配色にする。
+    public bool HighContrast { get; set; }
+
     public EditMode Mode { get; set; } = EditMode.Local;
 
     // GitHub モードの接続先。アクセストークンは秘密情報のため settings.json には含めず、
