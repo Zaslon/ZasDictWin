@@ -71,21 +71,19 @@
             <Button v:LocalizedText.Content="{x:Static res:Strings.Dock_CloseAreaButton}" Click="CloseArea_Click" HorizontalAlignment="Center" Margin="{v:Space '0,10,0,0'}" />
         </StackPanel>
 
-        <!-- 角を内へ引いている間の下見。これから新しくできる側だけを塗る。 -->
-        <Border Style="{StaticResource DropHighlight}"
-                Visibility="{Binding Preview, Converter={StaticResource NullVis}}">
-            <Border.Margin>
-                <MultiBinding Converter="{StaticResource SplitMargin}">
+        <!-- 予告の着色。カーソルが乗った枠なら全体、分割の下見ならこれから新しくできる側だけを塗る。
+             一枚で両方を表し、全体⇔半分の切り替えは位置と大きさを滑らせてつなぐ。
+             当たり判定は下の枠が持つので、ここは素通りさせる。 -->
+        <Border Style="{StaticResource DropHighlight}" Visibility="Collapsed">
+            <v:SlidingMargin.Target>
+                <MultiBinding Converter="{StaticResource DropMargin}">
                     <Binding ElementName="Host" Path="ActualWidth" />
                     <Binding ElementName="Host" Path="ActualHeight" />
                     <Binding Path="Preview" />
+                    <Binding Path="IsDropTarget" />
                 </MultiBinding>
-            </Border.Margin>
+            </v:SlidingMargin.Target>
         </Border>
-
-        <!-- カーソルが乗っている枠の着色。当たり判定は下の枠が持つので、ここは素通りさせる。 -->
-        <Border Style="{StaticResource DropHighlight}"
-                Visibility="{Binding IsDropTarget, Converter={StaticResource BoolVis}}" />
 
         <!-- 結合で消える側。タブは残る枠へ移るので、消えるのは枠だけ。 -->
         <Border Style="{StaticResource JoinHighlight}"
