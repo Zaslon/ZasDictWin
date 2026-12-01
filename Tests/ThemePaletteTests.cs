@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Xml.Linq;
 using ZasDictWin.Services;
@@ -67,6 +68,102 @@ public class ThemePaletteTests
             foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
         }
     });
+
+    // アプリ全体の暗黙の TextBlock スタイルは文字色を Text に固定し、ContentPresenter が文字列から作る TextBlock にも掛かる。
+    // 塗りの部品の文字が部品の Foreground を継ぐことを確かめる。ダークでは Text と OnFill がどちらも白に近く見分けられないので、
+    // ライト（取り違えると塗りの上に暗い文字が出る）で確かめる。
+    [Theory]
+    [InlineData("PrimaryButton")]
+    [InlineData("RadioGroupItem")]
+    public void FilledControls_TextFollowsTheControlForeground(string styleKey) => AppThread.Run(() =>
+    {
+        var app = Application.Current;
+        var saved = app.Resources.MergedDictionaries.ToList();
+        try
+        {
+            app.Resources.MergedDictionaries.Clear();
+            ThemePalette.Load(app, AppTheme.Light);
+            var style = (Style)app.FindResource(styleKey);
+            Control control = style.TargetType == typeof(RadioButton)
+                ? new RadioButton { Style = style, Content = "label", IsChecked = true }
+                : new Button { Style = style, Content = "label" };
+            var host = new Border { Child = control };
+            host.Measure(new Size(400, 100));
+            host.Arrange(new Rect(0, 0, 400, 100));
+            host.UpdateLayout();
+
+            var text = Descendants<TextBlock>(control).Single(t => t.Text == "label");
+            var onFill = ((SolidColorBrush)app.FindResource("OnFill")).Color;
+            Assert.Equal(onFill, ((SolidColorBrush)text.Foreground).Color);
+        }
+        finally
+        {
+            app.Resources.MergedDictionaries.Clear();
+            foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
+        }
+    });
+
+    // 上の検査を、文字を載せる部品のスタイル全部へ広げたもの。スタイルを足して差し替えを忘れても、ここで落ちる。
+    // 色の値ではなく値の出どころで確かめるので、配色に左右されない。タブのように、テンプレートの中の枠
+    // （TextElement.Foreground）で文字色を決める部品も、継いでいれば通る。
+    [Fact]
+    public void LabeledControls_TextInheritsColorFromTheTemplate() => AppThread.Run(() =>
+    {
+        var app = Application.Current;
+        var styles = app.Resources.MergedDictionaries
+            .SelectMany(d => d.Keys.Cast<object>().Select(k => (Key: k, Value: d[k])))
+            .Where(e => e.Value is Style s && IsLabeled(s.TargetType))
+            .Select(e => (Name: e.Key is Type t ? $"(暗黙) {t.Name}" : e.Key.ToString()!, Style: (Style)e.Value))
+            .DistinctBy(e => e.Style)
+            .ToList();
+        Assert.NotEmpty(styles);
+
+        var failures = new List<string>();
+        foreach (var (name, style) in styles)
+        {
+            var control = (Control)Activator.CreateInstance(style.TargetType)!;
+            control.Style = style;
+            switch (control)
+            {
+                case HeaderedContentControl h: h.Header = "label"; break;
+                case HeaderedItemsControl h: h.Header = "label"; break;
+                case ContentControl c: c.Content = "label"; break;
+            }
+            // ToolTip は親を持てないので、どの部品も親に入れず根として組み立てる。
+            control.Measure(new Size(400, 100));
+            control.Arrange(new Rect(0, 0, 400, 100));
+            control.UpdateLayout();
+
+            // 中身を描かない部品（スクロールバーの帯の RepeatButton など）は対象外。
+            if (!Descendants<ContentPresenter>(control).Any()) continue;
+            // ToolTip の中身は LocalizedText が Inlines で組むので Text が空になる。描かれた文字で照らす。
+            var text = Descendants<TextBlock>(control).FirstOrDefault(t => new TextRange(t.ContentStart, t.ContentEnd).Text == "label");
+            if (text is null) { failures.Add($"{name}: 文字が描かれない"); continue; }
+            var source = DependencyPropertyHelper.GetValueSource(text, TextBlock.ForegroundProperty).BaseValueSource;
+            if (source != BaseValueSource.Inherited) failures.Add($"{name}: 文字色の出どころが {source}");
+        }
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    });
+
+    /// <summary>文字のラベルを持ち、塗りや状態で文字色を変える部品。ページの中身を出す器（ScrollViewer・TabControl など）は
+    /// 本文色のままが正しいので入れない。</summary>
+    private static bool IsLabeled(Type type)
+        => !type.IsAbstract && type.GetConstructor(Type.EmptyTypes) is not null
+           && (typeof(System.Windows.Controls.Primitives.ButtonBase).IsAssignableFrom(type)
+               || typeof(ListBoxItem).IsAssignableFrom(type)
+               || typeof(TabItem).IsAssignableFrom(type)
+               || typeof(MenuItem).IsAssignableFrom(type)
+               || typeof(ToolTip).IsAssignableFrom(type));
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T t) yield return t;
+            foreach (var d in Descendants<T>(child)) yield return d;
+        }
+    }
 
     // ホバーの色は置いた面で変わる。Panel で塗る器の Style.Resources が、中の部品の DynamicResource の引き先を差し替える。
     // ダークは面ごとに値が違うため、ダークで確かめる（ライトは同じ値で、差し替えが効かなくても気づけない）。

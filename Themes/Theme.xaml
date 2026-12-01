@@ -25,6 +25,14 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- 親の文字色を継がせる TextBlock に付ける（暗黙の TextBlock スタイルは文字色を本文色に固定するため）。
+         アプリのリソースにある暗黙のスタイルは、ContentPresenter が文字列から作る TextBlock にも掛かる。
+         塗りや状態で文字色を変える部品のテンプレートは、ContentPresenter.Resources でこれに差し替えること
+         （差し替えないと、ダークでは Text と OnFill がどちらも白に近いため気付けず、ライト・高コントラストで文字が消える）。 -->
+    <Style x:Key="InheritText" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
     <!-- キーボードで選んだ要素のフォーカス表示（ZasDesignSystem implementation/wpf.md「フォーカス表示」「角の形」）。
          color-accent、太さ 2 の枠を要素から 2 離して描く。FocusVisualStyle は Tab や矢印キーで移ったときだけ描かれ、
          クリックで選んだときは出ない。テンプレートの IsFocused / IsKeyboardFocused のトリガーで描くと、
@@ -135,7 +143,11 @@
                                       BorderThickness="{TemplateBinding BorderThickness}">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          Margin="{TemplateBinding Padding}" />
+                                          Margin="{TemplateBinding Padding}">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </v:SquircleBorder>
                 </ControlTemplate>
             </Setter.Value>
@@ -521,7 +533,11 @@
                                 </Canvas>
                             </Viewbox>
                         </v:SquircleBorder>
-                        <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
@@ -572,7 +588,11 @@
                     <v:SquircleBorder Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12"
                             Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center" />
+                        <ContentPresenter VerticalAlignment="Center">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </v:SquircleBorder>
                 </ControlTemplate>
             </Setter.Value>
@@ -631,19 +651,21 @@
                 <ControlTemplate TargetType="MenuItem">
                     <v:SquircleBorder x:Name="bd" CornerRadius="8" Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}">
-                        <!-- アプリ全体の暗黙の TextBlock スタイルは Foreground を Text に固定する。テンプレート内の
-                             TextBlock にも届いてしまうため、ここで Foreground を持たないスタイルに差し替える。
-                             差し替えないと、文字が MenuItem の Foreground（無効時の DisabledText）を継がない。 -->
-                        <v:SquircleBorder.Resources>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="TextWrapping" Value="NoWrap" />
-                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                            </Style>
-                        </v:SquircleBorder.Resources>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0"
-                                       Foreground="{StaticResource Muted}" FontWeight="Normal" VerticalAlignment="Center" />
-                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                                       Foreground="{StaticResource Muted}" FontWeight="Normal" VerticalAlignment="Center"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            <!-- 差し替えは ContentPresenter.Resources に置く。ContentPresenter が文字列から作る TextBlock は、
+                                 暗黙のスタイルを探すときにテンプレートの中の祖先（この SquircleBorder など）を見ず、
+                                 ContentPresenter の次はアプリのリソースへ飛ぶ。 -->
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}">
+                                        <Setter Property="TextWrapping" Value="NoWrap" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
                         </DockPanel>
                     </v:SquircleBorder>
                     <ControlTemplate.Triggers>
@@ -698,7 +720,11 @@
                             <!-- 幅 3 の帯は角を丸めない。radius-* の値ではどれも長丸になり、長丸は使わない（tokens.md「角の丸み」）。 -->
                             <Border x:Name="mark" Grid.Column="0" Margin="0,3,7,3"
                                     Background="{StaticResource AccentFill}" Opacity="0" />
-                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
                         </Grid>
                     </v:SquircleBorder>
                     <ControlTemplate.Triggers>
@@ -775,7 +801,11 @@
                                  FlowDocument は無限幅で Arrange されて WPF 側で回復不能なクラッシュ
                                  （PtsHost の FailFast）にまで至る。既定テンプレートと同じ形に固定する。 -->
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
-                                              VerticalAlignment="Center" />
+                                              VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
                         </v:SquircleBorder>
                         <!-- 選択を示すアクセントは上辺に置く。下辺に置くとページとの境界線に見える。
                              左右の余白は角丸をまたがないための逃げ。太さ 2 の線は角を丸めない（丸めると長丸になる）。 -->
@@ -951,7 +981,11 @@
                                                       HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"
                                                       RecognizesAccessKey="True"
-                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                      TextElement.Foreground="{TemplateBinding Foreground}">
+                                        <ContentPresenter.Resources>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                                        </ContentPresenter.Resources>
+                                    </ContentPresenter>
                                 </v:SquircleBorder>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -1489,7 +1523,11 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{Binding (v:RadioGroup.ItemCornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
                             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
                         </v:SquircleBorder>
                         <!-- 選択中の縁。接する外枠と区切り線を、塗りと同じ色（無効・高コントラストの塗りも含む）で覆う。
                              位置は v:RadioGroup が付け、負の余白で選択肢の外へはみ出して描く。隣の操作を奪わないよう当たり判定を外す。 -->
