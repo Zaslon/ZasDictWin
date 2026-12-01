@@ -160,7 +160,7 @@ public sealed class SettingsViewModel : OverlayViewModel
 
     private string Snapshot() => JsonSerializer.Serialize(new object?[]
     {
-        Language, SortOrder, AutoSave, Theme, HighContrast, WindowWidth, WindowHeight,
+        Language, SortOrder, AutoSave, WindowWidth, WindowHeight,
         HeksaEnabled, HeksaFontSource, HeksaFontPath, HeksaFontName, ReciprocalText, Punctuations, IgnoredPattern,
         StreamBackground, StreamFontScale, StreamTopmost, StreamShowTranslations, StreamShowContents,
         BrowserVisible, BrowserStartUrl,

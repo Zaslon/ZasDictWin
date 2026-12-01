@@ -105,6 +105,29 @@ public class ViewSmokeTests
         Assert.All(radios.Where(r => r.IsTabStop), r => Assert.True(r.IsChecked));
     });
 
+    // 「表示」タブは密度（2 択）・配色（3 択）・高コントラスト（2 択）。配色と高コントラストは設定の値を映し、
+    // グループの中で Tab が止まるのは選択中の 1 つだけ。
+    [Fact]
+    public void SettingsWindow_DisplayTab_HoldsThePaletteChoices() => AppThread.Run(() =>
+    {
+        var h = new MediatorHarness(s => { s.Settings.Theme = AppTheme.Dark; s.Settings.HighContrast = true; });
+        AppRoot.Initialize(h.M);
+        var window = Build(() => new SettingsWindow(new SettingsViewModel(h.Services.Settings, null, new Dictionary<string, string>(), false)
+        {
+            IsDisplayTabSelected = true,
+        }), 820, 760);
+
+        // 選ばれていないタブの中身は視覚ツリーに無いので、窓の中を辿れば「表示」タブだけが見える。
+        var groups = Descendants<RadioButton>((FrameworkElement)window.Content)
+            .GroupBy(r => VisualTreeHelper.GetParent(r))
+            .Select(g => g.ToList())
+            .ToList();
+        Assert.Equal(new[] { 2, 3, 2 }, groups.Select(g => g.Count));
+        foreach (var radios in groups) Assert.True(Assert.Single(radios, r => r.IsTabStop).IsChecked);
+        Assert.Equal(new[] { "Dark", "True" },
+            groups.Skip(1).Select(g => (string?)IntentTrigger.GetPayload(g.Single(r => r.IsChecked == true))));
+    });
+
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)

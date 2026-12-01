@@ -89,39 +89,6 @@
                                     Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=200}" />
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_LanguageNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
-                        <!-- 状態を選択肢の言葉で示すラジオグループ（ZasDesignSystem components.md「ラジオグループ」）。 -->
-                        <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
-                            <TextBlock x:Name="ThemeHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_ThemeLabel}" Style="{StaticResource RadioGroupHeading}" />
-                            <v:SquircleBorder Style="{StaticResource RadioGroupFrame}" IsEnabled="{Binding Source={x:Static v:ContrastState.Instance}, Path=AppChoiceEnabled}">
-                                <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=ThemeHeading}">
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_ThemeSystem}" r:IntentTrigger.OnClick="SettingsThemeSelected" r:IntentTrigger.Payload="System"
-                                                 IsChecked="{Binding Theme, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=System}" />
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_ThemeLight}" r:IntentTrigger.OnClick="SettingsThemeSelected" r:IntentTrigger.Payload="Light"
-                                                 IsChecked="{Binding Theme, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=Light}" />
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_ThemeDark}" r:IntentTrigger.OnClick="SettingsThemeSelected" r:IntentTrigger.Payload="Dark"
-                                                 IsChecked="{Binding Theme, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=Dark}" />
-                                </UniformGrid>
-                            </v:SquircleBorder>
-                        </v:HeadedRow>
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_LanguageNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
-
-                        <!-- 高コントラストモード（ZasDesignSystem rules.md「高コントラストモード」）。地の白・黒は上の配色で決まる。
-                             Windows のハイコントラストがオンの間はその色に従い、どちらの選択肢も使わない。 -->
-                        <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
-                            <TextBlock x:Name="HighContrastHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_HighContrastLabel}" Style="{StaticResource RadioGroupHeading}" />
-                            <v:SquircleBorder Style="{StaticResource RadioGroupFrame}" IsEnabled="{Binding Source={x:Static v:ContrastState.Instance}, Path=AppChoiceEnabled}">
-                                <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=HighContrastHeading}">
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_HighContrastOff}" r:IntentTrigger.OnClick="SettingsHighContrastSelected" r:IntentTrigger.Payload="False"
-                                                 IsChecked="{Binding HighContrast, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=False}" />
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_HighContrastOn}" r:IntentTrigger.OnClick="SettingsHighContrastSelected" r:IntentTrigger.Payload="True"
-                                                 IsChecked="{Binding HighContrast, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=True}" />
-                                </UniformGrid>
-                            </v:SquircleBorder>
-                        </v:HeadedRow>
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_HighContrastNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_SystemHighContrastNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}"
-                                   Visibility="{Binding Source={x:Static v:ContrastState.Instance}, Path=FollowsSystem, Converter={StaticResource BoolVis}}" />
-
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_SortOrderLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
                         <TextBox Text="{Binding SortOrder}" />
 
@@ -192,38 +159,73 @@
             <!-- 表示の設定（ZasDesignSystem rules.md「表示の設定を備える」）。このタブだけは選んだ時点で反映し、
                  ［適用］・［キャンセル］の対象にしない。反映の仕方をタブ単位でそろえ、同じタブに混ぜない。 -->
             <TabItem v:LocalizedText.Header="{x:Static res:Strings.Settings_TabDisplay}" IsSelected="{Binding IsDisplayTabSelected, Mode=TwoWay}">
-                <ScrollViewer Style="{StaticResource SettingsPage}" DataContext="{Binding Display}">
+                <ScrollViewer Style="{StaticResource SettingsPage}">
                     <StackPanel>
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_Note}" Style="{StaticResource Label}" />
 
-                        <TextBlock x:Name="UiScaleHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
-                        <v:DropDown ItemsSource="{Binding UiScaleOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedUiScale}"
-                                    HorizontalAlignment="Left" MinWidth="160"
-                                    AutomationProperties.LabeledBy="{Binding ElementName=UiScaleHeading}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
+                        <!-- 倍率・書体・密度は DisplaySettingsViewModel、配色と高コントラストは SettingsViewModel が持つ。 -->
+                        <StackPanel DataContext="{Binding Display}">
+                            <TextBlock x:Name="UiScaleHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
+                            <v:DropDown ItemsSource="{Binding UiScaleOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedUiScale}"
+                                        HorizontalAlignment="Left" MinWidth="160"
+                                        AutomationProperties.LabeledBy="{Binding ElementName=UiScaleHeading}" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
-                        <TextBlock x:Name="FontSizeHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
-                        <v:DropDown ItemsSource="{Binding FontSizeOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFontSize}"
-                                    HorizontalAlignment="Left" MinWidth="160"
-                                    AutomationProperties.LabeledBy="{Binding ElementName=FontSizeHeading}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
+                            <TextBlock x:Name="FontSizeHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
+                            <v:DropDown ItemsSource="{Binding FontSizeOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFontSize}"
+                                        HorizontalAlignment="Left" MinWidth="160"
+                                        AutomationProperties.LabeledBy="{Binding ElementName=FontSizeHeading}" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
-                        <TextBlock x:Name="FontHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
-                        <v:DropDown ItemsSource="{Binding FontOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFont}"
-                                    AutomationProperties.LabeledBy="{Binding ElementName=FontHeading}" />
+                            <TextBlock x:Name="FontHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
+                            <v:DropDown ItemsSource="{Binding FontOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFont}"
+                                        AutomationProperties.LabeledBy="{Binding ElementName=FontHeading}" />
 
-                        <!-- 密度は 2 つから選ぶので、状態を選択肢の言葉で示すラジオグループにする。 -->
+                            <!-- 密度は 2 つから選ぶので、状態を選択肢の言葉で示すラジオグループにする。 -->
+                            <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
+                                <TextBlock x:Name="DensityHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_DensityLabel}" Style="{StaticResource RadioGroupHeading}" />
+                                <v:SquircleBorder Style="{StaticResource RadioGroupFrame}">
+                                    <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=DensityHeading}">
+                                        <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Display_DensityStandard}"
+                                                     IsChecked="{Binding IsStandardDensity, Mode=TwoWay}" />
+                                        <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Display_DensityCompact}"
+                                                     IsChecked="{Binding IsCompactDensity, Mode=TwoWay}" />
+                                    </UniformGrid>
+                                </v:SquircleBorder>
+                            </v:HeadedRow>
+                        </StackPanel>
+
+                        <!-- 配色。状態を選択肢の言葉で示すラジオグループ（ZasDesignSystem components.md「ラジオグループ」）。 -->
                         <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
-                            <TextBlock x:Name="DensityHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_DensityLabel}" Style="{StaticResource RadioGroupHeading}" />
-                            <v:SquircleBorder Style="{StaticResource RadioGroupFrame}">
-                                <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=DensityHeading}">
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Display_DensityStandard}"
-                                                 IsChecked="{Binding IsStandardDensity, Mode=TwoWay}" />
-                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Display_DensityCompact}"
-                                                 IsChecked="{Binding IsCompactDensity, Mode=TwoWay}" />
+                            <TextBlock x:Name="ThemeHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_ThemeLabel}" Style="{StaticResource RadioGroupHeading}" />
+                            <v:SquircleBorder Style="{StaticResource RadioGroupFrame}" IsEnabled="{Binding Source={x:Static v:ContrastState.Instance}, Path=AppChoiceEnabled}">
+                                <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=ThemeHeading}">
+                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_ThemeSystem}" r:IntentTrigger.OnClick="SettingsThemeSelected" r:IntentTrigger.Payload="System"
+                                                 IsChecked="{Binding Theme, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=System}" />
+                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_ThemeLight}" r:IntentTrigger.OnClick="SettingsThemeSelected" r:IntentTrigger.Payload="Light"
+                                                 IsChecked="{Binding Theme, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=Light}" />
+                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_ThemeDark}" r:IntentTrigger.OnClick="SettingsThemeSelected" r:IntentTrigger.Payload="Dark"
+                                                 IsChecked="{Binding Theme, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=Dark}" />
                                 </UniformGrid>
                             </v:SquircleBorder>
                         </v:HeadedRow>
+
+                        <!-- 高コントラストモード（ZasDesignSystem rules.md「高コントラストモード」）。地の白・黒は上の配色で決まる。
+                             Windows のハイコントラストがオンの間はその色に従い、どちらの選択肢も使わない。 -->
+                        <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
+                            <TextBlock x:Name="HighContrastHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_HighContrastLabel}" Style="{StaticResource RadioGroupHeading}" />
+                            <v:SquircleBorder Style="{StaticResource RadioGroupFrame}" IsEnabled="{Binding Source={x:Static v:ContrastState.Instance}, Path=AppChoiceEnabled}">
+                                <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=HighContrastHeading}">
+                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_HighContrastOff}" r:IntentTrigger.OnClick="SettingsHighContrastSelected" r:IntentTrigger.Payload="False"
+                                                 IsChecked="{Binding HighContrast, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=False}" />
+                                    <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Settings_HighContrastOn}" r:IntentTrigger.OnClick="SettingsHighContrastSelected" r:IntentTrigger.Payload="True"
+                                                 IsChecked="{Binding HighContrast, Mode=OneWay, Converter={StaticResource EnumMatch}, ConverterParameter=True}" />
+                                </UniformGrid>
+                            </v:SquircleBorder>
+                        </v:HeadedRow>
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_HighContrastNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_SystemHighContrastNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}"
+                                   Visibility="{Binding Source={x:Static v:ContrastState.Instance}, Path=FollowsSystem, Converter={StaticResource BoolVis}}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

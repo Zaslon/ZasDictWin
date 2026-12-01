@@ -750,46 +750,36 @@ public class AppMediatorTests
         Assert.Single(h.HostCommands.OfType<HostCommand.OpenSettings>());
     }
 
+    // 配色と高コントラストは「表示」タブの項目なので、［適用］を待たずに選んだ時点で保存し、再起動せずに配色を入れ替える。
+    // ［適用］の対象ではないので、選んでも閉じるときの確認は出ない。
     [Fact]
-    public void Settings_ThemeIntentChangesOnlyTheFormUntilApplied()
+    public void Settings_ThemeAndHighContrastApplyWhenChosen()
     {
         var h = new MediatorHarness();
         var form = OpenSettings(h);
+        var saves = h.Services.SettingsSaves;
 
         h.Send(IntentKind.SettingsThemeSelected, nameof(AppTheme.Dark));
-        Assert.Equal(AppTheme.Dark, form.Theme);
-        Assert.Equal(AppTheme.System, h.Services.Settings.Theme);
-        Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
-
-        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
         Assert.Equal(AppTheme.Dark, h.Services.Settings.Theme);
-        // 再起動を待たず、適用した時点で配色を入れ替える。
-        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.Dark, false), Assert.Single(h.HostCommands.OfType<HostCommand.ApplyTheme>()));
-    }
-
-    // 高コントラストも配色と同じく［適用］で反映する。
-    [Fact]
-    public void Settings_HighContrastIntentChangesOnlyTheFormUntilApplied()
-    {
-        var h = new MediatorHarness();
-        var form = OpenSettings(h);
+        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.Dark, false), h.HostCommands.OfType<HostCommand.ApplyTheme>().Last());
 
         h.Send(IntentKind.SettingsHighContrastSelected, "True");
-        Assert.True(form.HighContrast);
-        Assert.False(h.Services.Settings.HighContrast);
-        Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
-
-        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
         Assert.True(h.Services.Settings.HighContrast);
-        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.System, true), Assert.Single(h.HostCommands.OfType<HostCommand.ApplyTheme>()));
+        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.Dark, true), h.HostCommands.OfType<HostCommand.ApplyTheme>().Last());
+
+        Assert.Equal(saves + 2, h.Services.SettingsSaves);
+        Assert.False(form.HasChanges);
     }
 
-    // 配色を変えずに適用しても、配色の辞書は入れ替えない（入れ替えのたびに全画面の色が引き直される）。
+    // 今と同じ値を選び直しても、配色の辞書は入れ替えない（入れ替えのたびに全画面の色が引き直される）。
+    // ［適用］も配色には触らない。
     [Fact]
-    public void Settings_ApplyWithoutThemeChange_LeavesThePaletteAlone()
+    public void Settings_ChoosingTheCurrentPaletteOrApplying_LeavesThePaletteAlone()
     {
         var h = new MediatorHarness();
         OpenSettings(h);
+        h.Send(IntentKind.SettingsThemeSelected, nameof(AppTheme.System));
+        h.Send(IntentKind.SettingsHighContrastSelected, "False");
         h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
         Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
     }

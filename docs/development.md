@@ -73,8 +73,9 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
   - `Views/RadioGroup.cs`・`Views/HeadedRow.cs`: ラジオグループ（ZasDesignSystem components.md「ラジオグループ」）。
     検索方法・検索対象・配色・編集モード・Heksa の取り先・密度に使う。Tab では選択中の選択肢にだけ止まり、
     矢印キーでフォーカスと選択を同時に移す
-  - 表示の設定（`ViewModels/DisplaySettingsViewModel.cs`）は設定ウィンドウの「表示」タブに置く。選んだ時点で反映するので、
-    ［適用］で反映する他のタブとはタブ単位で分け、［適用］・［キャンセル］の対象にしない
+  - 表示の設定（`ViewModels/DisplaySettingsViewModel.cs` の倍率・書体・密度と、`SettingsViewModel` の配色・高コントラスト）は
+    設定ウィンドウの「表示」タブに置く。選んだ時点で反映するので、［適用］で反映する他のタブとはタブ単位で分け、
+    ［適用］・［キャンセル］と閉じるときの確認の対象にしない（ZasDesignSystem rules.md「設定の反映方式を混在させない」）
 - 標準の枠は消してある（`WindowStyle="None"` ＋ `WindowChrome`）。移動・最大化・最小化・閉じるは自前。
   ウィンドウの大きさは `settings.json` に覚える
 - 自前の最大化ボタンに乗せると、Windows 11 のスナップレイアウトが出る（`Views/SnapLayout.cs`）。Windows は `WM_NCHITTEST` に `HTMAXBUTTON` と答えた場所を最大化ボタンとみなして一覧を出すので、窓の手続きに割り込み、ボタンの上ではそう答える。
@@ -100,8 +101,8 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
   - Windows のハイコントラストがオンなら、それに従う。OS の色（`SystemColors`）で配色を組み立て、アプリの配色と高コントラストの設定は使わない（設定画面の選択肢も無効にする）
   - そうでなく、設定の高コントラストがオンなら、白黒の配色にする。地の色は設定の配色で決まり、ライトなら白、ダークなら黒にする
   - どちらでもなければ、設定の配色（OS に合わせる・ライト・ダーク）に従う
-- 設定で配色か高コントラストを変えて［適用］すると、`AppMediator` が `HostCommand.ApplyTheme` を出し、`App` が `ThemePalette.Load` で配色の辞書を入れ替える。
-  再起動は要らない。値を変えずに［適用］したときは入れ替えない
+- 設定の「表示」タブで配色か高コントラストを選ぶと、`AppMediator` がその場で保存して `HostCommand.ApplyTheme` を出し、
+  `App` が `ThemePalette.Load` で配色の辞書を入れ替える。再起動は要らない。今と同じ値を選んだときは入れ替えない
 - Windows のハイコントラストの切り替えと、その色やアプリ モードの変更は、`ThemePalette` が OS の通知を受けて読み直す
 - **配色の辞書にあるキー（色・ブラシ）は `DynamicResource` で、それ以外（スタイル・アイコン・変換器・画面の中のキー）は `StaticResource` で引く**。
   `Theme.xaml` の中も画面の XAML もコードも同じ

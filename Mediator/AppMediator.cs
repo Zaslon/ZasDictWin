@@ -454,7 +454,17 @@ public sealed partial class AppMediator
                 break;
             case IntentKind.SettingsThemeSelected:
                 if (_settingsState is { } themeForm && payload is string th && Enum.TryParse<AppTheme>(th, out var theme))
+                {
                     themeForm.Theme = theme;
+                    ApplyPalette();
+                }
+                break;
+            case IntentKind.SettingsHighContrastSelected:
+                if (_settingsState is { } contrastForm && payload is string hc && bool.TryParse(hc, out var highContrast))
+                {
+                    contrastForm.HighContrast = highContrast;
+                    ApplyPalette();
+                }
                 break;
             case IntentKind.SettingsReciprocalResetRequested:
                 _settingsState?.ResetReciprocal();
@@ -489,10 +499,6 @@ public sealed partial class AppMediator
                 break;
             case IntentKind.ExampleWordRemoveRequested:
                 if (payload is ExampleWord ew) OpenOf<ExampleEditViewModel>()?.RemoveWord(ew);
-                break;
-            case IntentKind.SettingsHighContrastSelected:
-                if (_settingsState is { } contrastForm && payload is string hc && bool.TryParse(hc, out var highContrast))
-                    contrastForm.HighContrast = highContrast;
                 break;
 
             case IntentKind.WindowCloseRequested:
@@ -1024,6 +1030,19 @@ public sealed partial class AppMediator
     private const double MinWindowWidth = 900;
     private const double MinWindowHeight = 600;
 
+    /// <summary>配色と高コントラストは「表示」タブの項目なので、［適用］を待たずに選んだ時点で書き戻し、
+    /// 変わっていれば配色の辞書を入れ替える。</summary>
+    private void ApplyPalette()
+    {
+        if (_settingsState is not { } form) return;
+        var s = Settings;
+        if (s.Theme == form.Theme && s.HighContrast == form.HighContrast) return;
+        s.Theme = form.Theme;
+        s.HighContrast = form.HighContrast;
+        _services.SaveSettings();
+        Queue(new HostCommand.ApplyTheme(s.Theme, s.HighContrast));
+    }
+
     private void ApplySettingsForm(SettingsViewModel form, Guid? hostId)
     {
         // トークンも［適用］でまとめて反映する。保存できなければ、入力を残したまま画面を閉じずに止める。
@@ -1048,12 +1067,6 @@ public sealed partial class AppMediator
         s.SortOrder = string.IsNullOrWhiteSpace(form.SortOrder) ? TextProcessor.DefaultSortOrder : form.SortOrder;
 
         s.AutoSave = form.AutoSave;
-        if (s.Theme != form.Theme || s.HighContrast != form.HighContrast)
-        {
-            s.Theme = form.Theme;
-            s.HighContrast = form.HighContrast;
-            Queue(new HostCommand.ApplyTheme(s.Theme, s.HighContrast));
-        }
         s.WindowWidth = Math.Max(form.WindowWidth, MinWindowWidth);
         s.WindowHeight = Math.Max(form.WindowHeight, MinWindowHeight);
         s.HeksaEnabled = form.HeksaEnabled;
