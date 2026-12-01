@@ -12,7 +12,7 @@
         <DockPanel>
 
             <!-- ツールバー。戻る／進むは履歴がないときに押せないことを明示する（打っても効かないよりマシ） -->
-            <Grid DockPanel.Dock="Top" Margin="8,8,8,6">
+            <Grid DockPanel.Dock="Top" Margin="{t:Space '8,8,8,6'}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -30,15 +30,15 @@
                 </StackPanel>
                 <!-- アドレス欄。枠そのものは TextBox ではなく外側で描き、フォーカス中だけ
                      アクセント色に光らせる。入力欄なので radius-control。 -->
-                <t:SquircleBorder Grid.Column="1" Margin="6,0,0,0" CornerRadius="8" MinHeight="28"
-                        Background="{StaticResource Field}" VerticalAlignment="Center">
+                <t:SquircleBorder Grid.Column="1" Margin="{t:Space '6,0,0,0'}" CornerRadius="8" MinHeight="28"
+                        Background="{DynamicResource Field}" VerticalAlignment="Center">
                     <t:SquircleBorder.Style>
                         <Style TargetType="t:SquircleBorder">
-                            <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
                             <Setter Property="BorderThickness" Value="1" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=AddressBox}" Value="True">
-                                    <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -48,7 +48,7 @@
                          読めなくなる。案内文字（Placeholder）は UI 文字列なので、TextBox のテンプレート側で
                          UI フォントに戻している（Themes/Theme.xaml）。 -->
                     <TextBox x:Name="AddressBox" BorderThickness="0" Background="Transparent"
-                             Padding="22,0" VerticalContentAlignment="Center"
+                             Padding="{t:Space '22,0'}" VerticalContentAlignment="Center"
                              FontFamily="{x:Static res:Strings.EnFont}"
                              t:Placeholder.Text="{x:Static res:Strings.Browser_AddressPlaceholder}"
                              Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
@@ -58,7 +58,7 @@
 
             <!-- 読み込み中は WebView2 に重ねられない（airspace のため WPF 描画が常に背後）ので、
                  ツールバー下の行として出す -->
-            <Border DockPanel.Dock="Top" Height="2" Background="{StaticResource AccentFill}"
+            <Border DockPanel.Dock="Top" Height="2" Background="{DynamicResource AccentFill}"
                     Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}">
                 <Border.Triggers>
                     <EventTrigger RoutedEvent="Border.Loaded">
@@ -72,13 +72,13 @@
                 </Border.Triggers>
             </Border>
 
-            <Border DockPanel.Dock="Bottom" Background="{StaticResource FooterFill}" BorderBrush="{StaticResource Divider}"
-                    BorderThickness="0,1,0,0" Padding="10,5">
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterFill}" BorderBrush="{DynamicResource Divider}"
+                    BorderThickness="0,1,0,0" Padding="{t:Space '10,5'}">
                 <!-- 既定の TextBlock スタイルが Wrap なので 1 行に固定し、長い URL は途中を … で
                      省略する（末尾だけ切れると判別できないため先頭と末尾を残す）。
                      中身はほぼ URL で、区間ごとのフォント指定も効かない（EllipsisMiddle は [en] を
                      落とすだけ）。行ごと en のフォントに寄せ、URL が読めることを優先する。 -->
-                <TextBlock t:EllipsisMiddle.Source="{Binding Status}" Foreground="{StaticResource Muted}"
+                <TextBlock t:EllipsisMiddle.Source="{Binding Status}" Foreground="{DynamicResource Muted}"
                            FontFamily="{x:Static res:Strings.EnFont}"
                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -89,10 +89,10 @@
             <Grid>
                 <wv2:WebView2CompositionControl x:Name="Web"
                               Visibility="{Binding HasError, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
-                <StackPanel VerticalAlignment="Center" Margin="20"
+                <StackPanel VerticalAlignment="Center" Margin="{t:Space 20}"
                             Visibility="{Binding HasError, Converter={StaticResource BoolVis}}">
                     <TextBlock Style="{StaticResource EmptyState}" t:LocalizedText.Text="{x:Static res:Strings.Browser_PageError}" FontWeight="SemiBold" />
-                    <TextBlock Style="{StaticResource EmptyState}" t:LocalizedText.Text="{Binding ErrorText}" Margin="24,4,24,0"
+                    <TextBlock Style="{StaticResource EmptyState}" t:LocalizedText.Text="{Binding ErrorText}" Margin="{t:Space '24,4,24,0'}"
                                Opacity="0.8" />
                 </StackPanel>
             </Grid>

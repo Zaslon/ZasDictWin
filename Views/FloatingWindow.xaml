@@ -8,8 +8,8 @@
         Title="{Binding Title, Converter={StaticResource PlainText}, StringFormat={}ZasDict {0}}"
         MinWidth="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScale, Converter={StaticResource ScaleMinSize}, ConverterParameter=w260}"
         MinHeight="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScale, Converter={StaticResource ScaleMinSize}, ConverterParameter=h200}"
-        Background="{StaticResource Ink}"
-        BorderBrush="{StaticResource Line}" BorderThickness="1"
+        Background="{DynamicResource Ink}"
+        BorderBrush="{DynamicResource Line}" BorderThickness="1"
         FontFamily="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiFont}"
         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
         TextOptions.TextFormattingMode="Ideal"
@@ -31,20 +31,20 @@
     <!-- UI 倍率。本体の窓（MainWindow.xaml）と同じく中身の根に掛ける。 -->
     <DockPanel LayoutTransform="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScaleTransform}">
         <!-- 標準の枠が無いので、このヘッダの余白自体が窓のドラッグ・つまみを兼ねる（本体と同じ理由）。 -->
-        <Border DockPanel.Dock="Top" Style="{StaticResource PanelSurface}" Background="{StaticResource HeaderFill}" BorderBrush="{StaticResource Divider}"
-                BorderThickness="0,0,0,1" Padding="10,5"
+        <Border DockPanel.Dock="Top" Style="{StaticResource PanelSurface}" Background="{DynamicResource HeaderFill}" BorderBrush="{DynamicResource Divider}"
+                BorderThickness="0,0,0,1" Padding="{v:Space '10,5'}"
                 MouseLeftButtonDown="Header_MouseLeftButtonDown">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="{v:Space '8,0,0,0'}">
                     <Button Content="{StaticResource Icon_minimize}"
                             Style="{StaticResource IconButton}" Click="Minimize_Click" ToolTip="{x:Static res:Strings.Common_Minimize}"
                             AutomationProperties.Name="{x:Static res:Strings.Common_Minimize}" Margin="0" />
                     <Button x:Name="MaximizeRestoreButton" Content="{StaticResource Icon_crop_square}"
                             Style="{StaticResource MaximizeIconButton}" Click="MaximizeRestore_Click" ToolTip="{x:Static res:Strings.Common_Maximize}"
-                            AutomationProperties.Name="{x:Static res:Strings.Common_Maximize}" Margin="4,0,0,0" />
+                            AutomationProperties.Name="{x:Static res:Strings.Common_Maximize}" Margin="{v:Space '4,0,0,0'}" />
                     <Button Content="{StaticResource Icon_close}"
                             Style="{StaticResource CloseIconButton}" Click="Close_Click" ToolTip="{x:Static res:Strings.Common_Close}"
-                            AutomationProperties.Name="{x:Static res:Strings.Common_Close}" Margin="4,0,0,0" />
+                            AutomationProperties.Name="{x:Static res:Strings.Common_Close}" Margin="{v:Space '4,0,0,0'}" />
                 </StackPanel>
                 <TextBlock v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center"
                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"

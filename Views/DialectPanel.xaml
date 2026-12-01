@@ -7,13 +7,13 @@
 
     <!-- 方言変換。タブとしても独立ウィンドウとしても同じ中身を出すので、題は付けない
          （タブの見出しと窓の題がそれを兼ねる）。 -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,20">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="{v:Space '24,20'}">
         <StackPanel>
             <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Dialect_InputLabel}" Style="{StaticResource Label}" />
             <TextBox Text="{Binding Input, UpdateSourceTrigger=PropertyChanged, Delay=120}"
                      FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
 
-            <Grid Margin="0,18,0,0">
+            <Grid Margin="{v:Space '0,18,0,0'}">
                 <!-- 方言名は文字サイズ倍率に合わせて伸びるので、固定幅にすると折り返す -->
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -27,27 +27,27 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" v:LocalizedText.Text="{x:Static res:Strings.Dialect_SekoreLabel}"
-                           Foreground="{StaticResource Muted}" Margin="0,0,16,10" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                           Foreground="{DynamicResource Muted}" Margin="{v:Space '0,0,16,10'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                 <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Sekore, Mode=OneWay}" IsReadOnly="True"
-                         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" Margin="0,0,0,10" />
+                         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" Margin="{v:Space '0,0,0,10'}" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" v:LocalizedText.Text="{x:Static res:Strings.Dialect_TitauiniLabel}"
-                           Foreground="{StaticResource Muted}" Margin="0,0,16,10" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                           Foreground="{DynamicResource Muted}" Margin="{v:Space '0,0,16,10'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Titauini, Mode=OneWay}" IsReadOnly="True"
-                         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" Margin="0,0,0,10" />
+                         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" Margin="{v:Space '0,0,0,10'}" />
 
                 <TextBlock Grid.Row="2" Grid.Column="0" v:LocalizedText.Text="{x:Static res:Strings.Dialect_KaikoLabel}"
-                           Foreground="{StaticResource Muted}" Margin="0,0,16,10" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                           Foreground="{DynamicResource Muted}" Margin="{v:Space '0,0,16,10'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Kaiko, Mode=OneWay}" IsReadOnly="True"
-                         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" Margin="0,0,0,10" />
+                         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" Margin="{v:Space '0,0,0,10'}" />
 
                 <TextBlock Grid.Row="3" Grid.Column="0" v:LocalizedText.Text="{x:Static res:Strings.Dialect_ArzafireLabel}"
-                           Foreground="{StaticResource Muted}" Margin="0,0,16,0" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                           Foreground="{DynamicResource Muted}" Margin="{v:Space '0,0,16,0'}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                 <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Arzafire, Mode=OneWay}" IsReadOnly="True"
                          FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
             </Grid>
 
-            <CheckBox Margin="0,16,0,0" IsChecked="{Binding FaithfulTitauini}"
+            <CheckBox Margin="{v:Space '0,16,0,0'}" IsChecked="{Binding FaithfulTitauini}"
                       v:LocalizedText.Content="{x:Static res:Strings.Dialect_FaithfulCheckbox}" />
         </StackPanel>
     </ScrollViewer>

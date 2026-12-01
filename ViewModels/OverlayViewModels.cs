@@ -204,7 +204,7 @@ public sealed class SettingsViewModel : OverlayViewModel
     public bool AutoSave { get; set; }
 
     private AppTheme _theme;
-    /// <summary>配色。チップの選択表示が追随するよう PropertyChanged を出す（反映は再起動後）。</summary>
+    /// <summary>配色。チップの選択表示が追随するよう PropertyChanged を出す（反映は［適用］のとき）。</summary>
     public AppTheme Theme { get => _theme; internal set => Set(ref _theme, value); }
 
     public double WindowWidth { get; set; }

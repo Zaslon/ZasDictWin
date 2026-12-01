@@ -6,8 +6,8 @@
              xmlns:r="clr-namespace:ZasDictWin.Root"
              xmlns:res="clr-namespace:ZasDictWin.Resources">
 
-    <DockPanel Margin="24,20">
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+    <DockPanel Margin="{v:Space '24,20'}">
+        <DockPanel DockPanel.Dock="Top" Margin="{v:Space '0,0,0,10'}">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button v:LocalizedText.Content="{x:Static res:Strings.Changelog_RelinkButton}" r:IntentTrigger.OnClick="ChangelogRelinkRequested" />
                 <Button v:LocalizedText.Content="{x:Static res:Strings.Changelog_ExportButton}" r:IntentTrigger.OnClick="ChangelogExportRequested" Margin="0" />
@@ -29,24 +29,24 @@
             </Grid.RowDefinitions>
 
             <!-- 見出し行はスクロール領域の外（Row 0）に置く。本文が何行あっても動かさない。 -->
-            <Border Grid.Row="0" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1">
-                <Grid Margin="0,0,0,5">
+            <Border Grid.Row="0" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
+                <Grid Margin="{v:Space '0,0,0,5'}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="ChangeTime" />
                         <ColumnDefinition Width="Auto" SharedSizeGroup="ChangeType" />
                         <ColumnDefinition Width="Auto" SharedSizeGroup="ChangeForm" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{Binding ChangelogHeader[0]}" Foreground="{StaticResource Muted}"
-                               FontWeight="SemiBold" TextWrapping="NoWrap" Margin="0,0,16,0"
+                    <TextBlock Grid.Column="0" Text="{Binding ChangelogHeader[0]}" Foreground="{DynamicResource Muted}"
+                               FontWeight="SemiBold" TextWrapping="NoWrap" Margin="{v:Space '0,0,16,0'}"
                                FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
-                    <TextBlock Grid.Column="1" Text="{Binding ChangelogHeader[1]}" Foreground="{StaticResource Muted}"
-                               FontWeight="SemiBold" TextWrapping="NoWrap" Margin="0,0,16,0"
+                    <TextBlock Grid.Column="1" Text="{Binding ChangelogHeader[1]}" Foreground="{DynamicResource Muted}"
+                               FontWeight="SemiBold" TextWrapping="NoWrap" Margin="{v:Space '0,0,16,0'}"
                                FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
-                    <TextBlock Grid.Column="2" Text="{Binding ChangelogHeader[2]}" Foreground="{StaticResource Muted}"
-                               FontWeight="SemiBold" TextWrapping="NoWrap" Margin="0,0,16,0"
+                    <TextBlock Grid.Column="2" Text="{Binding ChangelogHeader[2]}" Foreground="{DynamicResource Muted}"
+                               FontWeight="SemiBold" TextWrapping="NoWrap" Margin="{v:Space '0,0,16,0'}"
                                FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
-                    <TextBlock Grid.Column="3" Text="{Binding ChangelogHeader[3]}" Foreground="{StaticResource Muted}"
+                    <TextBlock Grid.Column="3" Text="{Binding ChangelogHeader[3]}" Foreground="{DynamicResource Muted}"
                                FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
                 </Grid>
@@ -64,23 +64,23 @@
                 <ItemsControl ItemsSource="{Binding ChangelogRows}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="0,0,0,4">
+                            <Grid Margin="{v:Space '0,0,0,4'}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="ChangeTime" />
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="ChangeType" />
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="ChangeForm" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding [0]}" Foreground="{StaticResource Muted}"
-                                           TextWrapping="NoWrap" Margin="0,0,16,0"
+                                <TextBlock Grid.Column="0" Text="{Binding [0]}" Foreground="{DynamicResource Muted}"
+                                           TextWrapping="NoWrap" Margin="{v:Space '0,0,16,0'}"
                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
                                 <TextBlock Grid.Column="1" Text="{Binding [1]}"
-                                           TextWrapping="NoWrap" Margin="0,0,16,0"
+                                           TextWrapping="NoWrap" Margin="{v:Space '0,0,16,0'}"
                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
                                 <TextBlock Grid.Column="2" Text="{Binding [2]}"
-                                           TextWrapping="NoWrap" Margin="0,0,16,0"
+                                           TextWrapping="NoWrap" Margin="{v:Space '0,0,16,0'}"
                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
-                                <TextBlock Grid.Column="3" Text="{Binding [3]}" Foreground="{StaticResource Muted}"
+                                <TextBlock Grid.Column="3" Text="{Binding [3]}" Foreground="{DynamicResource Muted}"
                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             </Grid>

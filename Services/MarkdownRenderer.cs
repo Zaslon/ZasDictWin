@@ -27,13 +27,13 @@ public static class Markdown
             PagePadding = new Thickness(0),
             ColumnWidth = double.PositiveInfinity,
             Background = Brushes.Transparent,
-            // FlowDocument は載せた先から文字色を継がず、既定の黒のままになる。暗い面に描くので明示する。
-            Foreground = Res("Text", 0xFFFFFF),
             // 描くのは辞書の凡例（辞書データ）なので、表示言語のフォントではなく辞書データ用を使う。
             // 器から継がないぶん今は窓のフォントに引きずられないが、継承の有無に頼らず明示しておく。
             FontFamily = ZasDictWin.Resources.Strings.ContentFont,
             FontSize = S(14, scale),
         };
+        // FlowDocument は載せた先から文字色を継がず、既定の黒のままになる。暗い面に描くので明示する。
+        Themed(doc, FlowDocument.ForegroundProperty, "Text");
         foreach (var block in RenderBlocks(MarkdownParser.Parse(source), 0.0, scale))
             doc.Blocks.Add(block);
         return doc;
@@ -74,12 +74,12 @@ public static class Markdown
                     {
                         FontFamily = CodeFont,
                         FontSize = S(13, scale),
-                        Background = Res("Raised", 0x181818),
-                        BorderBrush = Res("Line", 0x767676),
                         BorderThickness = new Thickness(S(1, scale)),
                         Padding = new Thickness(S(10, scale), S(6, scale), S(10, scale), S(6, scale)),
                         Margin = new Thickness(indent, 0, 0, S(8, scale)),
                     };
+                    Themed(para, Block.BackgroundProperty, "Raised");
+                    Themed(para, Block.BorderBrushProperty, "Line");
                     var lines = c.Text.TrimEnd('\n').Split('\n');
                     for (var i = 0; i < lines.Length; i++)
                     {
@@ -92,12 +92,11 @@ public static class Markdown
                 case MdQuote q:
                 {
                     var children = RenderBlocks(q.Blocks, indent + S(14, scale), scale);
-                    var border = Res("Line", 0x767676);
                     foreach (var child in children)
                     {
                         if (child is Paragraph cp)
                         {
-                            cp.BorderBrush = border;
+                            Themed(cp, Block.BorderBrushProperty, "Line");
                             cp.BorderThickness = new Thickness(S(3, scale), 0, 0, 0);
                         }
                         result.Add(child);
@@ -112,7 +111,7 @@ public static class Markdown
                         var itemBlocks = RenderBlocks(l.Items[i].Blocks, indent + S(18, scale), scale);
                         if (!PrependMarker(itemBlocks, marker, indent, scale))
                         {
-                            var label = new Paragraph(new Run(marker) { Foreground = Res("Muted", 0xB3B3B3) })
+                            var label = new Paragraph(Marker(marker))
                             {
                                 Margin = new Thickness(indent, 0, 0, S(2, scale)),
                             };
@@ -126,11 +125,11 @@ public static class Markdown
                 {
                     var para = new Paragraph(new Run(""))
                     {
-                        BorderBrush = Res("Line", 0x767676),
                         BorderThickness = new Thickness(0, S(1, scale), 0, 0),
                         FontSize = S(1, scale),
                         Margin = new Thickness(indent, S(12, scale), 0, S(12, scale)),
                     };
+                    Themed(para, Block.BorderBrushProperty, "Line");
                     result.Add(para);
                     break;
                 }
@@ -148,21 +147,13 @@ public static class Markdown
         if (itemBlocks.Count == 0) return false;
         if (itemBlocks[0] is Paragraph first)
         {
-            // InlineCollection には Insert が無いので、マーカーを先頭に置いた段落を
-            // 作り直し、既存インラインを移し替える。
-            var repl = new Paragraph(new Run(marker) { Foreground = Res("Muted", 0xB3B3B3) });
-            CopyParagraphProps(first, repl);
-            while (first.Inlines.FirstInline is { } head)
-            {
-                first.Inlines.Remove(head);
-                repl.Inlines.Add(head);
-            }
-            itemBlocks[0] = repl;
+            if (first.Inlines.FirstInline is { } head) first.Inlines.InsertBefore(head, Marker(marker));
+            else first.Inlines.Add(Marker(marker));
             return true;
         }
         // 先頭が段落以外（表）のときはマーカー専用の行を置く。入れ子リストも段落として描かれるので、
         // 外側のマーカーは内側の項目の行頭に並ぶ（「• • 項目」）。
-        var label = new Paragraph(new Run(marker) { Foreground = Res("Muted", 0xB3B3B3) })
+        var label = new Paragraph(Marker(marker))
         {
             Margin = new Thickness(indent, 0, 0, S(2, scale)),
         };
@@ -170,28 +161,20 @@ public static class Markdown
         return true;
     }
 
-    private static void CopyParagraphProps(Paragraph src, Paragraph dst)
-    {
-        dst.Margin = src.Margin;
-        dst.BorderBrush = src.BorderBrush;
-        dst.BorderThickness = src.BorderThickness;
-        dst.Background = src.Background;
-        dst.Padding = src.Padding;
-    }
+    private static Run Marker(string marker) => Themed(new Run(marker), TextElement.ForegroundProperty, "Muted");
 
     /// <summary>GFM 表を WPF Table に変換する。枠線は GitHub 風（外枠＋列区切り＋ヘッダー下線）、
     /// 列の整列は区切り行のコロンの位置に従う。</summary>
     private static Block BuildTable(MdTable t, double indent, double scale)
     {
-        var line = Res("Line", 0x767676);
         double bw = Math.Max(1.0, S(1, scale));
         var table = new Table
         {
             CellSpacing = 0,
             Margin = new Thickness(indent, S(4, scale), 0, S(10, scale)),
-            BorderBrush = line,
             BorderThickness = new Thickness(bw),
         };
+        Themed(table, Block.BorderBrushProperty, "Line");
 
         TableRow MakeRow(MdTableRow row, bool header)
         {
@@ -213,9 +196,9 @@ public static class Markdown
                 var cell = new TableCell(para)
                 {
                     Padding = new Thickness(S(9, scale), S(4, scale), S(9, scale), S(5, scale)),
-                    BorderBrush = line,
                     BorderThickness = new Thickness(0, 0, c < last ? bw : 0, header ? bw : 0),
                 };
+                Themed(cell, TableCell.BorderBrushProperty, "Line");
                 tr.Cells.Add(cell);
             }
             return tr;
@@ -252,11 +235,7 @@ public static class Markdown
                     yield return new LineBreak();
                     break;
                 case MdCodeSpan c:
-                    yield return new Run(c.Value)
-                    {
-                        FontFamily = CodeFont,
-                        Background = Res("Raised", 0x181818),
-                    };
+                    yield return Themed(new Run(c.Value) { FontFamily = CodeFont }, TextElement.BackgroundProperty, "Raised");
                     break;
                 case MdStrong s:
                     yield return WrapInline(new Bold(), s.Children, scale);
@@ -272,7 +251,7 @@ public static class Markdown
                 }
                 case MdLink l:
                 {
-                    var link = new Hyperlink { Foreground = Res("Accent", 0x9AB6FF) };
+                    var link = Themed(new Hyperlink(), TextElement.ForegroundProperty, "Accent");
                     if (TryUri(l.Url, out var uri)) link.NavigateUri = uri;
                     link.RequestNavigate += OnRequestNavigate;
                     WrapInline(link, l.Children, scale);
@@ -323,12 +302,10 @@ public static class Markdown
 
     private static double S(double baseSize, double scale) => baseSize * scale;
 
-    /// <summary>Themes/Theme.xaml のブラシを解決できなかった場合のフォールバックは Themes/Theme.xaml と同じ色。</summary>
-    private static Brush Res(string key, uint fallbackRgb)
+    // 配色は起動中に入れ替わるので、ブラシを値で取らずに参照を張る。描き直さなくても新しい配色に追随する。
+    private static T Themed<T>(T element, DependencyProperty property, string key) where T : FrameworkContentElement
     {
-        if (Application.Current?.TryFindResource(key) is Brush found) return found;
-        var fallback = new SolidColorBrush(Color.FromRgb((byte)(fallbackRgb >> 16), (byte)(fallbackRgb >> 8), (byte)fallbackRgb));
-        fallback.Freeze();
-        return fallback;
+        element.SetResourceReference(property, key);
+        return element;
     }
 }

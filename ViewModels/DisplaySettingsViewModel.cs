@@ -53,21 +53,21 @@ public sealed class DisplaySettingsViewModel : ViewModelBase
         }
     }
 
-    /// <summary>文字の大きさの選択肢。本文の大きさ（px）で示し、密度で範囲が変わる。</summary>
-    public IReadOnlyList<DisplayOption> FontSizeOptions
-        => TextStyles.BodySizeChoices(_density).Select(px => new DisplayOption($"{px}px", px)).ToList();
+    /// <summary>文字の大きさの選択肢。本文の大きさ（px）で示す。</summary>
+    public IReadOnlyList<DisplayOption> FontSizeOptions { get; } =
+        TextStyles.BodySizeChoices().Select(px => new DisplayOption($"{px}px", px)).ToList();
 
     public DisplayOption? SelectedFontSize
     {
         get
         {
-            var px = TextStyles.NearestBody(_fontScale, _density);
+            var px = TextStyles.NearestBody(_fontScale);
             return FontSizeOptions.FirstOrDefault(o => (int)o.Value! == px);
         }
         set
         {
             if (value?.Value is not int px) return;
-            var scale = TextStyles.ScaleForBody(px, _density);
+            var scale = TextStyles.ScaleForBody(px);
             if (Math.Abs(scale - _fontScale) < 0.001) return;
             _fontScale = scale;
             Raise();
@@ -94,16 +94,12 @@ public sealed class DisplaySettingsViewModel : ViewModelBase
         set { if (value) SetDensity(Density.Compact); }
     }
 
-    /// <summary>密度を変えると本文の大きさの選択肢も変わるので、font-scale を新しい選択肢の上に丸め直す。</summary>
     private void SetDensity(Density density)
     {
         if (_density == density) return;
         _density = density;
-        _fontScale = TextStyles.ScaleForBody(TextStyles.NearestBody(_fontScale, density), density);
         Raise(nameof(IsStandardDensity));
         Raise(nameof(IsCompactDensity));
-        Raise(nameof(FontSizeOptions));
-        Raise(nameof(SelectedFontSize));
         Changed?.Invoke();
     }
 

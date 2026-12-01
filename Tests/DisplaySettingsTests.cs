@@ -23,38 +23,54 @@ public class DisplaySettingsTests : IDisposable
     public void TextStyles_NeverGoBelow14()
     {
         foreach (var token in new[] { "display", "h1", "h2", "h3", "body", "dense", "oneline", "mono", "small" })
-        foreach (var density in new[] { Density.Standard, Density.Compact })
-            Assert.True(TextStyles.Size(token, density) >= 14, $"{token} {density}");
+            Assert.True(TextStyles.Size(token) >= 14, token);
     }
 
     [Fact]
-    public void TextStyles_CompactSmallEqualsCompactBody()
-        => Assert.Equal(TextStyles.Size("body", Density.Compact), TextStyles.Size("small", Density.Compact));
-
-    [Fact]
-    public void BodySizeChoices_FollowTheDensity()
-    {
-        Assert.Equal(new[] { 16, 18, 20, 22, 24, 26, 28, 30, 32 }, TextStyles.BodySizeChoices(Density.Standard));
-        Assert.Equal(new[] { 14, 16, 18, 20, 22, 24, 26, 28 }, TextStyles.BodySizeChoices(Density.Compact));
-    }
+    public void BodySizeChoices_Span16To32()
+        => Assert.Equal(new[] { 16, 18, 20, 22, 24, 26, 28, 30, 32 }, TextStyles.BodySizeChoices());
 
     [Theory]
-    [InlineData(1.0, Density.Standard, 16)]
-    [InlineData(2.0, Density.Standard, 32)]
-    [InlineData(1.5, Density.Compact, 20)]
-    [InlineData(9.0, Density.Compact, 28)]
-    public void NearestBody_SnapsToAChoice(double scale, Density density, int expected)
-        => Assert.Equal(expected, TextStyles.NearestBody(scale, density));
+    [InlineData(1.0, 16)]
+    [InlineData(2.0, 32)]
+    [InlineData(1.5, 24)]
+    [InlineData(9.0, 32)]
+    public void NearestBody_SnapsToAChoice(double scale, int expected)
+        => Assert.Equal(expected, TextStyles.NearestBody(scale));
+
+    // 詰めても文字の大きさは変えない。変えるのは行高と余白。
+    [Fact]
+    public void Compact_KeepsTheTextSizeAndTightensTheLines()
+    {
+        var size = new Views.ScaleFontSizeConverter();
+        var line = new Views.ScaleLineHeightConverter();
+        FontScaleState.Instance.Density = Density.Standard;
+        var standardLine = (double)line.Convert(1.5, typeof(double), "body", null!);
+        FontScaleState.Instance.Density = Density.Compact;
+        Assert.Equal(16 * 1.5, (double)size.Convert(1.5, typeof(double), "body", null!));
+        Assert.Equal(120 * 1.5, (double)size.Convert(1.5, typeof(double), "120", null!));
+        Assert.True((double)line.Convert(1.5, typeof(double), "body", null!) < standardLine);
+    }
+
+    // 余白は半分にする。4 未満（枠線の継ぎ目の調整）は変えない。
+    [Theory]
+    [InlineData(18, Density.Standard, 18)]
+    [InlineData(18, Density.Compact, 9)]
+    [InlineData(5, Density.Compact, 3)]
+    [InlineData(4, Density.Compact, 2)]
+    [InlineData(3, Density.Compact, 3)]
+    [InlineData(0, Density.Compact, 0)]
+    public void Spacing_HalvesOnlyRealGaps(double value, Density density, double expected)
+        => Assert.Equal(expected, Spacing.Of(value, density));
 
     [Fact]
-    public void ScaleFontSizeConverter_UsesTokensForTextAndNumbersForSizes()
+    public void SpaceConverter_ReadsThicknessLikeXaml()
     {
-        var converter = new Views.ScaleFontSizeConverter();
-        FontScaleState.Instance.Density = Density.Compact;
-        Assert.Equal(14 * 1.5, (double)converter.Convert(1.5, typeof(double), "body", null!));
-        Assert.Equal(120 * 1.5, (double)converter.Convert(1.5, typeof(double), "120", null!));
-        FontScaleState.Instance.Density = Density.Standard;
-        Assert.Equal(16 * 1.5, (double)converter.Convert(1.5, typeof(double), "body", null!));
+        var c = Views.SpaceConverter.Instance;
+        Assert.Equal(new System.Windows.Thickness(18, 12, 18, 12), c.Convert(Density.Standard, typeof(System.Windows.Thickness), "18,12", null!));
+        Assert.Equal(new System.Windows.Thickness(9, 6, 9, 6), c.Convert(Density.Compact, typeof(System.Windows.Thickness), "18,12", null!));
+        Assert.Equal(new System.Windows.Thickness(0, 2, 6, 3), c.Convert(Density.Compact, typeof(System.Windows.Thickness), "0,2,12,5", null!));
+        Assert.Equal(10.0, c.Convert(Density.Compact, typeof(double), "20", null!));
     }
 
     [Fact]
@@ -142,7 +158,7 @@ public class DisplaySettingsTests : IDisposable
     }
 
     [Fact]
-    public void SwitchingToCompact_SnapsTheTextSizeOntoTheNewChoices()
+    public void SwitchingToCompact_KeepsTheChosenTextSize()
     {
         var h = new MediatorHarness(s => s.Settings.FontScale = 2.0);
         var vm = Open(h);
@@ -150,9 +166,9 @@ public class DisplaySettingsTests : IDisposable
         vm.IsCompactDensity = true;
 
         Assert.Equal(Density.Compact, h.Services.Settings.Density);
-        Assert.Equal("28px", vm.SelectedFontSize!.Label);
-        Assert.Equal(28, FontScaleState.Instance.Size("body"));
-        Assert.Equal(14 * 2.0, FontScaleState.Instance.Size("small"));
+        Assert.Equal(2.0, h.Services.Settings.FontScale);
+        Assert.Equal("32px", vm.SelectedFontSize!.Label);
+        Assert.Equal(32, FontScaleState.Instance.Size("body"));
     }
 
     [Fact]

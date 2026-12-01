@@ -17,11 +17,11 @@
     <v:SplitMarginConverter x:Key="SplitMargin" />
     <v:PlainTextConverter x:Key="PlainText" />
 
-    <!-- 配色は Themes/Dark.xaml（既定）と Themes/Light.xaml に分けてあり、App.xaml がこの辞書より先に読み込む。
-         起動時に ThemePalette がどちらかに差し替えるので、ここに色の値を書かない。 -->
+    <!-- 配色は Themes/Dark.xaml と Themes/Light.xaml に分けてあり、ThemePalette がどちらかを読み込む。
+         配色を選び直すときは配色の辞書だけが入れ替わるので、ここに色の値を書かず、配色のキーは DynamicResource で引く。 -->
 
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
@@ -43,7 +43,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <v:SquircleBorder Margin="-4" BorderBrush="{StaticResource Accent}" BorderThickness="2" CornerRadius="12"
+                    <v:SquircleBorder Margin="-4" BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="12"
                                       SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
@@ -63,23 +63,23 @@
          ここで再度宣言する必要がある。省略すると長い案内文が幅を超えて横にはみ出し、オーバーレイ側で
          横スクロールを封じているために末尾が切れて読めなくなる。 -->
     <Style x:Key="Label" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
         <!-- 複数行にわたる案内文なので text-body の行高を当てる。BlockLineHeight でないと、書体の行の高さより小さくできない。 -->
         <Setter Property="LineHeight" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleLineHeight}, ConverterParameter=body}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Margin" Value="{v:Space '0,0,0,4'}" />
     </Style>
 
     <!-- 入力欄・チェックボックスに付く項目名。既定の本文が 14 なので、Label（案内文）の字送りだと
          値より小さく薄くなり、名前のほうが埋もれる。本文と同じ大きさ＋通常の文字色で前に出す。 -->
     <Style x:Key="FieldLabel" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="Margin" Value="{v:Space '0,0,0,5'}" />
     </Style>
 
     <!-- 項目名に添える補足（「（カンマ区切り）」など）。FieldLabel の中に Span で混ぜて使い、
@@ -88,7 +88,7 @@
          WPF の Style は TargetType と要素の型が一致していないと弾かれるので、派生である Run に
          これを付けると、その画面を開いた瞬間に XamlParseException で落ちる。 -->
     <Style x:Key="FieldNote" TargetType="Span">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="FontWeight" Value="Normal" />
     </Style>
 
@@ -96,16 +96,16 @@
          SpreadMethod="None" が WPF に存在しないため使えない。字ヅラと色だけで本文との階層を
          分け、かたまりの区切りはカード枠に担わせる。 -->
     <Style x:Key="SectionHeading" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h3}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Margin" Value="{v:Space '0,0,0,8'}" />
     </Style>
 
     <!-- 表示するものがないことを伝える案内 -->
     <Style x:Key="EmptyState" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
         <Setter Property="LineHeight" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleLineHeight}, ConverterParameter=body}" />
         <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
@@ -113,7 +113,7 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="TextAlignment" Value="Center" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="24" />
+        <Setter Property="Margin" Value="{v:Space 24}" />
     </Style>
 
     <!-- ボタン。既定は枠のボタン（tokens.md「ボタン・入力欄」の color-button-*）。
@@ -122,12 +122,12 @@
          枠のボタンのホバー色になる。派生スタイルは自分の Style.Triggers で上書きする
          （同じ条件のトリガーは後に書いたものが勝つので、BasedOn の派生側が勝つ）。 -->
     <Style TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource ButtonText}" />
-        <Setter Property="Background" Value="{StaticResource Raised}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ButtonBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+        <Setter Property="Background" Value="{DynamicResource Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="12,6" />
-        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="Padding" Value="{v:Space '12,6'}" />
+        <Setter Property="Margin" Value="{v:Space '0,0,4,0'}" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -154,45 +154,45 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource ButtonHover}" />
-                <Setter Property="Foreground" Value="{StaticResource ButtonTextHover}" />
-                <Setter Property="BorderBrush" Value="{StaticResource ButtonTextHover}" />
+                <Setter Property="Background" Value="{DynamicResource ButtonHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonTextHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ButtonTextHover}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{StaticResource ButtonActive}" />
-                <Setter Property="Foreground" Value="{StaticResource ButtonTextActive}" />
-                <Setter Property="BorderBrush" Value="{StaticResource ButtonTextActive}" />
+                <Setter Property="Background" Value="{DynamicResource ButtonActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonTextActive}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ButtonTextActive}" />
             </Trigger>
             <!-- 無効は半透明にせず color-disabled で塗る。半透明だと下の面の色が透けて、塗りのボタンが
                  押せそうな色のまま残る。 -->
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="{StaticResource Disabled}" />
-                <Setter Property="Foreground" Value="{StaticResource OnDisabled}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Disabled}" />
+                <Setter Property="Background" Value="{DynamicResource Disabled}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnDisabled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Disabled}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource AccentFill}" />
-        <Setter Property="Foreground" Value="{StaticResource OnFill}" />
+        <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+        <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="BorderBrush" Value="{StaticResource AccentFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentFill}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource AccentFillHover}" />
-                <Setter Property="Foreground" Value="{StaticResource OnFill}" />
-                <Setter Property="BorderBrush" Value="{StaticResource AccentFillHover}" />
+                <Setter Property="Background" Value="{DynamicResource AccentFillHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentFillHover}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{StaticResource AccentFillActive}" />
-                <Setter Property="Foreground" Value="{StaticResource OnFill}" />
-                <Setter Property="BorderBrush" Value="{StaticResource AccentFillActive}" />
+                <Setter Property="Background" Value="{DynamicResource AccentFillActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentFillActive}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="{StaticResource Disabled}" />
-                <Setter Property="Foreground" Value="{StaticResource OnDisabled}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Disabled}" />
+                <Setter Property="Background" Value="{DynamicResource Disabled}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnDisabled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Disabled}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -200,23 +200,23 @@
     <!-- 警告ボタンの枠の版（color-destructive-outline*、ZasDesignSystem implementation/wpf.md「警告ボタン」）。
          画面に置く削除などに使う。塗りの赤を画面に並べると主操作より目立つため、塗りの版は確認ダイアログの確定だけに使う。 -->
     <Style x:Key="DangerOutlineButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Foreground" Value="{StaticResource DangerOutline}" />
-        <Setter Property="BorderBrush" Value="{StaticResource DangerOutline}" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerOutline}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerOutline}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource DangerOutlineHoverBackground}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerOutlineHover}" />
-                <Setter Property="BorderBrush" Value="{StaticResource DangerOutlineHover}" />
+                <Setter Property="Background" Value="{DynamicResource DangerOutlineHoverBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerOutlineHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerOutlineHover}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{StaticResource DangerOutlineActiveBackground}" />
-                <Setter Property="Foreground" Value="{StaticResource DangerOutlineActive}" />
-                <Setter Property="BorderBrush" Value="{StaticResource DangerOutlineActive}" />
+                <Setter Property="Background" Value="{DynamicResource DangerOutlineActiveBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerOutlineActive}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerOutlineActive}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="{StaticResource Disabled}" />
-                <Setter Property="Foreground" Value="{StaticResource OnDisabled}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Disabled}" />
+                <Setter Property="Background" Value="{DynamicResource Disabled}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnDisabled}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Disabled}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -226,23 +226,23 @@
     <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource ButtonText}" />
-        <Setter Property="Padding" Value="9,5" />
+        <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+        <Setter Property="Padding" Value="{v:Space '9,5'}" />
         <Setter Property="MinHeight" Value="28" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />
-                <Setter Property="Foreground" Value="{StaticResource ButtonTextHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonTextHover}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />
-                <Setter Property="Foreground" Value="{StaticResource ButtonTextActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonTextActive}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Background" Value="Transparent" />
-                <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
             </Trigger>
         </Style.Triggers>
@@ -252,19 +252,19 @@
          文字より目立って項目名を拾えなくなるため、面は hover のときだけ出す。
          押せることは Hand カーソルと hover の面が示す。文字は本文色にして、枠のボタンと見分ける。 -->
     <Style x:Key="ToolbarButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Padding" Value="{v:Space '11,6'}" />
         <Setter Property="Margin" Value="1,0" />
         <Setter Property="MinHeight" Value="32" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -272,17 +272,17 @@
     <!-- メニュー列のなかで最もよく使う項目（単語の追加）。面で塗ると囲みの線が出て、
          枠なしに揃えたメニュー列から浮くので、文字色だけをアクセントにして段を付ける。 -->
     <Style x:Key="ToolbarAccentButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
-        <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -294,18 +294,18 @@
         <Setter Property="MinWidth" Value="32" />
         <Setter Property="MinHeight" Value="28" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Margin" Value="0,0,4,0" />
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Margin" Value="{v:Space '0,0,4,0'}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -324,12 +324,12 @@
     <Style x:Key="CloseIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource DangerFill}" />
-                <Setter Property="Foreground" Value="{StaticResource OnFill}" />
+                <Setter Property="Background" Value="{DynamicResource DangerFill}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{StaticResource DangerFillActive}" />
-                <Setter Property="Foreground" Value="{StaticResource OnFill}" />
+                <Setter Property="Background" Value="{DynamicResource DangerFillActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -341,11 +341,11 @@
         <Style.Triggers>
             <Trigger Property="v:SnapLayout.ButtonState" Value="Hover">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />
-                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
             </Trigger>
             <Trigger Property="v:SnapLayout.ButtonState" Value="Pressed">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />
-                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Text}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -354,15 +354,15 @@
          フォーカス表示は FocusVisualStyle ではなく枠で示す（ZasDesignSystem implementation/wpf.md「フォーカス表示」の入力欄の例外）。
          入力先を示すため、クリックで選んだときも同じにする。 -->
     <Style TargetType="TextBox">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="CaretBrush" Value="{StaticResource Accent}" />
-        <Setter Property="Background" Value="{StaticResource Field}" />
-        <Setter Property="BorderBrush" Value="{StaticResource InputBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Field}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="18,12" />
+        <Setter Property="Padding" Value="{v:Space '18,12'}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Accent}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <!-- 単一行の入力欄は中身を縦中央に置く。高さを明示した欄でも余白が上下に割れるようにするため。
              複数行の入力欄は下の Trigger で上寄せへ戻す。中身が箱の中央に浮いて見えてしまうため。
@@ -389,13 +389,13 @@
                             </Grid.ColumnDefinitions>
                             <!-- 先頭のアイコン（v:FieldIcon.Data）。文字に添えるので size-icon-small（16）を文字の倍率で伸ばす。
                                  入力と案内文字は隣の列にあり、アイコンが伸びたぶん後ろへ下がる。無い欄では列ごと潰れる。 -->
-                            <Viewbox Grid.Column="0" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                            <Viewbox Grid.Column="0" Margin="{v:Space '12,0,0,0'}" VerticalAlignment="Center" IsHitTestVisible="False"
                                      Visibility="{Binding Path=(v:FieldIcon.Data), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullVis}}"
                                      Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=16}"
                                      Height="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=16}">
                                 <Canvas Width="24" Height="24">
                                     <Path Data="{Binding Path=(v:FieldIcon.Data), RelativeSource={RelativeSource TemplatedParent}}"
-                                          Fill="{StaticResource Muted}" />
+                                          Fill="{DynamicResource Muted}" />
                                 </Canvas>
                             </Viewbox>
                             <!-- ここに Margin="{TemplateBinding Padding}" を足さないこと。TextBox は
@@ -410,8 +410,8 @@
                             <TextBlock x:Name="ph" Grid.Column="1"
                                        v:LocalizedText.Text="{Binding Path=(v:Placeholder.Text), RelativeSource={RelativeSource TemplatedParent}}"
                                        FontFamily="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiFont}"
-                                       Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
-                                       Foreground="{StaticResource Muted}"
+                                       Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       Foreground="{DynamicResource Muted}"
                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                        IsHitTestVisible="False" Visibility="Collapsed" />
                         </Grid>
@@ -419,27 +419,27 @@
                     <!-- フォーカス中・エラー中の太さ 2 の枠。bd の枠を 1 から 2 に太くすると中の文字が 1 ずれるので、
                          太くせずに同じ角丸の枠を上に重ねる（重ねた枠の内側 1 は余白に掛かるだけで、文字は動かない）。 -->
                     <v:SquircleBorder x:Name="ring" CornerRadius="8" BorderThickness="2" IsHitTestVisible="False"
-                            BorderBrush="{StaticResource Accent}" Visibility="Collapsed" />
+                            BorderBrush="{DynamicResource Accent}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="ph" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Text}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Text}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="ring" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <!-- エラーはフォーカスより後に書く。両方が成り立つときは後のトリガーが勝ち、枠はエラーの色のまま太さだけ 2 になる。 -->
                         <Trigger Property="Validation.HasError" Value="True">
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Danger}" />
-                            <Setter TargetName="ring" Property="BorderBrush" Value="{StaticResource Danger}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Danger}" />
+                            <Setter TargetName="ring" Property="BorderBrush" Value="{DynamicResource Danger}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource Disabled}" />
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Disabled}" />
-                            <Setter Property="Foreground" Value="{StaticResource OnDisabled}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Disabled}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Disabled}" />
+                            <Setter Property="Foreground" Value="{DynamicResource OnDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -457,7 +457,7 @@
          IsTabStop を落としてあるのは、本文が Tab の巡回に割り込むと操作の順番が読めなくなるから。
          右クリックのメニューは SelectableText.cs 側で畳んである（コピーは選んで Ctrl+C）。 -->
     <Style x:Key="SelectableTextBase" TargetType="Control">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
@@ -472,7 +472,7 @@
              改行を含む本文が 1 行に潰れて表示される。 -->
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Accent}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type v:SelectableText}">
@@ -487,7 +487,7 @@
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="IsUndoEnabled" Value="False" />
         <Setter Property="IsDocumentEnabled" Value="False" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Accent}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type v:SelectableRichText}">
@@ -501,8 +501,8 @@
     <!-- 既定の CheckBox は明るい灰の箱で、ダークテーマに馴染まないため作り直す。
          チェックは Path で描く（記号フォントの有無に依存しない）。 -->
     <Style TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Margin" Value="0,4" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Margin" Value="{v:Space '0,4'}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="MinHeight" Value="28" />
@@ -525,15 +525,15 @@
                         <v:SquircleBorder x:Name="box" Grid.Column="0" CornerRadius="2"
                                 Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=18}"
                                 Height="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=18}"
-                                Background="{StaticResource Field}" BorderBrush="{StaticResource InputBorder}"
+                                Background="{DynamicResource Field}" BorderBrush="{DynamicResource InputBorder}"
                                 BorderThickness="1" VerticalAlignment="Center">
                             <Viewbox x:Name="check" Visibility="Collapsed">
                                 <Canvas Width="24" Height="24">
-                                    <Path Data="{StaticResource Icon_check}" Fill="{StaticResource OnFill}" />
+                                    <Path Data="{StaticResource Icon_check}" Fill="{DynamicResource OnFill}" />
                                 </Canvas>
                             </Viewbox>
                         </v:SquircleBorder>
-                        <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <ContentPresenter Grid.Column="1" Margin="{v:Space '8,0,0,0'}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                             <ContentPresenter.Resources>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
                             </ContentPresenter.Resources>
@@ -541,17 +541,17 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="box" Property="Background" Value="{StaticResource AccentFill}" />
-                            <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentFill}" />
+                            <Setter TargetName="box" Property="Background" Value="{DynamicResource AccentFill}" />
+                            <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource AccentFill}" />
                             <Setter TargetName="check" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Accent}" />
+                            <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource Accent}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="box" Property="Background" Value="{StaticResource Disabled}" />
-                            <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Disabled}" />
-                            <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                            <Setter TargetName="box" Property="Background" Value="{DynamicResource Disabled}" />
+                            <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource Disabled}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -565,11 +565,11 @@
         <Setter Property="LayoutTransform" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScaleTransform}" />
         <Setter Property="FontFamily" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiFont}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=small}" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="{StaticResource Raised}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Background" Value="{DynamicResource Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Padding" Value="{v:Space '10,6'}" />
         <Setter Property="HasDropShadow" Value="False" />
         <!-- ツールチップの中身はこのアプリでは常に UI 文字列（Resources/Strings.*.resx）なので、
              [en] を解けるよう一括でここに通す。文字列以外を ToolTip に入れると
@@ -610,17 +610,15 @@
          WPF が作るメニューは非公開の派生型（EditorContextMenu / EditorMenuItem / ReconversionMenuItem）で、
          型で当てる暗黙スタイルは派生型に届かない。そのためキー付きにして、Views/EditorContextMenuStyler.cs が開くときに当てる。 -->
     <Style x:Key="EditorContextMenu" TargetType="ContextMenu">
-        <Style.Resources>
-            <SolidColorBrush x:Key="RowHover" Color="{StaticResource RowHoverOnPanelColor}" />
-        </Style.Resources>
+        <Setter Property="v:PanelHover.IsOn" Value="True" />
         <Setter Property="LayoutTransform" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScaleTransform}" />
         <Setter Property="FontFamily" Value="{x:Static res:Strings.ContentFont}" />
         <Setter Property="FontSize" Value="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="{StaticResource HeaderFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Background" Value="{DynamicResource HeaderFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{v:Space 4}" />
         <Setter Property="MaxWidth" Value="420" />
         <Setter Property="HasDropShadow" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -640,9 +638,9 @@
     <!-- 上の ContextMenu の 1 行。行は MenuItemButton と同じく hover の面だけで示す。
          入れ子のサブメニューは標準メニューに無いので描かない。 -->
     <Style x:Key="EditorMenuItem" TargetType="MenuItem">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="Padding" Value="{v:Space '11,6'}" />
         <Setter Property="Margin" Value="0,1" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -652,8 +650,8 @@
                     <v:SquircleBorder x:Name="bd" CornerRadius="8" Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Margin="24,0,0,0"
-                                       Foreground="{StaticResource Muted}" FontWeight="Normal" VerticalAlignment="Center"
+                            <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Margin="{v:Space '24,0,0,0'}"
+                                       Foreground="{DynamicResource Muted}" FontWeight="Normal" VerticalAlignment="Center"
                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             <!-- 差し替えは ContentPresenter.Resources に置く。ContentPresenter が文字列から作る TextBlock は、
                                  暗黙のスタイルを探すときにテンプレートの中の祖先（この SquircleBorder など）を見ず、
@@ -673,7 +671,7 @@
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -686,7 +684,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
-                    <Border Height="1" Margin="6,4" Background="{StaticResource Divider}" />
+                    <Border Height="1" Margin="{v:Space '6,4'}" Background="{DynamicResource Divider}" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -698,12 +696,12 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0,2" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
 
     <Style TargetType="ListBoxItem">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Padding" Value="{v:Space '10,8'}" />
         <Setter Property="Margin" Value="2,1" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -718,8 +716,8 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <!-- 幅 3 の帯は角を丸めない。radius-* の値ではどれも長丸になり、長丸は使わない（tokens.md「角の丸み」）。 -->
-                            <Border x:Name="mark" Grid.Column="0" Margin="0,3,7,3"
-                                    Background="{StaticResource AccentFill}" Opacity="0" />
+                            <Border x:Name="mark" Grid.Column="0" Margin="{v:Space '0,3,7,3'}"
+                                    Background="{DynamicResource AccentFill}" Opacity="0" />
                             <ContentPresenter Grid.Column="1" VerticalAlignment="Center">
                                 <ContentPresenter.Resources>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
@@ -732,7 +730,7 @@
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentDim}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDim}" />
                             <Setter TargetName="mark" Property="Opacity" Value="1" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -745,11 +743,11 @@
          タブの下端 1px をページの上枠に重ねて継ぎ目を消す。ページ側を塗らずにタブだけを塗ると、
          タブと中身が別の面に見えて切り離される。 -->
     <Style TargetType="TabControl">
-        <Setter Property="Background" Value="{StaticResource Panel}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+        <Setter Property="Background" Value="{DynamicResource Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Padding" Value="{v:Space '14,0'}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabControl">
@@ -782,7 +780,7 @@
          TabItem に置くと、選択中のページの中身まで丸ごとその色・太さになる。
          とくに FlowDocument（凡例タブ）は自前で FontWeight を持たないため全文が太字になる。 -->
     <Style TargetType="TabItem">
-        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="Padding" Value="{v:Space '14,7'}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <!-- 下の -1 はページ枠との重ね代。0 に戻すと選択タブとページの間に枠線が残って分断される -->
@@ -794,7 +792,7 @@
                         <v:SquircleBorder x:Name="bd" Background="Transparent" BorderBrush="Transparent"
                                 BorderThickness="1,1,1,0" CornerRadius="8,8,0,0"
                                 Padding="{TemplateBinding Padding}"
-                                TextElement.Foreground="{StaticResource Muted}">
+                                TextElement.Foreground="{DynamicResource Muted}">
                             <!-- ContentSource="Header" は必須。省略すると ContentPresenter が TabItem.Content、
                                  つまりページ本体をヘッダー枠の中に描いてしまう。TabPanel は子を無限サイズで
                                  測るため、内側の ScrollViewer に高さが渡らずスクロールできなくなり、
@@ -809,20 +807,20 @@
                         </v:SquircleBorder>
                         <!-- 選択を示すアクセントは上辺に置く。下辺に置くとページとの境界線に見える。
                              左右の余白は角丸をまたがないための逃げ。太さ 2 の線は角を丸めない（丸めると長丸になる）。 -->
-                        <Border x:Name="ul" Height="2" Margin="9,1,9,0" VerticalAlignment="Top"
-                                Background="{StaticResource AccentFill}" Opacity="0" />
+                        <Border x:Name="ul" Height="2" Margin="{v:Space '9,1,9,0'}" VerticalAlignment="Top"
+                                Background="{DynamicResource AccentFill}" Opacity="0" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="TextElement.Foreground" Value="{StaticResource Text}" />
+                            <Setter TargetName="bd" Property="TextElement.Foreground" Value="{DynamicResource Text}" />
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
                             <Setter TargetName="ul" Property="Opacity" Value="0.4" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="bd" Property="TextElement.Foreground" Value="{StaticResource Text}" />
+                            <Setter TargetName="bd" Property="TextElement.Foreground" Value="{DynamicResource Text}" />
                             <Setter TargetName="bd" Property="TextElement.FontWeight" Value="SemiBold" />
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource Panel}" />
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Divider}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Panel}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Divider}" />
                             <Setter TargetName="ul" Property="Opacity" Value="1" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -851,13 +849,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
                     <!-- 幅 8 のつまみは角を丸めない。radius-* の値ではどれも長丸になり、長丸は使わない（tokens.md「角の丸み」）。 -->
-                    <Border x:Name="tb" Margin="2" Background="{StaticResource ThumbBrush}" />
+                    <Border x:Name="tb" Margin="2" Background="{DynamicResource ThumbBrush}" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="tb" Property="Background" Value="{StaticResource ThumbHover}" />
+                            <Setter TargetName="tb" Property="Background" Value="{DynamicResource ThumbHover}" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="tb" Property="Background" Value="{StaticResource Accent}" />
+                            <Setter TargetName="tb" Property="Background" Value="{DynamicResource Accent}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -867,7 +865,7 @@
 
     <!-- 幅は size-scrollbar、溝とつまみは color-scrollbar-*。 -->
     <Style TargetType="ScrollBar">
-        <Setter Property="Background" Value="{StaticResource ScrollTrack}" />
+        <Setter Property="Background" Value="{DynamicResource ScrollTrack}" />
         <Setter Property="Width" Value="12" />
         <Setter Property="Template">
             <Setter.Value>
@@ -920,30 +918,24 @@
          面と同じ色になってホバーが見えなくなるのを防ぐ（tokens.md の color-hover-background）。 -->
     <!-- ビューの中で Panel（HeaderFill）を敷く Border に付ける。 -->
     <Style x:Key="PanelSurface" TargetType="Border">
-        <Style.Resources>
-            <SolidColorBrush x:Key="RowHover" Color="{StaticResource RowHoverOnPanelColor}" />
-        </Style.Resources>
-        <Setter Property="Background" Value="{StaticResource Panel}" />
+        <Setter Property="v:PanelHover.IsOn" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Panel}" />
     </Style>
 
     <Style x:Key="Card" TargetType="v:SquircleBorder">
-        <Style.Resources>
-            <SolidColorBrush x:Key="RowHover" Color="{StaticResource RowHoverOnPanelColor}" />
-        </Style.Resources>
-        <Setter Property="Background" Value="{StaticResource Panel}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="v:PanelHover.IsOn" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="20" />
+        <Setter Property="Padding" Value="{v:Space 20}" />
     </Style>
 
     <!-- オーバーレイの外枠。必ず枠（DockGroupPanel）いっぱいに敷かれ、境目の線も枠の側が描くので、
          ここは面の色だけを持つ。 -->
     <Style x:Key="OverlayCard" TargetType="Border">
-        <Style.Resources>
-            <SolidColorBrush x:Key="RowHover" Color="{StaticResource RowHoverOnPanelColor}" />
-        </Style.Resources>
-        <Setter Property="Background" Value="{StaticResource Panel}" />
+        <Setter Property="v:PanelHover.IsOn" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Panel}" />
         <Setter Property="Padding" Value="0" />
     </Style>
 
@@ -960,11 +952,11 @@
             <Setter.Value>
                 <Style TargetType="TabItem">
                     <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-                    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="BorderBrush" Value="Transparent" />
                     <Setter Property="BorderThickness" Value="1,1,1,0" />
-                    <Setter Property="Padding" Value="12,7,12,7" />
+                    <Setter Property="Padding" Value="{v:Space '12,7,12,7'}" />
                     <Setter Property="Margin" Value="0,0,2,0" />
                     <Setter Property="Template">
                         <Setter.Value>
@@ -989,15 +981,15 @@
                                 </v:SquircleBorder>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Text}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Text}" />
                                         <Setter Property="Background" Value="{DynamicResource RowHover}" />
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Text}" />
-                                        <Setter Property="Background" Value="{StaticResource Panel}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+                                        <Setter Property="Background" Value="{DynamicResource Panel}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
                                         <Setter Property="Margin" Value="0,0,2,-1" />
-                                        <Setter Property="Padding" Value="12,7,12,8" />
+                                        <Setter Property="Padding" Value="{v:Space '12,7,12,8'}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -1014,10 +1006,10 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TabPanel Grid.Row="0" IsItemsHost="True" Margin="12,0,12,0" Panel.ZIndex="1" />
+                        <TabPanel Grid.Row="0" IsItemsHost="True" Margin="{v:Space '12,0,12,0'}" Panel.ZIndex="1" />
                         <v:SquircleBorder Grid.Row="1"
-                                Background="{StaticResource Panel}"
-                                BorderBrush="{StaticResource Divider}"
+                                Background="{DynamicResource Panel}"
+                                BorderBrush="{DynamicResource Divider}"
                                 BorderThickness="1"
                                 CornerRadius="12">
                             <ContentPresenter ContentSource="SelectedContent" />
@@ -1042,25 +1034,25 @@
         <Setter Property="BorderThickness" Value="1,1,1,0" />
         <!-- 閉じるボタンの有無に関わらず左右対称。片方だけ小さくすると、閉じるボタンの無い
              据え置きタブ（検索・単語詳細）で文字列が右へ寄って見える。 -->
-        <Setter Property="Padding" Value="10,5,10,5" />
+        <Setter Property="Padding" Value="{v:Space '10,5,10,5'}" />
         <Setter Property="Margin" Value="0,0,2,0" />
-        <Setter Property="TextElement.Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Muted}" />
         <Style.Triggers>
             <!-- hover は表のタブより前に書く。後に書くと表のタブに触れたときに面が上書きされ、
                  中身との地続きが切れる。 -->
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />
-                <Setter Property="TextElement.Foreground" Value="{StaticResource Text}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
             </Trigger>
             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                <Setter Property="Background" Value="{StaticResource Panel}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+                <Setter Property="Background" Value="{DynamicResource Panel}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
                 <!-- 下の -1 は区切り線との重ね代。0 に戻すと線がタブの下を通り、中身と切り離されて見える。
                      文字は箱の中央に来るので、下へ伸びたぶん（重ね代 1px）は Padding 下に足して
                      中央を押し戻し、裏のタブと文字の高さを揃える。 -->
                 <Setter Property="Margin" Value="0,0,2,-1" />
-                <Setter Property="Padding" Value="10,5,10,6" />
-                <Setter Property="TextElement.Foreground" Value="{StaticResource Text}" />
+                <Setter Property="Padding" Value="{v:Space '10,5,10,6'}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource Text}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -1088,8 +1080,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
                     <Grid Background="Transparent">
-                        <Border x:Name="vline" Width="1" HorizontalAlignment="Center" Background="{StaticResource Divider}" />
-                        <Border x:Name="hline" Height="1" VerticalAlignment="Center" Background="{StaticResource Divider}"
+                        <Border x:Name="vline" Width="1" HorizontalAlignment="Center" Background="{DynamicResource Divider}" />
+                        <Border x:Name="hline" Height="1" VerticalAlignment="Center" Background="{DynamicResource Divider}"
                                 Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -1101,14 +1093,14 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="vline" Property="Width" Value="3" />
                             <Setter TargetName="hline" Property="Height" Value="3" />
-                            <Setter TargetName="vline" Property="Background" Value="{StaticResource Accent}" />
-                            <Setter TargetName="hline" Property="Background" Value="{StaticResource Accent}" />
+                            <Setter TargetName="vline" Property="Background" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="hline" Property="Background" Value="{DynamicResource Accent}" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
                             <Setter TargetName="vline" Property="Width" Value="3" />
                             <Setter TargetName="hline" Property="Height" Value="3" />
-                            <Setter TargetName="vline" Property="Background" Value="{StaticResource Accent}" />
-                            <Setter TargetName="hline" Property="Background" Value="{StaticResource Accent}" />
+                            <Setter TargetName="vline" Property="Background" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="hline" Property="Background" Value="{DynamicResource Accent}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1119,16 +1111,16 @@
     <!-- ドロップ先の着色。枠そのものが当たり判定なので、ここは枠いっぱいに重ねるだけで
          大きさを持たない（当たり判定を邪魔しないよう素通りさせる） -->
     <Style x:Key="DropHighlight" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource DropFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+        <Setter Property="Background" Value="{DynamicResource DropFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
     <!-- 結合の下見。消える側の枠を丸ごと塗る -->
     <Style x:Key="JoinHighlight" TargetType="Border" BasedOn="{StaticResource DropHighlight}">
-        <Setter Property="Background" Value="{StaticResource JoinFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Danger}" />
+        <Setter Property="Background" Value="{DynamicResource JoinFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Danger}" />
     </Style>
 
     <!-- 枠の四隅のつまみ。普段は見えず、触れたときだけ「引ける角」だと分かる印を出す
@@ -1141,8 +1133,8 @@
         <Setter Property="Cursor" Value="SizeAll" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource AccentDim}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+                <Setter Property="Background" Value="{DynamicResource AccentDim}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Trigger>
         </Style.Triggers>
@@ -1150,7 +1142,7 @@
 
     <!-- まだタブの無い枠の案内 -->
     <Style x:Key="AreaHintLabel" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextAlignment" Value="Center" />
         <Setter Property="TextWrapping" Value="Wrap" />
@@ -1160,10 +1152,10 @@
     <!-- 単語詳細の節。囲みを積み重ねるとカードの縁ばかりが目に付き、本文より枠が強く出るため、
          区切りは上辺の一本線と余白だけに留める。 -->
     <Style x:Key="DetailSection" TargetType="Border">
-        <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
-        <Setter Property="Padding" Value="0,12,0,0" />
-        <Setter Property="Margin" Value="0,12,0,0" />
+        <Setter Property="Padding" Value="{v:Space '0,12,0,0'}" />
+        <Setter Property="Margin" Value="{v:Space '0,12,0,0'}" />
     </Style>
 
     <!-- 単語詳細の添え字（品詞・内容の見出し・関連の種別など）。詳細面に出る文字は
@@ -1180,32 +1172,30 @@
     <!-- 詳細面に残す数少ない見出し（行の添え字だけでは何の節か読めないもの）。
          SectionHeading と役目は同じだが、詳細面では添え字と同じ 13 に合わせる。 -->
     <Style x:Key="DetailSectionHeading" TargetType="TextBlock" BasedOn="{StaticResource DetailLabel}">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="0,0,0,7" />
+        <Setter Property="Margin" Value="{v:Space '0,0,0,7'}" />
     </Style>
 
     <!-- 検索条件のような、面として固める小さな区切り -->
     <Style x:Key="FilterCard" TargetType="v:SquircleBorder">
-        <Style.Resources>
-            <SolidColorBrush x:Key="RowHover" Color="{StaticResource RowHoverOnPanelColor}" />
-        </Style.Resources>
-        <Setter Property="Background" Value="{StaticResource Panel}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
+        <Setter Property="v:PanelHover.IsOn" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Padding" Value="{v:Space '12,10'}" />
     </Style>
 
     <!-- プルダウン（v:DropDown）。一覧は Popup ではなくウィンドウの AdornerLayer に描くため、
          OBS のウィンドウキャプチャにも映る。DropDownPanel / DropDownList はコントロール側が
          キー名で引くので、名前を変えるときは DropDown.cs も合わせること。 -->
     <Style TargetType="{x:Type v:DropDown}">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="{StaticResource Field}" />
-        <Setter Property="BorderBrush" Value="{StaticResource InputBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Background" Value="{DynamicResource Field}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="9,6" />
+        <Setter Property="Padding" Value="{v:Space '9,6'}" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Focusable" Value="True" />
@@ -1233,7 +1223,7 @@
                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="ph" Grid.Column="0"
                                        v:LocalizedText.Text="{Binding Placeholder, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Foreground="{StaticResource Muted}"
+                                       Foreground="{DynamicResource Muted}"
                                        Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                        Visibility="Collapsed" />
@@ -1245,17 +1235,17 @@
                                      Background="Transparent" BorderThickness="0"
                                      Padding="{TemplateBinding Padding}" VerticalAlignment="Center" />
                             <!-- 開閉の印は expand_more。文字に添えるので size-icon-small（16）を文字の倍率に合わせて伸ばす。 -->
-                            <Viewbox Grid.Column="1" Margin="2,0,8,0" VerticalAlignment="Center"
+                            <Viewbox Grid.Column="1" Margin="{v:Space '2,0,8,0'}" VerticalAlignment="Center"
                                      Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=16}"
                                      Height="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=16}">
                                 <Canvas Width="24" Height="24">
-                                    <Path x:Name="arrow" Data="{StaticResource Icon_expand_more}" Fill="{StaticResource Muted}" />
+                                    <Path x:Name="arrow" Data="{StaticResource Icon_expand_more}" Fill="{DynamicResource Muted}" />
                                 </Canvas>
                             </Viewbox>
                         </Grid>
                     </v:SquircleBorder>
                     <v:SquircleBorder x:Name="ring" CornerRadius="8" BorderThickness="2" IsHitTestVisible="False"
-                            BorderBrush="{StaticResource Accent}" Visibility="Collapsed" />
+                            BorderBrush="{DynamicResource Accent}" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="HasSelection" Value="False">
@@ -1268,8 +1258,8 @@
                             <Setter Property="Cursor" Value="IBeam" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}" />
-                            <Setter TargetName="arrow" Property="Fill" Value="{StaticResource Text}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="arrow" Property="Fill" Value="{DynamicResource Text}" />
                         </Trigger>
                         <!-- 打ち込める形は入力欄なので、入力欄と同じく枠でフォーカスを示す。選ぶだけの形は FocusVisualStyle に任せる。 -->
                         <MultiTrigger>
@@ -1280,14 +1270,14 @@
                             <Setter TargetName="ring" Property="Visibility" Value="Visible" />
                         </MultiTrigger>
                         <Trigger Property="IsOpen" Value="True">
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}" />
-                            <Setter TargetName="arrow" Property="Fill" Value="{StaticResource Text}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="arrow" Property="Fill" Value="{DynamicResource Text}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource Disabled}" />
-                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Disabled}" />
-                            <Setter TargetName="txt" Property="Foreground" Value="{StaticResource OnDisabled}" />
-                            <Setter TargetName="arrow" Property="Fill" Value="{StaticResource OnDisabled}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Disabled}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Disabled}" />
+                            <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource OnDisabled}" />
+                            <Setter TargetName="arrow" Property="Fill" Value="{DynamicResource OnDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1298,14 +1288,12 @@
     <!-- 開いた一覧の器。影を使わない方針なので、下地（Panel）より一段明るい面と、Line より明るい枠で
          せり出して見せる。枠をアクセント色にすると、中の選択行（AccentDim）と色がぶつかる。 -->
     <Style x:Key="DropDownPanel" TargetType="v:SquircleBorder">
-        <Style.Resources>
-            <SolidColorBrush x:Key="RowHover" Color="{StaticResource RowHoverOnPanelColor}" />
-        </Style.Resources>
-        <Setter Property="Background" Value="{StaticResource HeaderFill}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="v:PanelHover.IsOn" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource HeaderFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="Padding" Value="{v:Space 4}" />
         <Setter Property="MaxWidth" Value="420" />
     </Style>
 
@@ -1321,11 +1309,11 @@
          末尾に開閉の三角だけ足す。中身（MenuActionSpec の列）は DropDownPanel と同じ器で
          AdornerLayer に描く。 -->
     <Style TargetType="{x:Type v:MenuButton}">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="Padding" Value="{v:Space '11,6'}" />
         <Setter Property="Margin" Value="1,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Cursor" Value="Hand" />
@@ -1339,7 +1327,7 @@
                         <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}">
                             <TextBlock v:LocalizedText.Text="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}"
                                        VerticalAlignment="Center" TextWrapping="NoWrap" />
-                            <Viewbox Margin="4,0,0,0" VerticalAlignment="Center"
+                            <Viewbox Margin="{v:Space '4,0,0,0'}" VerticalAlignment="Center"
                                      Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=16}"
                                      Height="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=16}">
                                 <Canvas Width="24" Height="24">
@@ -1357,7 +1345,7 @@
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1369,7 +1357,7 @@
          中身は MenuButton の仕組みをそのまま借りる（右クリックでも同じものを開けるよう Open() を公開）。
          アイコンだけなので、使う側で AutomationProperties.Name を付けること。 -->
     <Style x:Key="RowMenuButton" TargetType="{x:Type v:MenuButton}">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="Background" Value="Transparent" />
         <!-- 操作範囲は size-target-pointer（28）を下回らせない -->
         <Setter Property="Width" Value="28" />
@@ -1389,11 +1377,11 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
-                            <Setter TargetName="icon" Property="Fill" Value="{StaticResource Text}" />
+                            <Setter TargetName="icon" Property="Fill" Value="{DynamicResource Text}" />
                         </Trigger>
                         <Trigger Property="IsOpen" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
-                            <Setter TargetName="icon" Property="Fill" Value="{StaticResource Text}" />
+                            <Setter TargetName="icon" Property="Fill" Value="{DynamicResource Text}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1417,7 +1405,7 @@
     <Style x:Key="MenuItemButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="Padding" Value="{v:Space '11,6'}" />
         <Setter Property="Margin" Value="0,1" />
     </Style>
 
@@ -1427,7 +1415,7 @@
          GroupStart の項目の上には区切り線を引く。区切り線は項目ごと隠れるよう、ボタンと同じ入れ物に入れる。 -->
     <DataTemplate x:Key="MenuActionTemplate" DataType="{x:Type med:MenuActionSpec}">
         <StackPanel Visibility="{Binding IsVisible, Converter={StaticResource BoolVis}}">
-            <Border Height="1" Margin="6,4" Background="{StaticResource Divider}"
+            <Border Height="1" Margin="{v:Space '6,4'}" Background="{DynamicResource Divider}"
                     Visibility="{Binding GroupStart, Converter={StaticResource BoolVis}}" />
             <Button ToolTip="{Binding ToolTip}" IsEnabled="{Binding IsEnabled}"
                     AutomationProperties.AcceleratorKey="{Binding Shortcut}">
@@ -1435,7 +1423,7 @@
                     <Style TargetType="Button" BasedOn="{StaticResource MenuItemButton}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsPrimary}" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding ToolTip}" Value="">
@@ -1445,8 +1433,8 @@
                     </Style>
                 </Button.Style>
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Shortcut}" Margin="24,0,0,0"
-                               Foreground="{StaticResource Muted}" FontWeight="Normal"
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Shortcut}" Margin="{v:Space '24,0,0,0'}"
+                               Foreground="{DynamicResource Muted}" FontWeight="Normal"
                                TextWrapping="NoWrap" VerticalAlignment="Center" />
                     <TextBlock v:LocalizedText.Text="{Binding Label}" Style="{x:Null}"
                                TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
@@ -1458,9 +1446,9 @@
     <!-- メニューバーの見出し（v:MenuButton）。標準のメニューバーと同じく、枠も開閉の三角も持たない。
          Tab の移動先に含めない（Alt か F10 で移る）。下線はリンクと紛れるので引かない。 -->
     <Style x:Key="MenuBarButton" TargetType="{x:Type v:MenuButton}">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Padding" Value="{v:Space '10,6'}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="IsTabStop" Value="False" />
@@ -1479,10 +1467,10 @@
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource RowHover}" />
                         </Trigger>
                         <Trigger Property="IsOpen" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentDim}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDim}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1494,20 +1482,20 @@
          外枠は RadioGroupFrame、中の並びに v:RadioGroup.IsGroup を付け、選択肢は RadioGroupItem の RadioButton。
          区切り線と両端の角丸は v:RadioGroup が並びの位置から付ける（外枠は子の背景を角丸で切り抜かない）。 -->
     <Style x:Key="RadioGroupFrame" TargetType="v:SquircleBorder">
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
     <Style x:Key="RadioGroupItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="{StaticResource Raised}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="Background" Value="{DynamicResource Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
         <Setter Property="BorderThickness" Value="0" />
         <!-- size-control-sm。文字が大きくなれば高さを伸ばす -->
         <Setter Property="MinHeight" Value="36" />
-        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="Padding" Value="{v:Space '12,4'}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -1550,34 +1538,34 @@
                     <Condition Property="IsChecked" Value="False" />
                     <Condition Property="IsMouseOver" Value="True" />
                 </MultiTrigger.Conditions>
-                <Setter Property="Background" Value="{StaticResource ButtonHover}" />
-                <Setter Property="Foreground" Value="{StaticResource ButtonTextHover}" />
+                <Setter Property="Background" Value="{DynamicResource ButtonHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonTextHover}" />
             </MultiTrigger>
             <MultiTrigger>
                 <MultiTrigger.Conditions>
                     <Condition Property="IsChecked" Value="False" />
                     <Condition Property="IsPressed" Value="True" />
                 </MultiTrigger.Conditions>
-                <Setter Property="Background" Value="{StaticResource ButtonActive}" />
-                <Setter Property="Foreground" Value="{StaticResource ButtonTextActive}" />
+                <Setter Property="Background" Value="{DynamicResource ButtonActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource ButtonTextActive}" />
             </MultiTrigger>
             <Trigger Property="IsChecked" Value="True">
-                <Setter Property="Background" Value="{StaticResource AccentFill}" />
-                <Setter Property="Foreground" Value="{StaticResource OnFill}" />
+                <Setter Property="Background" Value="{DynamicResource AccentFill}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
                 <Setter Property="IsTabStop" Value="True" />
                 <!-- 選択中の縁が隣の区切り線の上に来るよう前面に出す。 -->
                 <Setter Property="Panel.ZIndex" Value="1" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Foreground" Value="{StaticResource DisabledText}" />
+                <Setter Property="Foreground" Value="{DynamicResource DisabledText}" />
             </Trigger>
             <MultiTrigger>
                 <MultiTrigger.Conditions>
                     <Condition Property="IsChecked" Value="True" />
                     <Condition Property="IsEnabled" Value="False" />
                 </MultiTrigger.Conditions>
-                <Setter Property="Background" Value="{StaticResource Disabled}" />
-                <Setter Property="Foreground" Value="{StaticResource OnDisabled}" />
+                <Setter Property="Background" Value="{DynamicResource Disabled}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnDisabled}" />
             </MultiTrigger>
             <!-- 高コントラストでは選択中を図と地の反転で示す。 -->
             <MultiDataTrigger>
@@ -1602,7 +1590,7 @@
 
     <!-- ラジオグループの見出し。横一列では左に置く。 -->
     <Style x:Key="RadioGroupHeading" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextWrapping" Value="NoWrap" />

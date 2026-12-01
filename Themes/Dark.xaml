@@ -38,7 +38,7 @@
     <SolidColorBrush x:Key="Field" Color="#181818" />               <!-- color-input-background -->
     <SolidColorBrush x:Key="InputBorder" Color="#7F7F7F" />         <!-- color-input-border -->
     <!-- color-hover-background。置いた面の一段上の階調で、RowHover は段階 0（Ink）、RowHoverOnPanelColor は段階 1（Panel）の上の値。
-         Panel で塗る器（Theme.xaml の PanelSurface、Card 等）が Style.Resources で RowHover をこの色に差し替え、
+         Panel で塗る器（Theme.xaml の PanelSurface、Card 等）が v:PanelHover.IsOn で RowHover をこの色に差し替え、
          中の部品は DynamicResource で RowHover を引く。 -->
     <SolidColorBrush x:Key="RowHover" Color="#212121" />            <!-- bg-dark-1 -->
     <Color x:Key="RowHoverOnPanelColor">#2A2A2A</Color>             <!-- bg-dark-2 -->

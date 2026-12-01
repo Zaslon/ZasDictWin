@@ -10,7 +10,7 @@
         <!-- 表示 -->
         <DockPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
             <!-- 編集に入ると同じ位置（右端）に［登録］が出るよう、編集時のフッタと寸法を揃える -->
-            <Border DockPanel.Dock="Bottom" Padding="24,12,24,18" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0">
+            <Border DockPanel.Dock="Bottom" Padding="{v:Space '24,12,24,18'}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button v:LocalizedText.Content="{x:Static res:Strings.Common_Edit}" Style="{StaticResource PrimaryButton}"
                             r:IntentTrigger.OnClick="LegendEditRequested" IsEnabled="{Binding CanEdit}" Margin="0" />
@@ -19,12 +19,12 @@
             <FlowDocumentScrollViewer x:Name="LegendView" Background="Transparent"
                                       IsSelectionEnabled="True"
                                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                                      Padding="24,6,24,20" />
+                                      Padding="{v:Space '24,6,24,20'}" />
         </DockPanel>
 
         <!-- 編集。操作はフッタに固定し、本文が長くてもボタンが画面外に出ないようにする -->
         <DockPanel Visibility="{Binding IsEditing, Converter={StaticResource BoolVis}}">
-            <Border DockPanel.Dock="Bottom" Padding="24,12,24,18" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0">
+            <Border DockPanel.Dock="Bottom" Padding="{v:Space '24,12,24,18'}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <!-- 戻る側を左、進む側を右に並べる（ZasDesignSystem rules.md「ボタンは戻る側を左、進む側を右に並べる」） -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button v:LocalizedText.Content="{x:Static res:Strings.Common_Cancel}" r:IntentTrigger.OnClick="LegendEditCancelled" />
@@ -32,11 +32,11 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{Binding ValidationMessage}" Foreground="{StaticResource Danger}" Margin="24,14,24,0"
+            <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{Binding ValidationMessage}" Foreground="{DynamicResource Danger}" Margin="{v:Space '24,14,24,0'}"
                        Visibility="{Binding ValidationMessage, Converter={StaticResource NullVis}}" />
 
             <!-- 凡例は辞書データなので、窓の UI フォントは継がせない。 -->
-            <TextBox Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" Margin="24,14,24,14"
+            <TextBox Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" Margin="{v:Space '24,14,24,14'}"
                      AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
                      VerticalContentAlignment="Top"
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"

@@ -10,18 +10,18 @@
     <Border Style="{StaticResource OverlayCard}"
 >
         <DockPanel>
-            <Border DockPanel.Dock="Top" Padding="24,18" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1"
+            <Border DockPanel.Dock="Top" Padding="{v:Space '24,18'}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1"
 >
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" v:LocalizedText.Text="{Binding IdLabel}" Style="{StaticResource Label}"
-                               Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                               Margin="{v:Space '12,0,0,0'}" VerticalAlignment="Center" TextWrapping="NoWrap" />
                     <TextBlock v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center"
                                FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
                 </DockPanel>
             </Border>
 
             <!-- 操作はフッタに固定。入力欄が伸びてもボタンが画面外に出ないようにする -->
-            <Border DockPanel.Dock="Bottom" Padding="24,12,24,18" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0">
+            <Border DockPanel.Dock="Bottom" Padding="{v:Space '24,12,24,18'}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <!-- 戻る側を左、進む側を右に並べ、主目的でない削除は間を空けて左端に置く
                      （ZasDesignSystem rules.md「ボタンは戻る側を左、進む側を右に並べる」）。
                      Tab の順が見た目と揃うよう、XAML も左から順に書く。 -->
@@ -33,16 +33,16 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" v:LocalizedText.Content="{x:Static res:Strings.Common_Delete}" Style="{StaticResource DangerOutlineButton}"
-                            r:IntentTrigger.OnClick="DeleteExampleRequested" IsEnabled="{Binding CanDelete}" Margin="0,0,24,0" />
+                            r:IntentTrigger.OnClick="DeleteExampleRequested" IsEnabled="{Binding CanDelete}" Margin="{v:Space '0,0,24,0'}" />
                     <Button Grid.Column="2" v:LocalizedText.Content="{x:Static res:Strings.Common_Cancel}" r:IntentTrigger.OnClick="ExampleEditCancelled" />
                     <Button Grid.Column="3" v:LocalizedText.Content="{x:Static res:Strings.Common_Register}" Style="{StaticResource PrimaryButton}" r:IntentTrigger.OnClick="ExampleCommitted" Margin="0" />
                 </Grid>
             </Border>
 
-            <ScrollViewer Margin="24,14,24,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer Margin="{v:Space '24,14,24,0'}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
 
-                    <TextBlock v:LocalizedText.Text="{Binding ValidationMessage}" Foreground="{StaticResource Danger}" Margin="0,0,0,10"
+                    <TextBlock v:LocalizedText.Text="{Binding ValidationMessage}" Foreground="{DynamicResource Danger}" Margin="{v:Space '0,0,0,10'}"
                                Visibility="{Binding ValidationMessage, Converter={StaticResource NullVis}}" />
 
                     <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_SentenceLabel}" Style="{StaticResource Label}" />
@@ -52,25 +52,25 @@
                              FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=FieldFamily}"
                              FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
 
-                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_TranslationLabel}" Style="{StaticResource Label}" Margin="0,14,0,4" />
+                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_TranslationLabel}" Style="{StaticResource Label}" Margin="{v:Space '0,14,0,4'}" />
                     <TextBox Text="{Binding TranslationText, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinLines="2" MaxLines="6"
                              VerticalScrollBarVisibility="Auto" />
 
-                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_SupplementLabel}" Style="{StaticResource Label}" Margin="0,14,0,4" />
+                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_SupplementLabel}" Style="{StaticResource Label}" Margin="{v:Space '0,14,0,4'}" />
                     <TextBox Text="{Binding Supplement, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinLines="1" MaxLines="4"
                              VerticalScrollBarVisibility="Auto" />
 
-                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Tags_CommaHint}" Style="{StaticResource Label}" Margin="0,14,0,4" />
+                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Tags_CommaHint}" Style="{StaticResource Label}" Margin="{v:Space '0,14,0,4'}" />
                     <TextBox Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}"
                              v:Placeholder.Text="{x:Static res:Strings.ExampleEdit_TagsPlaceholder}" />
 
                     <!-- 関連単語。単語エディタの関連語と同じく、検索欄と候補ボタンをその場に置く
                          （別ウィンドウの選択ダイアログは OBS のウィンドウキャプチャに映らないため） -->
-                    <v:SquircleBorder Style="{StaticResource FilterCard}" Margin="0,18,0,0">
+                    <v:SquircleBorder Style="{StaticResource FilterCard}" Margin="{v:Space '0,18,0,0'}">
                         <StackPanel>
-                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_RelatedWordsHeading}" Style="{StaticResource SectionHeading}" Margin="0,0,0,7" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_RelatedWordsHeading}" Style="{StaticResource SectionHeading}" Margin="{v:Space '0,0,0,7'}" />
 
                             <ItemsControl ItemsSource="{Binding Words}">
                                 <ItemsControl.ItemsPanel>
@@ -78,12 +78,12 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type m:ExampleWord}">
-                                        <v:SquircleBorder Background="{StaticResource Raised}" BorderBrush="{StaticResource Divider}"
-                                                BorderThickness="1" CornerRadius="6" Padding="10,3" Margin="0,0,6,6">
+                                        <v:SquircleBorder Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Divider}"
+                                                BorderThickness="1" CornerRadius="6" Padding="{v:Space '10,3'}" Margin="{v:Space '0,0,6,6'}">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Form}" VerticalAlignment="Center"
                                                            FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
-                                                <Button Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="6,0,0,0" Padding="4,0"
+                                                <Button Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="{v:Space '6,0,0,0'}" Padding="{v:Space '4,0'}"
                                                         MinWidth="28" MinHeight="28"
                                                         AutomationProperties.Name="{Binding Form, StringFormat={x:Static res:Strings.ExampleEdit_RemoveWordName}}"
                                                         r:IntentTrigger.OnClick="ExampleWordRemoveRequested"
@@ -94,21 +94,21 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <TextBox Margin="0,4,0,0"
+                            <TextBox Margin="{v:Space '0,4,0,0'}"
                                      Text="{Binding WordQuery, UpdateSourceTrigger=PropertyChanged, Delay=120}"
                                      v:Placeholder.Text="{x:Static res:Strings.ExampleEdit_WordSearchPlaceholder}"
                                      FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=FieldFamily}" />
 
-                            <ItemsControl ItemsSource="{Binding WordCandidates}" Margin="0,4,0,0">
+                            <ItemsControl ItemsSource="{Binding WordCandidates}" Margin="{v:Space '0,4,0,0'}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type m:Word}">
-                                        <Button HorizontalContentAlignment="Left" Margin="0,0,0,4" Padding="10,6"
+                                        <Button HorizontalContentAlignment="Left" Margin="{v:Space '0,0,0,4'}" Padding="{v:Space '10,6'}"
                                                 r:IntentTrigger.OnClick="ExampleWordAddRequested"
                                                 r:IntentTrigger.Payload="{Binding}">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding DisplayForm}" Margin="0,0,12,0"
+                                                <TextBlock Text="{Binding DisplayForm}" Margin="{v:Space '0,0,12,0'}"
                                                            FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
-                                                <TextBlock Text="{Binding TranslationSummary}" Foreground="{StaticResource Muted}"
+                                                <TextBlock Text="{Binding TranslationSummary}" Foreground="{DynamicResource Muted}"
                                                            FontFamily="{x:Static res:Strings.ContentFont}"
                                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
                                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="520" />
@@ -121,9 +121,9 @@
                     </v:SquircleBorder>
 
                     <!-- 出典。ComboBox は一覧が別 HWND になって配信に映らないため、自前の v:DropDown を使う -->
-                    <v:SquircleBorder Style="{StaticResource FilterCard}" Margin="0,14,0,16">
+                    <v:SquircleBorder Style="{StaticResource FilterCard}" Margin="{v:Space '0,14,0,16'}">
                         <StackPanel>
-                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_SourceHeading}" Style="{StaticResource SectionHeading}" Margin="0,0,0,7" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_SourceHeading}" Style="{StaticResource SectionHeading}" Margin="{v:Space '0,0,0,7'}" />
 
                             <!-- 保存するのは API 名（Catalog）だけなので、選択肢の実体は SelectedCatalog で受ける -->
                             <v:DropDown ItemsSource="{Binding Catalogs}" SelectedItem="{Binding SelectedCatalog}"
@@ -131,25 +131,25 @@
 
                             <!-- 「自作」は照会先が無いので、番号と照会ボタンごと隠す -->
                             <StackPanel Visibility="{Binding IsOnlineCatalog, Converter={StaticResource BoolVis}}">
-                                <Grid Margin="0,10,0,0">
+                                <Grid Margin="{v:Space '0,10,0,0'}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="No." Foreground="{StaticResource Muted}"
-                                               VerticalAlignment="Center" Margin="0,0,8,0" TextWrapping="NoWrap" />
+                                    <TextBlock Grid.Column="0" Text="No." Foreground="{DynamicResource Muted}"
+                                               VerticalAlignment="Center" Margin="{v:Space '0,0,8,0'}" TextWrapping="NoWrap" />
                                     <TextBox Grid.Column="1" Text="{Binding OfferNumberText, UpdateSourceTrigger=PropertyChanged}" />
-                                    <Button Grid.Column="2" v:LocalizedText.Content="{x:Static res:Strings.ExampleEdit_FetchButton}" Margin="6,0,0,0"
+                                    <Button Grid.Column="2" v:LocalizedText.Content="{x:Static res:Strings.ExampleEdit_FetchButton}" Margin="{v:Space '6,0,0,0'}"
                                             r:IntentTrigger.OnClick="ExampleOfferFetchRequested" IsEnabled="{Binding CanFetch}" />
                                 </Grid>
-                                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_FetchHint}" Style="{StaticResource Label}" Margin="0,6,0,0" />
+                                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.ExampleEdit_FetchHint}" Style="{StaticResource Label}" Margin="{v:Space '0,6,0,0'}" />
 
-                                <TextBlock v:LocalizedText.Text="{Binding OfferStatus}" Margin="0,6,0,0"
+                                <TextBlock v:LocalizedText.Text="{Binding OfferStatus}" Margin="{v:Space '0,6,0,0'}"
                                            Visibility="{Binding OfferStatus, Converter={StaticResource NullVis}}" />
 
                                 <!-- 何を入れる欄かは欄の外のラベルで示す（案内文字は入力を始めると消える） -->
-                                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_ApiKey}" Style="{StaticResource FieldLabel}" Margin="0,12,0,4" />
+                                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_ApiKey}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,12,0,4'}" />
                                 <TextBlock v:LocalizedText.Text="{Binding ApiKeyHint}" Style="{StaticResource Label}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -160,7 +160,7 @@
                                          保存すると即座に空へ戻すので、画面にキーが残り続けることはない。 -->
                                     <TextBox Grid.Column="0" Text="{Binding ApiKeyInput, UpdateSourceTrigger=PropertyChanged}"
                                              AutomationProperties.Name="{x:Static res:Strings.Label_ApiKey}" FontFamily="Consolas" />
-                                    <Button Grid.Column="1" v:LocalizedText.Content="{x:Static res:Strings.ExampleEdit_SaveKeyButton}" Margin="6,0,0,0"
+                                    <Button Grid.Column="1" v:LocalizedText.Content="{x:Static res:Strings.ExampleEdit_SaveKeyButton}" Margin="{v:Space '6,0,0,0'}"
                                             r:IntentTrigger.OnClick="ZpdicApiKeySaveRequested" IsEnabled="{Binding CanSaveApiKey}" />
                                 </Grid>
                             </StackPanel>

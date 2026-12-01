@@ -747,6 +747,34 @@ public class AppMediatorTests
         Assert.Single(h.HostCommands.OfType<HostCommand.OpenSettings>());
     }
 
+    [Fact]
+    public void Settings_ThemeIntentChangesOnlyTheFormUntilApplied()
+    {
+        var h = new MediatorHarness();
+        h.Send(IntentKind.SettingsRequested);
+        var form = Assert.IsType<HostCommand.OpenSettings>(h.HostCommands.Last()).State;
+
+        h.Send(IntentKind.SettingsThemeSelected, nameof(AppTheme.Dark));
+        Assert.Equal(AppTheme.Dark, form.Theme);
+        Assert.Equal(AppTheme.System, h.Services.Settings.Theme);
+        Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
+
+        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
+        Assert.Equal(AppTheme.Dark, h.Services.Settings.Theme);
+        // 再起動を待たず、適用した時点で配色を入れ替える。
+        Assert.Equal(new HostCommand.ApplyTheme(AppTheme.Dark), Assert.Single(h.HostCommands.OfType<HostCommand.ApplyTheme>()));
+    }
+
+    // 配色を変えずに適用しても、配色の辞書は入れ替えない（入れ替えのたびに全画面の色が引き直される）。
+    [Fact]
+    public void Settings_ApplyWithoutThemeChange_LeavesThePaletteAlone()
+    {
+        var h = new MediatorHarness();
+        h.Send(IntentKind.SettingsRequested);
+        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
+        Assert.Empty(h.HostCommands.OfType<HostCommand.ApplyTheme>());
+    }
+
     // ---- 絞り込み ----------------------------------------------------------------------
 
     // 照合そのものではなく、選んだモードと範囲が絞り込みまで届くことを見る。

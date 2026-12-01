@@ -847,14 +847,14 @@ public sealed partial class AppMediator
     /// あちらは Heksa フォントをファイルから読み直すため、ホイールの連打で毎回走らせるには重い。</summary>
     private void ZoomFont(int steps)
     {
-        var scale = TextStyles.StepScale(Settings.FontScale, Settings.Density, steps);
+        var scale = TextStyles.StepScale(Settings.FontScale, steps);
         if (Math.Abs(scale - Settings.FontScale) < 0.001) return;
 
         Settings.FontScale = scale;
         _services.SaveSettings();
         ApplyDisplayState();
         _settingsState?.Display.SyncFontScale(scale);
-        SetStatus(string.Format(Strings.Main_FontScaleStatus, TextStyles.NearestBody(scale, Settings.Density)));
+        SetStatus(string.Format(Strings.Main_FontScaleStatus, TextStyles.NearestBody(scale)));
     }
 
     // ---- 表示の設定 -------------------------------------------------------------------
@@ -1044,7 +1044,11 @@ public sealed partial class AppMediator
         s.SortOrder = string.IsNullOrWhiteSpace(form.SortOrder) ? TextProcessor.DefaultSortOrder : form.SortOrder;
 
         s.AutoSave = form.AutoSave;
-        s.Theme = form.Theme;
+        if (s.Theme != form.Theme)
+        {
+            s.Theme = form.Theme;
+            Queue(new HostCommand.ApplyTheme(s.Theme));
+        }
         s.WindowWidth = Math.Max(form.WindowWidth, MinWindowWidth);
         s.WindowHeight = Math.Max(form.WindowHeight, MinWindowHeight);
         s.HeksaEnabled = form.HeksaEnabled;

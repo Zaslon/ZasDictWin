@@ -76,11 +76,11 @@ public sealed class FontScaleState : ViewModelBase
     private double _uiScale = 1.0;
     private FontFamily? _uiFont;
 
-    /// <summary>font-scale。XAML の文字の大きさはこれにバインドし、ScaleFontSizeConverter が
+    /// <summary>font-scale。XAML の文字の大きさ・行高・余白はこれにバインドし、変換器が
     /// 密度（<see cref="Density"/>）も合わせて引く。</summary>
     public double Scale { get => _scale; set => Set(ref _scale, value); }
 
-    /// <summary>密度を変えたら <see cref="Scale"/> の変更も通知する。文字の大きさのバインドは Scale だけを
+    /// <summary>密度を変えたら <see cref="Scale"/> の変更も通知する。行高と余白のバインドは Scale だけを
     /// 見ているため、通知しないと密度の切り替えが画面に届かない。</summary>
     public Density Density
     {
@@ -113,7 +113,7 @@ public sealed class FontScaleState : ViewModelBase
     }
 
     /// <summary>文字スタイルのトークンの大きさ（倍率込み）。</summary>
-    public double Size(string token) => TextStyles.Size(token, _density) * _scale;
+    public double Size(string token) => TextStyles.Size(token) * _scale;
 
     /// <summary>文字スタイルのトークンの行高（DIP。倍率込み）。</summary>
     public double LineHeight(string token) => Size(token) * TextStyles.LineHeight(token, _density);

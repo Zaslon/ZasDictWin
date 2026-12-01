@@ -7,26 +7,26 @@
              xmlns:res="clr-namespace:ZasDictWin.Resources">
 
     <!-- ChoiceOverlay と同じく中央固定のカード。コミットメッセージだけ書き換えられる。 -->
-    <v:SquircleBorder Style="{StaticResource Card}" MaxWidth="520" MaxHeight="640" Margin="40,28"
-            VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+    <v:SquircleBorder Style="{StaticResource Card}" MaxWidth="520" MaxHeight="640" Margin="{v:Space '40,28'}"
+            VerticalAlignment="Center" HorizontalAlignment="Center" Padding="{v:Space 24}">
         <DockPanel>
             <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold"
                        FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
 
             <!-- 戻る側を左、進む側を右に並べる（ZasDesignSystem rules.md「ボタンは戻る側を左、進む側を右に並べる」） -->
-            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{v:Space '0,18,0,0'}">
                 <Button v:LocalizedText.Content="{x:Static res:Strings.Common_Cancel}" r:IntentTrigger.OnClick="ModalDismissRequested" />
                 <Button v:LocalizedText.Content="{x:Static res:Strings.GitHub_CommitButton}" Style="{StaticResource PrimaryButton}" r:IntentTrigger.OnClick="GitHubCommitConfirmed" Margin="0" />
             </StackPanel>
 
-            <StackPanel Margin="0,14,0,0">
+            <StackPanel Margin="{v:Space '0,14,0,0'}">
                 <TextBlock v:LocalizedText.Text="{x:Static res:Strings.GitHub_CommitSummaryLabel}" Style="{StaticResource Label}" />
                 <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,2,0,0">
                     <!-- 中身は「操作＋見出し語」の並び（辞書データ）。窓の UI フォントは継がせない。 -->
-                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Muted}" FontFamily="{x:Static res:Strings.ContentFont}" />
+                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Muted}" FontFamily="{x:Static res:Strings.ContentFont}" />
                 </ScrollViewer>
 
-                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.GitHub_CommitMessageLabel}" Style="{StaticResource Label}" Margin="0,14,0,4" />
+                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.GitHub_CommitMessageLabel}" Style="{StaticResource Label}" Margin="{v:Space '0,14,0,4'}" />
                 <TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
                          AcceptsReturn="True" TextWrapping="Wrap" MinLines="2" MaxLines="5"
                          VerticalScrollBarVisibility="Auto" />

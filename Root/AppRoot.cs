@@ -134,7 +134,7 @@ public sealed class AppRoot
                 break;
             case HostCommand.ApplyShellSize or HostCommand.ShowDragGhost or HostCommand.HideDragGhost
                 or HostCommand.MoveFocus or HostCommand.RefreshStreamHosts
-                or HostCommand.FlashStatus:
+                or HostCommand.FlashStatus or HostCommand.ApplyTheme:
                 ViewCommandIssued?.Invoke(command);
                 break;
             default:

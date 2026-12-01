@@ -17,8 +17,8 @@
                 <!-- タブ列。1 枚でも出す（掴んで別の枠へ運ぶ取っ手を兼ねるため）。
                      まだタブの無い枠には並べるものが無いので出さない。
                      下余白は 0。表に出ているタブがここを跨いで区切り線まで届き、中身と地続きになる。 -->
-                <Border x:Name="TabStrip" DockPanel.Dock="Top" Background="{StaticResource HeaderFill}"
-                        BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1" Padding="6,6,6,0"
+                <Border x:Name="TabStrip" DockPanel.Dock="Top" Background="{DynamicResource HeaderFill}"
+                        BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="{v:Space '6,6,6,0'}"
                         Visibility="{Binding HasItems, Converter={StaticResource BoolVis}}">
                     <ItemsControl x:Name="TabList" ItemsSource="{Binding Items}">
                         <ItemsControl.ItemsPanel>
@@ -38,7 +38,7 @@
                                                    FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
                                         <Button Style="{StaticResource DockTabCloseButton}"
                                                 AutomationProperties.Name="{x:Static res:Strings.Dock_CloseTabName}"
-                                                Margin="6,0,0,0" r:IntentTrigger.OnClick="TabCloseRequested" r:IntentTrigger.Payload="{Binding}"
+                                                Margin="{v:Space '6,0,0,0'}" r:IntentTrigger.OnClick="TabCloseRequested" r:IntentTrigger.Payload="{Binding}"
                                                 Visibility="{Binding IsPinned, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                                     </StackPanel>
                                 </v:SquircleBorder>
@@ -68,7 +68,7 @@
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolVis}}">
             <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Dock_EmptyHint}" Style="{StaticResource AreaHintLabel}" />
-            <Button v:LocalizedText.Content="{x:Static res:Strings.Dock_CloseAreaButton}" Click="CloseArea_Click" HorizontalAlignment="Center" Margin="0,10,0,0" />
+            <Button v:LocalizedText.Content="{x:Static res:Strings.Dock_CloseAreaButton}" Click="CloseArea_Click" HorizontalAlignment="Center" Margin="{v:Space '0,10,0,0'}" />
         </StackPanel>
 
         <!-- 角を内へ引いている間の下見。これから新しくできる側だけを塗る。 -->

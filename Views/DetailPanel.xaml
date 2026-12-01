@@ -7,28 +7,28 @@
              xmlns:vm="clr-namespace:ZasDictWin.ViewModels"
              xmlns:res="clr-namespace:ZasDictWin.Resources">
 
-    <Grid Margin="16,12">
+    <Grid Margin="{v:Space '16,12'}">
 
         <!-- 未選択のとき。一行だけの案内だと画面が壊れて見えるため、顔となるマークと操作案内を添える -->
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                     Visibility="{Binding HasSelection, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
-            <v:SquircleBorder Width="46" Height="46" CornerRadius="12" Background="{StaticResource Panel}"
-                    BorderBrush="{StaticResource Divider}" BorderThickness="1" Margin="0,0,0,14"
+            <v:SquircleBorder Width="46" Height="46" CornerRadius="12" Background="{DynamicResource Panel}"
+                    BorderBrush="{DynamicResource Divider}" BorderThickness="1" Margin="{v:Space '0,0,0,14'}"
                     HorizontalAlignment="Center">
                 <Canvas Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Path Data="{StaticResource Icon_search}" Fill="{StaticResource Muted}" />
+                    <Path Data="{StaticResource Icon_search}" Fill="{DynamicResource Muted}" />
                 </Canvas>
             </v:SquircleBorder>
             <TextBlock Style="{StaticResource EmptyState}" Margin="0" v:LocalizedText.Text="{x:Static res:Strings.Detail_EmptyTitle}" FontWeight="SemiBold" />
-            <TextBlock Style="{StaticResource EmptyState}" Margin="0,6,0,0" Opacity="0.75"
+            <TextBlock Style="{StaticResource EmptyState}" Margin="{v:Space '0,6,0,0'}" Opacity="0.75"
                        v:LocalizedText.Text="{x:Static res:Strings.Detail_EmptyHint}" />
         </StackPanel>
 
         <DockPanel Visibility="{Binding HasSelection, Converter={StaticResource BoolVis}}">
 
             <!-- 操作はフッタに寄せて、本文のスクロールと混ざらないようにする -->
-            <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0"
-                    Padding="0,10,0,0" Margin="0,12,0,0">
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0"
+                    Padding="{v:Space '0,10,0,0'}" Margin="{v:Space '0,12,0,0'}">
                 <!-- 主目的でない削除は間を空けて左端、主な操作（編集）は右端に置く
                      （ZasDesignSystem rules.md「ボタンは戻る側を左、進む側を右に並べる」）。
                      Tab の順が見た目と揃うよう、XAML も左から順に書く。 -->
@@ -40,7 +40,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" v:LocalizedText.Content="{x:Static res:Strings.Common_Delete}" Style="{StaticResource DangerOutlineButton}"
-                            r:IntentTrigger.OnClick="DeleteWordRequested" IsEnabled="{Binding CanDeleteWord}" Margin="0,0,24,0" />
+                            r:IntentTrigger.OnClick="DeleteWordRequested" IsEnabled="{Binding CanDeleteWord}" Margin="{v:Space '0,0,24,0'}" />
                     <Button Grid.Column="2" v:LocalizedText.Content="{x:Static res:Strings.Common_Duplicate}" r:IntentTrigger.OnClick="DuplicateWordRequested" IsEnabled="{Binding CanDuplicateWord}" />
                     <Button Grid.Column="3" v:LocalizedText.Content="{x:Static res:Strings.Common_Edit}" Style="{StaticResource PrimaryButton}" r:IntentTrigger.OnClick="EditWordRequested" IsEnabled="{Binding CanEditWord}" Margin="0" />
                 </Grid>
@@ -63,16 +63,16 @@
                                       FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h1}"
                                       FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
 
-                    <ItemsControl ItemsSource="{Binding Tags}" Margin="0,8,0,2">
+                    <ItemsControl ItemsSource="{Binding Tags}" Margin="{v:Space '0,8,0,2'}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <!-- radius-chip。1 文字のタグでもピルのように丸まらないようにする -->
-                                <v:SquircleBorder Background="{StaticResource Raised}" BorderBrush="{StaticResource Divider}"
-                                        BorderThickness="1" CornerRadius="6" Padding="10,3" Margin="0,0,6,6">
-                                    <v:SelectableText Text="{Binding Mode=OneWay}" Foreground="{StaticResource Muted}"
+                                <v:SquircleBorder Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Divider}"
+                                        BorderThickness="1" CornerRadius="6" Padding="{v:Space '10,3'}" Margin="{v:Space '0,0,6,6'}">
+                                    <v:SelectableText Text="{Binding Mode=OneWay}" Foreground="{DynamicResource Muted}"
                                                       Style="{StaticResource DetailLabelText}" />
                                 </v:SquircleBorder>
                             </DataTemplate>
@@ -87,14 +87,14 @@
                         <ItemsControl ItemsSource="{Binding Translations}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type m:Translation}">
-                                    <Grid Margin="0,0,0,6">
+                                    <Grid Margin="{v:Space '0,0,0,6'}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" MinWidth="76" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <v:SelectableText Grid.Column="0" Text="{Binding Title, Mode=OneWay}" Foreground="{StaticResource Accent}"
+                                        <v:SelectableText Grid.Column="0" Text="{Binding Title, Mode=OneWay}" Foreground="{DynamicResource Accent}"
                                                           Style="{StaticResource DetailLabelText}"
-                                                          VerticalAlignment="Top" Margin="0,2,8,0" />
+                                                          VerticalAlignment="Top" Margin="{v:Space '0,2,8,0'}" />
                                         <!-- 訳語は編集欄と同じカンマ区切りで並べる（1 つの本文なので長い場合は折り返す）。 -->
                                         <v:SelectableText Grid.Column="1" Text="{Binding FormSummary, Mode=OneWay}" Margin="0,0,0,2" />
                                     </Grid>
@@ -113,8 +113,8 @@
                             <ItemsControl ItemsSource="{Binding Variations}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type m:Variation}">
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                            <v:SelectableText Text="{Binding Title, Mode=OneWay}" Foreground="{StaticResource Muted}"
+                                        <StackPanel Orientation="Horizontal" Margin="{v:Space '0,0,0,4'}">
+                                            <v:SelectableText Text="{Binding Title, Mode=OneWay}" Foreground="{DynamicResource Muted}"
                                                               Style="{StaticResource DetailLabelText}"
                                                               VerticalAlignment="Center" MinWidth="76" />
                                             <v:SelectableText Text="{Binding Form, Mode=OneWay}"
@@ -134,9 +134,9 @@
                                     <!-- 見出し（内容欄の title）も本文も辞書データなので、表示言語の UI フォントは
                                          継がせない。Idyerin 表示では器の既定が Heksa になり、語源欄は区間ごとの
                                          描き分けが飲まれ、日本語の見出しは字を持たないフォントから落ちる。 -->
-                                    <StackPanel Margin="0,0,0,10"
+                                    <StackPanel Margin="{v:Space '0,0,0,10'}"
                                                 TextElement.FontFamily="{x:Static res:Strings.ContentFont}">
-                                        <v:SelectableText Text="{Binding Title, Mode=OneWay}" Foreground="{StaticResource Accent}"
+                                        <v:SelectableText Text="{Binding Title, Mode=OneWay}" Foreground="{DynamicResource Accent}"
                                                           Style="{StaticResource DetailLabelText}" />
                                         <!-- 語源欄はイジェール語の語幹だけ Heksa で描くため Inlines を組み立てる。
                                              他の内容欄は素のテキストとして 1 本の Run で置かれる。
@@ -156,11 +156,11 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type m:Relation}">
-                                    <Button Margin="0,0,6,6" Padding="10,5"
+                                    <Button Margin="{v:Space '0,0,6,6'}" Padding="{v:Space '10,5'}"
                                             r:IntentTrigger.OnClick="FollowRelationRequested"
                                             r:IntentTrigger.Payload="{Binding}">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Title}" Foreground="{StaticResource Muted}" Margin="0,0,8,0"
+                                            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Muted}" Margin="{v:Space '0,0,8,0'}"
                                                        Style="{StaticResource DetailLabel}" VerticalAlignment="Center" />
                                             <TextBlock Text="{Binding Form}"
                                                        FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
@@ -182,16 +182,16 @@
                             <ItemsControl ItemsSource="{Binding DataContext.RelatedExamples, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type m:Example}">
-                                        <Button HorizontalContentAlignment="Left" Margin="0,0,0,6" Padding="10,6"
+                                        <Button HorizontalContentAlignment="Left" Margin="{v:Space '0,0,0,6'}" Padding="{v:Space '10,6'}"
                                                 r:IntentTrigger.OnClick="EditExampleRequested" IsEnabled="{Binding DataContext.CanEditExample, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 r:IntentTrigger.Payload="{Binding}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Sentence}" LineHeight="22"
                                                            FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
-                                                <TextBlock Text="{Binding Translation}" Foreground="{StaticResource Muted}" Margin="0,2,0,0"
+                                                <TextBlock Text="{Binding Translation}" Foreground="{DynamicResource Muted}" Margin="0,2,0,0"
                                                            Visibility="{Binding Translation, Converter={StaticResource NullVis}}"
                                                            Style="{StaticResource DetailLabel}" />
-                                                <TextBlock Text="{Binding Supplement}" Foreground="{StaticResource Muted}" Margin="0,2,0,0"
+                                                <TextBlock Text="{Binding Supplement}" Foreground="{DynamicResource Muted}" Margin="0,2,0,0"
                                                            FontStyle="Italic" Opacity="0.85"
                                                            Visibility="{Binding Supplement, Converter={StaticResource NullVis}}"
                                                            Style="{StaticResource DetailLabel}" />

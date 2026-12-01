@@ -41,7 +41,7 @@ public sealed class AppSettings
 
     public bool AutoSave { get; set; }
 
-    // 起動時にだけ反映する（ThemePalette）。
+    // 起動時と、設定の［適用］で反映する（ThemePalette）。
     public AppTheme Theme { get; set; } = AppTheme.System;
 
     public EditMode Mode { get; set; } = EditMode.Local;

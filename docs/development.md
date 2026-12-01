@@ -96,10 +96,24 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
 配色は `Themes/Dark.xaml` と `Themes/Light.xaml`、コントロールの外見は `Themes/Theme.xaml` に置く。
 キー名を変えるとオーバーレイ類まで壊れるため、調整は値の変更でおこなう。
 
-- 起動時に `Views/ThemePalette.cs` が、設定の配色（OS に合わせる・ライト・ダーク）から配色の辞書を選び、
-  アイコンの辞書（`Themes/Icons.xaml`）とともに外見の辞書より先に読み込む。App.xaml には書かない。並べて読み込むと、外見の辞書を読み込んだ時点で先に読んだ配色に
-  結び付き、後から配色を差し替えてもスタイルに届かない。同じ理由で、`Theme.xaml` の中に色の値を書かない
-  （同じ辞書の中の参照はビルド時に結び付く）。`Tests/ThemePaletteTests.cs` がこの 2 つを検査する
+- 起動時に `Views/ThemePalette.cs` が、設定の配色（OS に合わせる・ライト・ダーク）から配色の辞書を選ぶ。そのあとアイコンの辞書（`Themes/Icons.xaml`）、外見の辞書の順に読み込む
+- 設定で配色を変えて［適用］すると、`AppMediator` が `HostCommand.ApplyTheme` を出し、`App` が `ThemePalette.Load` で配色の辞書を入れ替える。
+  再起動は要らない。配色を変えずに［適用］したときは入れ替えない
+- **配色の辞書にあるキー（色・ブラシ）は `DynamicResource` で、それ以外（スタイル・アイコン・変換器・画面の中のキー）は `StaticResource` で引く**。
+  `Theme.xaml` の中も画面の XAML もコードも同じ
+  - 配色を選び直すときは `ThemePalette.Load` を呼び直すだけで済む。配色の辞書だけを同じ位置で入れ替え、外見は読み直さない
+  - 配色を `StaticResource` で引くと、引いた時点の色で固まり、切り替えが届かない
+  - 配色に依存しないものを `DynamicResource` で引くと、キーの打ち間違いが黙って無視され、`Storyboard` の中では例外になる
+  - コードでは、配色は `SetResourceReference`、それ以外は `FindResource` で引く。凡例の FlowDocument（`Services/MarkdownRenderer.cs`）も
+    要素ごとに `SetResourceReference` を張るので、描き直さなくても配色に追随する
+  - `Tests/ThemePaletteTests.cs` が XAML の参照を検査する
+- 配色の辞書は `App.xaml` に書かない。`ThemePalette` が入れ替える位置を持てなくなる
+- `Theme.xaml` の中に色の値を書かない。配色の辞書に置かないと切り替えの対象から漏れる。`Tests/ThemePaletteTests.cs` が検査する
+- `Storyboard` の中では `DynamicResource` を使えない（固定されるため）。アニメーションで色を動かす場合は、配色を引いた部品の `Opacity` などを動かす
+- 一覧の行やメニューの項目のホバーは、置いた面の一段上の階調（`RowHover`）で塗る。`Panel` で塗る器（`PanelSurface`・`Card`・`FilterCard` など）は
+  スタイルで `v:PanelHover.IsOn` を立て、中の部品が引く `RowHover` を `RowHoverOnPanelColor` に差し替える。中の部品は `RowHover` を `DynamicResource` で引く
+  - 差し替えを `Style.Resources` にブラシで置いてはいけない。同じスタイルの器すべてでブラシ 1 つを共有し、配色を切り替えても色が追随しない。
+    `Views/PanelHover.cs` は器ごとにブラシを作る
 - `Dark.xaml` と `Light.xaml` は同じキーを持つ。片方にしか無いキーは、その配色のときだけ見つからずに落ちる
 - 既定の TextBlock スタイルは文字色を本文色に固定する。`App` のリソースにある暗黙のスタイルなので、`ContentPresenter` が文字列から作る TextBlock にも掛かる。
   - 塗りや状態で文字色を変える部品のテンプレートでは、`ContentPresenter.Resources` に `<Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />` を置き、部品の `Foreground` を継がせる。
@@ -132,8 +146,17 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
   最大化と元に戻すのボタンは、窓の状態に合わせてコードビハインドが `Content` のアイコン（`Icon_crop_square` / `Icon_filter_none`）を差し替える
 - 文字の大きさは `{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}`
   のように、ConverterParameter に文字スタイルのトークン名（`display` `h1` `h2` `h3` `body` `dense` `oneline` `mono` `small`）を書く。
-  密度ごとの大きさは `Services/DisplayScale.cs` の `TextStyles` が持ち、密度を変えると `Scale` の変更も通知されるので再計算される。
-  数値を書くとその px に文字の大きさの倍率だけを掛ける（入力欄の幅・アイコンなど、密度で変えない寸法に使う）。14px 未満の文字は作らない
+  大きさと行高は `Services/DisplayScale.cs` の `TextStyles` が持つ。文字の大きさは密度によらない。
+  数値を書くとその px に文字の大きさの倍率だけを掛ける（入力欄の幅・アイコンなど、文字に合わせて伸ばす寸法に使う）。14px 未満の文字は作らない
+- 密度の「詰める」は、文字の大きさを変えずに余白と行の間を詰める
+  - 文字まで小さくすると、文字の大きさの設定と見分けが付かなくなる
+  - 行高は `TextStyles` の詰めるときの比に替わる。余白（Padding・Margin）は半分になる（`Services/DisplayScale.cs` の `Spacing`）
+  - 余白は数値で直に書かず、`Padding="{v:Space '18,12'}"`・`<Setter Property="Margin" Value="{v:Space 24}" />` のように `{v:Space}` で書く。
+    書き方は Thickness と同じ（1 値・2 値・4 値）で、値は標準の密度のもの。`,` を含むときは引用符で囲む。密度を切り替えると開いている画面にもその場で届く
+  - 文字の倍率に合わせて伸ばす余白は `ScaleThickness` で書く。こちらも密度で詰めてから倍率を掛ける
+  - 次のものは詰めず、数値のまま書く。4 未満の値（枠線を重ねる・下線の分だけずらすといった継ぎ目の調整で、詰めると線がずれる）。
+    負の Margin と、それと対になる Padding（フォーカスの枠を外へ出す・光らせる範囲を広げるといった位置合わせ）。
+    `MinHeight`・`MinWidth`（操作の範囲を狭めると押し違いが増える。ZasDesignSystem tokens.md の `size-control-*`・`size-target-*`）
 - UI 倍率は各ウィンドウの中身の根に `LayoutTransform` で掛ける（`FontScaleState.UiScaleTransform`）。別の視覚ツリーになる
   `ToolTip`・ドラッグ中の影の窓には、それぞれ同じ倍率を掛けている。新しく別の窓や Popup を足すときも掛けること。
   窓の `MinWidth` / `MinHeight` にも倍率を掛ける（`ScaleMinSize`）

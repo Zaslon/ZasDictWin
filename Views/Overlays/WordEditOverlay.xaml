@@ -13,13 +13,13 @@
 >
         <DockPanel>
 
-            <Border DockPanel.Dock="Top" Padding="24,18" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1"
+            <Border DockPanel.Dock="Top" Padding="{v:Space '24,18'}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1"
 >
                 <TextBlock v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold"
                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
             </Border>
 
-            <Border DockPanel.Dock="Bottom" Padding="24,14" BorderBrush="{StaticResource Divider}" BorderThickness="0,1,0,0">
+            <Border DockPanel.Dock="Bottom" Padding="{v:Space '24,14'}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
                 <!-- 戻る側（キャンセル）を左、進む側（登録）を右端に置く
                      （ZasDesignSystem rules.md「ボタンは戻る側を左、進む側を右に並べる」）。 -->
                 <Grid>
@@ -29,8 +29,8 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <!-- 品詞未選択などの検証エラーを登録ボタンと同じフッターに表示する。 -->
-                    <TextBlock Grid.Column="0" v:LocalizedText.Text="{Binding ValidationMessage}" Foreground="{StaticResource Danger}"
-                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                    <TextBlock Grid.Column="0" v:LocalizedText.Text="{Binding ValidationMessage}" Foreground="{DynamicResource Danger}"
+                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="{v:Space '0,0,12,0'}"
                                Visibility="{Binding ValidationMessage, Converter={StaticResource NullVis}}"
                                FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
                     <Button Grid.Column="1" v:LocalizedText.Content="{x:Static res:Strings.Common_Cancel}" r:IntentTrigger.OnClick="WordEditCancelled" />
@@ -42,7 +42,7 @@
                  IsTabStop を落としてあるのは、ScrollViewer 自体が Control 派生で既定 Tab 対象になり、
                  見た目の変化が無いまま Tab を一つ飲み込んでしまう（フォーカスが消えたように見える）ため。
                  中の ItemsControl（訳語・内容・関連語・変化形の各行、追加候補の一覧）も同じ理由で落としてある。 -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,16"
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="{v:Space '24,16'}"
                           IsTabStop="False">
                 <StackPanel>
 
@@ -53,7 +53,7 @@
 
                     <!-- 発音記号は「内容」欄の「発音記号」が単一の保存先（専用の発音欄は設けない）。 -->
 
-                    <DockPanel Margin="0,20,0,6">
+                    <DockPanel Margin="{v:Space '0,20,0,6'}">
                         <Button DockPanel.Dock="Right" v:LocalizedText.Content="{x:Static res:Strings.WordEdit_AddTranslationButton}" Style="{StaticResource GhostButton}"
                                 r:IntentTrigger.OnClick="TranslationRowAddRequested" Margin="0" />
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_Translation}" Style="{StaticResource SectionHeading}" Margin="0" VerticalAlignment="Center" />
@@ -61,8 +61,8 @@
                     <ItemsControl ItemsSource="{Binding Translations}" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:TranslationRow}">
-                                <v:SquircleBorder Background="{StaticResource Ink}" CornerRadius="12"
-                                        Padding="10" Margin="0,0,0,8">
+                                <v:SquircleBorder Background="{DynamicResource Ink}" CornerRadius="12"
+                                        Padding="{v:Space 10}" Margin="{v:Space '0,0,0,8'}">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -72,19 +72,19 @@
                                             </Grid.ColumnDefinitions>
                                             <!-- Background を敷かないと透明な部分でマウスを拾えず、掴める幅が字の太さだけになる -->
                                             <Border Grid.Column="0" v:RowDrag.IsGrip="True" Background="Transparent"
-                                                    Padding="2,0,8,0" ToolTip="{x:Static res:Strings.WordEdit_DragTooltip}">
+                                                    Padding="{v:Space '2,0,8,0'}" ToolTip="{x:Static res:Strings.WordEdit_DragTooltip}">
                                                 <Canvas Width="24" Height="24" VerticalAlignment="Center">
-                                                    <Path Data="{StaticResource Icon_drag_indicator}" Fill="{StaticResource Muted}" />
+                                                    <Path Data="{StaticResource Icon_drag_indicator}" Fill="{DynamicResource Muted}" />
                                                 </Canvas>
                                             </Border>
                                             <TextBox Grid.Column="1" Text="{Binding FormsText, UpdateSourceTrigger=PropertyChanged}"
-                                                     Margin="0,0,6,0" />
+                                                     Margin="{v:Space '0,0,6,0'}" />
                                             <Button Grid.Column="2" Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="0" MinWidth="28"
                                                     AutomationProperties.Name="{x:Static res:Strings.WordEdit_RemoveTranslationName}"
                                                     r:IntentTrigger.OnClick="TranslationRowRemoveRequested"
                                                     r:IntentTrigger.Payload="{Binding}" />
                                         </Grid>
-                                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_PartOfSpeech}" Style="{StaticResource Label}" Margin="0,8,0,4" />
+                                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_PartOfSpeech}" Style="{StaticResource Label}" Margin="{v:Space '0,8,0,4'}" />
                                         <v:DropDown HorizontalAlignment="Left" Width="220" Placeholder="{x:Static res:Strings.WordEdit_PosPlaceholder}"
                                                     ItemsSource="{Binding DataContext.PosTitles, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     SelectedItem="{Binding Title}" />
@@ -94,11 +94,11 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_Content}" Style="{StaticResource SectionHeading}" Margin="0,20,0,6" />
+                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_Content}" Style="{StaticResource SectionHeading}" Margin="{v:Space '0,20,0,6'}" />
                     <ItemsControl ItemsSource="{Binding Contents}" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:ContentRow}">
-                                <StackPanel Margin="0,0,0,10">
+                                <StackPanel Margin="{v:Space '0,0,0,10'}">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="0" MinWidth="28"
                                                 AutomationProperties.Name="{Binding Title, StringFormat={x:Static res:Strings.WordEdit_RemoveContentName}}"
@@ -111,7 +111,7 @@
                                     <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" VerticalScrollBarVisibility="Auto" />
                                     <!-- 発音記号欄だけの案内。中身の同期先（特殊発音タグ）は Const.PronContentTitle に紐付く。 -->
-                                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.WordEdit_PronHint}" Margin="0,4,0,0">
+                                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.WordEdit_PronHint}" Margin="{v:Space '0,4,0,0'}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource Label}">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -128,13 +128,13 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <!-- 追加済みの種類はここから消える（ZasDictAndroid の CONTENT_TYPES 追加ボタンと同じ挙動） -->
-                    <ItemsControl ItemsSource="{Binding AvailableContentTypes}" Margin="0,0,0,4" IsTabStop="False">
+                    <ItemsControl ItemsSource="{Binding AvailableContentTypes}" Margin="{v:Space '0,0,0,4'}" IsTabStop="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Style="{StaticResource GhostButton}" Margin="0,0,6,6"
+                                <Button Style="{StaticResource GhostButton}" Margin="{v:Space '0,0,6,6'}"
                                         r:IntentTrigger.OnClick="ContentRowAddRequested"
                                         r:IntentTrigger.Payload="{Binding}">
                                     <TextBlock Text="{Binding StringFormat=＋ {0}}" FontFamily="{x:Static res:Strings.ContentFont}" />
@@ -146,16 +146,16 @@
                     <ItemsControl ItemsSource="{Binding Relations}" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:RelationRow}">
-                                <Grid Margin="0,0,0,6">
+                                <Grid Margin="{v:Space '0,0,0,6'}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="130" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBox Grid.Column="0" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                                    <TextBox Grid.Column="0" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="{v:Space '0,0,6,0'}" />
                                     <TextBlock Grid.Column="1" Text="{Binding Form}" VerticalAlignment="Center"
                                                FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
-                                    <Button Grid.Column="2" Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="4,0,0,0" MinWidth="28"
+                                    <Button Grid.Column="2" Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="{v:Space '4,0,0,0'}" MinWidth="28"
                                             AutomationProperties.Name="{Binding Form, StringFormat={x:Static res:Strings.WordEdit_RemoveRelationName}}"
                                             r:IntentTrigger.OnClick="RelationRowRemoveRequested"
                                             r:IntentTrigger.Payload="{Binding}" />
@@ -164,34 +164,34 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <v:SquircleBorder Background="{StaticResource Ink}" CornerRadius="12" Padding="14" Margin="0,10,0,0">
+                    <v:SquircleBorder Background="{DynamicResource Ink}" CornerRadius="12" Padding="{v:Space 14}" Margin="{v:Space '0,10,0,0'}">
                         <StackPanel>
                             <TextBlock v:LocalizedText.Text="{x:Static res:Strings.WordEdit_AddRelationHeading}" Style="{StaticResource Label}" />
-                            <Grid Margin="0,4,0,0">
+                            <Grid Margin="{v:Space '0,4,0,0'}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="200" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <!-- 対照関係（設定）に無い関係名も付けられるよう、ここだけ打ち込みも許す。 -->
-                                <v:DropDown Grid.Column="0" Margin="0,0,8,0" IsEditable="True"
+                                <v:DropDown Grid.Column="0" Margin="{v:Space '0,0,8,0'}" IsEditable="True"
                                             Placeholder="{x:Static res:Strings.WordEdit_RelationTitlePlaceholder}"
                                             ItemsSource="{Binding RelationTitles}"
                                             Text="{Binding RelationTitle}" />
                                 <TextBox Grid.Column="1" Text="{Binding RelationQuery, UpdateSourceTrigger=PropertyChanged, Delay=120}"
                                          FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=FieldFamily}" />
                             </Grid>
-                            <TextBlock v:LocalizedText.Text="{Binding RelationTitleHint}" Style="{StaticResource Label}" Margin="0,6,0,0" />
+                            <TextBlock v:LocalizedText.Text="{Binding RelationTitleHint}" Style="{StaticResource Label}" Margin="{v:Space '0,6,0,0'}" />
 
-                            <ItemsControl ItemsSource="{Binding RelationCandidates}" Margin="0,4,0,0" IsTabStop="False">
+                            <ItemsControl ItemsSource="{Binding RelationCandidates}" Margin="{v:Space '0,4,0,0'}" IsTabStop="False">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type m:Word}">
-                                        <Button HorizontalContentAlignment="Left" Margin="0,0,0,4" Padding="10,6"
+                                        <Button HorizontalContentAlignment="Left" Margin="{v:Space '0,0,0,4'}" Padding="{v:Space '10,6'}"
                                                 r:IntentTrigger.OnClick="RelationRowAddRequested"
                                                 r:IntentTrigger.Payload="{Binding}">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding DisplayForm}" Margin="0,0,12,0"
+                                                <TextBlock Text="{Binding DisplayForm}" Margin="{v:Space '0,0,12,0'}"
                                                            FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}" />
-                                                <TextBlock Text="{Binding TranslationSummary}" Foreground="{StaticResource Muted}"
+                                                <TextBlock Text="{Binding TranslationSummary}" Foreground="{DynamicResource Muted}"
                                                            FontFamily="{x:Static res:Strings.ContentFont}"
                                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
                                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="520" />
@@ -203,7 +203,7 @@
                         </StackPanel>
                     </v:SquircleBorder>
 
-                    <DockPanel Margin="0,20,0,6">
+                    <DockPanel Margin="{v:Space '0,20,0,6'}">
                         <Button DockPanel.Dock="Right" v:LocalizedText.Content="{x:Static res:Strings.WordEdit_AddVariationButton}" Style="{StaticResource GhostButton}"
                                 r:IntentTrigger.OnClick="VariationRowAddRequested" Margin="0" />
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_Variations}" Style="{StaticResource SectionHeading}" Margin="0" VerticalAlignment="Center" />
@@ -211,16 +211,16 @@
                     <ItemsControl ItemsSource="{Binding Variations}" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:VariationRow}">
-                                <Grid Margin="0,0,0,6">
+                                <Grid Margin="{v:Space '0,0,0,6'}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="140" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBox Grid.Column="0" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" />
+                                    <TextBox Grid.Column="0" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="{v:Space '0,0,6,0'}" />
                                     <TextBox Grid.Column="1" Text="{Binding Form, UpdateSourceTrigger=PropertyChanged}"
                                              FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=FieldFamily}" />
-                                    <Button Grid.Column="2" Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="4,0,0,0" MinWidth="28"
+                                    <Button Grid.Column="2" Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="{v:Space '4,0,0,0'}" MinWidth="28"
                                             AutomationProperties.Name="{x:Static res:Strings.WordEdit_RemoveVariationName}"
                                             r:IntentTrigger.OnClick="VariationRowRemoveRequested"
                                             r:IntentTrigger.Payload="{Binding}" />
@@ -230,7 +230,7 @@
                     </ItemsControl>
                     <TextBlock v:LocalizedText.Text="{x:Static res:Strings.WordEdit_VariationHint}" Style="{StaticResource Label}" Margin="0,2,0,0" />
 
-                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Tags_CommaHint}" Style="{StaticResource Label}" Margin="0,20,0,4" />
+                    <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Tags_CommaHint}" Style="{StaticResource Label}" Margin="{v:Space '0,20,0,4'}" />
                     <TextBox Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}" />
 
                 </StackPanel>

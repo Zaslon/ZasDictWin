@@ -10,8 +10,8 @@
         Width="820" Height="760"
         MinWidth="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScale, Converter={StaticResource ScaleMinSize}, ConverterParameter=w560}"
         MinHeight="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScale, Converter={StaticResource ScaleMinSize}, ConverterParameter=h440}"
-        Background="{StaticResource Ink}"
-        BorderBrush="{StaticResource Line}" BorderThickness="1"
+        Background="{DynamicResource Ink}"
+        BorderBrush="{DynamicResource Line}" BorderThickness="1"
         FontFamily="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiFont}"
         FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
         TextOptions.TextFormattingMode="Ideal"
@@ -46,8 +46,8 @@
     <!-- UI 倍率。本体の窓（MainWindow.xaml）と同じく中身の根に掛ける。 -->
     <Grid LayoutTransform="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=UiScaleTransform}">
     <DockPanel>
-        <Border DockPanel.Dock="Top" Style="{StaticResource PanelSurface}" Background="{StaticResource HeaderFill}" BorderBrush="{StaticResource Divider}"
-                BorderThickness="0,0,0,1" Padding="16,10"
+        <Border DockPanel.Dock="Top" Style="{StaticResource PanelSurface}" Background="{DynamicResource HeaderFill}" BorderBrush="{DynamicResource Divider}"
+                BorderThickness="0,0,0,1" Padding="{v:Space '16,10'}"
                 MouseLeftButtonDown="Header_MouseLeftButtonDown">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="{StaticResource Icon_close}"
@@ -58,8 +58,8 @@
             </DockPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource FooterFill}" BorderBrush="{StaticResource Divider}"
-                BorderThickness="0,1,0,0" Padding="24,14">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource FooterFill}" BorderBrush="{DynamicResource Divider}"
+                BorderThickness="0,1,0,0" Padding="{v:Space '24,14'}">
             <!-- 戻る側を左、進む側を右に並べる（ZasDesignSystem rules.md「ボタンは戻る側を左、進む側を右に並べる」） -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button v:LocalizedText.Content="{x:Static res:Strings.Common_Cancel}" r:IntentTrigger.OnClick="WindowCloseRequested" />
@@ -87,10 +87,10 @@
                                     SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Left"
                                     AutomationProperties.Name="{x:Static res:Strings.Settings_Language}"
                                     Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=200}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_LanguageNote}" Style="{StaticResource Label}" Margin="0,4,0,0" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_LanguageNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
                         <!-- 状態を選択肢の言葉で示すラジオグループ（ZasDesignSystem components.md「ラジオグループ」）。 -->
-                        <v:HeadedRow Margin="0,18,0,0" HorizontalAlignment="Left">
+                        <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
                             <TextBlock x:Name="ThemeHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_ThemeLabel}" Style="{StaticResource RadioGroupHeading}" />
                             <v:SquircleBorder Style="{StaticResource RadioGroupFrame}">
                                 <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=ThemeHeading}">
@@ -103,34 +103,34 @@
                                 </UniformGrid>
                             </v:SquircleBorder>
                         </v:HeadedRow>
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_LanguageNote}" Style="{StaticResource Label}" Margin="0,4,0,0" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_LanguageNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_SortOrderLabel}" Style="{StaticResource FieldLabel}" Margin="0,18,0,5" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_SortOrderLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
                         <TextBox Text="{Binding SortOrder}" />
 
-                        <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_AutoSaveCheckbox}" IsChecked="{Binding AutoSave}" Margin="0,18,0,0" />
+                        <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_AutoSaveCheckbox}" IsChecked="{Binding AutoSave}" Margin="{v:Space '0,18,0,0'}" />
 
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_WindowHeading}" Style="{StaticResource SectionHeading}" Margin="0,22,0,8" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_WindowHeading}" Style="{StaticResource SectionHeading}" Margin="{v:Space '0,22,0,8'}" />
                         <StackPanel Orientation="Horizontal">
                             <StackPanel>
                                 <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_WidthLabel}" Style="{StaticResource FieldLabel}" />
                                 <TextBox Text="{Binding WindowWidth}"
                                          Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=100}" />
                             </StackPanel>
-                            <StackPanel Margin="16,0,0,0">
+                            <StackPanel Margin="{v:Space '16,0,0,0'}">
                                 <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_HeightLabel}" Style="{StaticResource FieldLabel}" />
                                 <TextBox Text="{Binding WindowHeight}"
                                          Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=100}" />
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock Style="{StaticResource SectionHeading}" Margin="0,22,0,8">
+                        <TextBlock Style="{StaticResource SectionHeading}" Margin="{v:Space '0,22,0,8'}">
                             <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaHeading}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaAnnotation}" />
                         </TextBlock>
                         <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_HeksaEnableCheckbox}" IsChecked="{Binding HeksaEnabled}" />
                         <TextBlock Style="{StaticResource Label}" Margin="0,2,0,0"
                                    v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaDescription}" />
-                        <v:HeadedRow Margin="0,8,0,0" HorizontalAlignment="Left">
+                        <v:HeadedRow Margin="{v:Space '0,8,0,0'}" HorizontalAlignment="Left">
                             <TextBlock x:Name="HeksaSourceHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaSourceLabel}" Style="{StaticResource RadioGroupHeading}" />
                             <v:SquircleBorder Style="{StaticResource RadioGroupFrame}">
                                 <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=HeksaSourceHeading}">
@@ -141,25 +141,25 @@
                                 </UniformGrid>
                             </v:SquircleBorder>
                         </v:HeadedRow>
-                        <DockPanel Margin="0,8,0,0" Visibility="{Binding IsHeksaFromFile, Converter={StaticResource BoolVis}}">
-                            <Button DockPanel.Dock="Right" v:LocalizedText.Content="{x:Static res:Strings.Settings_PickFileButton}" r:IntentTrigger.OnClick="PickHeksaFontRequested" Margin="8,0,0,0" />
+                        <DockPanel Margin="{v:Space '0,8,0,0'}" Visibility="{Binding IsHeksaFromFile, Converter={StaticResource BoolVis}}">
+                            <Button DockPanel.Dock="Right" v:LocalizedText.Content="{x:Static res:Strings.Settings_PickFileButton}" r:IntentTrigger.OnClick="PickHeksaFontRequested" Margin="{v:Space '8,0,0,0'}" />
                             <TextBox Text="{Binding HeksaFontPath, UpdateSourceTrigger=PropertyChanged}" />
                         </DockPanel>
                         <!-- 言語と同じ理由で ComboBox ではなく v:DropDown。フォント名も ContentFont で描くので、
                              窓の UI フォント（Idyerin 表示ならイジェール文字）では描かれない。 -->
-                        <v:DropDown ItemsSource="{Binding InstalledFontNames}" SelectedItem="{Binding HeksaFontName}" Margin="0,8,0,0"
+                        <v:DropDown ItemsSource="{Binding InstalledFontNames}" SelectedItem="{Binding HeksaFontName}" Margin="{v:Space '0,8,0,0'}"
                                     AutomationProperties.Name="{x:Static res:Strings.Settings_HeksaSourceInstalled}"
                                     Visibility="{Binding IsHeksaFromFile, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaMissingWarning}"
-                                   Foreground="{StaticResource Danger}" Margin="0,8,0,0"
+                                   Foreground="{DynamicResource Danger}" Margin="{v:Space '0,8,0,0'}"
                                    FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
                                    Visibility="{Binding IsFontMissing, Converter={StaticResource BoolVis}}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaSampleLabel}" Margin="0,8,0,0"
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_HeksaSampleLabel}" Margin="{v:Space '0,8,0,0'}"
                                    FontFamily="{Binding PreviewFontFamily}"
                                    FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}"
                                    Visibility="{Binding HasPreviewFont, Converter={StaticResource BoolVis}}" />
 
-                        <DockPanel Margin="0,16,0,6">
+                        <DockPanel Margin="{v:Space '0,16,0,6'}">
                             <Button DockPanel.Dock="Right" v:LocalizedText.Content="{x:Static res:Strings.Settings_ResetDefaultButton}" Style="{StaticResource GhostButton}"
                                     r:IntentTrigger.OnClick="SettingsReciprocalResetRequested" Margin="0" />
                             <TextBlock Style="{StaticResource SectionHeading}" Margin="0" VerticalAlignment="Center">
@@ -179,24 +179,24 @@
                     <StackPanel>
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_Note}" Style="{StaticResource Label}" />
 
-                        <TextBlock x:Name="UiScaleHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleLabel}" Style="{StaticResource FieldLabel}" Margin="0,18,0,5" />
+                        <TextBlock x:Name="UiScaleHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
                         <v:DropDown ItemsSource="{Binding UiScaleOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedUiScale}"
                                     HorizontalAlignment="Left" MinWidth="160"
                                     AutomationProperties.LabeledBy="{Binding ElementName=UiScaleHeading}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleNote}" Style="{StaticResource Label}" Margin="0,4,0,0" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_UiScaleNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
-                        <TextBlock x:Name="FontSizeHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeLabel}" Style="{StaticResource FieldLabel}" Margin="0,18,0,5" />
+                        <TextBlock x:Name="FontSizeHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
                         <v:DropDown ItemsSource="{Binding FontSizeOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFontSize}"
                                     HorizontalAlignment="Left" MinWidth="160"
                                     AutomationProperties.LabeledBy="{Binding ElementName=FontSizeHeading}" />
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeNote}" Style="{StaticResource Label}" Margin="0,4,0,0" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Display_FontSizeNote}" Style="{StaticResource Label}" Margin="{v:Space '0,4,0,0'}" />
 
-                        <TextBlock x:Name="FontHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontLabel}" Style="{StaticResource FieldLabel}" Margin="0,18,0,5" />
+                        <TextBlock x:Name="FontHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_FontLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
                         <v:DropDown ItemsSource="{Binding FontOptions}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedFont}"
                                     AutomationProperties.LabeledBy="{Binding ElementName=FontHeading}" />
 
                         <!-- 密度は 2 つから選ぶので、状態を選択肢の言葉で示すラジオグループにする。 -->
-                        <v:HeadedRow Margin="0,18,0,0" HorizontalAlignment="Left">
+                        <v:HeadedRow Margin="{v:Space '0,18,0,0'}" HorizontalAlignment="Left">
                             <TextBlock x:Name="DensityHeading" v:LocalizedText.Text="{x:Static res:Strings.Display_DensityLabel}" Style="{StaticResource RadioGroupHeading}" />
                             <v:SquircleBorder Style="{StaticResource RadioGroupFrame}">
                                 <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=DensityHeading}">
@@ -214,19 +214,19 @@
             <TabItem v:LocalizedText.Header="{x:Static res:Strings.Settings_TabDictionary}">
                 <ScrollViewer Style="{StaticResource SettingsPage}">
                     <StackPanel>
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_NoDictionaryWarning}" Foreground="{StaticResource Muted}"
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_NoDictionaryWarning}" Foreground="{DynamicResource Muted}"
                                    Visibility="{Binding HasDictionary, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
                         <StackPanel Visibility="{Binding HasDictionary, Converter={StaticResource BoolVis}}">
                             <TextBlock Style="{StaticResource FieldLabel}">
                                 <Run Text="punctuations" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_PunctuationsNote}" />
                             </TextBlock>
                             <TextBox Text="{Binding Punctuations}" />
-                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,5">
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}">
                                 <Run Text="ignoredPattern" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_IgnoredPatternNote}" />
                             </TextBlock>
                             <TextBox Text="{Binding IgnoredPattern}" />
                             <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_DictDependentNote}"
-                                       Style="{StaticResource Label}" Margin="0,10,0,0" />
+                                       Style="{StaticResource Label}" Margin="{v:Space '0,10,0,0'}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -239,22 +239,22 @@
                             <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_BackgroundColorLabel}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_BackgroundColorNote}" />
                         </TextBlock>
                         <DockPanel>
-                            <v:SquircleBorder DockPanel.Dock="Right" Width="44" Height="32" CornerRadius="6" Margin="8,0,0,0"
-                                    BorderBrush="{StaticResource Line}" BorderThickness="1"
+                            <v:SquircleBorder DockPanel.Dock="Right" Width="44" Height="32" CornerRadius="6" Margin="{v:Space '8,0,0,0'}"
+                                    BorderBrush="{DynamicResource Line}" BorderThickness="1"
                                     Background="{Binding StreamBackground, Converter={StaticResource StringBrush}}" />
                             <TextBox Text="{Binding StreamBackground, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
                         </DockPanel>
 
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_FontScaleLabel}" Style="{StaticResource FieldLabel}" Margin="0,18,0,5" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_FontScaleLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}" />
                         <TextBox Text="{Binding StreamFontScale}" HorizontalAlignment="Left"
                                  Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=120}" />
 
-                        <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_NotTopmostCheckbox}" IsChecked="{Binding StreamNotTopmost}" Margin="0,16,0,0" />
+                        <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_NotTopmostCheckbox}" IsChecked="{Binding StreamNotTopmost}" Margin="{v:Space '0,16,0,0'}" />
                         <!-- ここから下は単語ウィンドウだけの項目。単語数ウィンドウには出す中身が無い。 -->
                         <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_HideTranslationsCheckbox}" IsChecked="{Binding StreamHideTranslations}" />
                         <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_ShowContentsCheckbox}" IsChecked="{Binding StreamShowContents}" />
 
-                        <TextBlock Style="{StaticResource Label}" Margin="0,14,0,0"
+                        <TextBlock Style="{StaticResource Label}" Margin="{v:Space '0,14,0,0'}"
                                    v:LocalizedText.Text="{x:Static res:Strings.Settings_StreamWindowNote}" />
                     </StackPanel>
                 </ScrollViewer>
@@ -265,7 +265,7 @@
                     <StackPanel>
                         <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_BrowserOpenOnStartCheckbox}" IsChecked="{Binding BrowserVisible}" />
 
-                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,5">
+                        <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}">
                             <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_StartUrlLabel}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_StartUrlNote}" />
                         </TextBlock>
                         <TextBox Text="{Binding BrowserStartUrl, UpdateSourceTrigger=PropertyChanged}" />
@@ -276,16 +276,16 @@
             <TabItem v:LocalizedText.Header="{x:Static res:Strings.Settings_TabStorage}">
                 <ScrollViewer Style="{StaticResource SettingsPage}">
                     <StackPanel>
-                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_CurrentFileLabel}" Style="{StaticResource SectionHeading}" Margin="0,0,0,8" />
+                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_CurrentFileLabel}" Style="{StaticResource SectionHeading}" Margin="{v:Space '0,0,0,8'}" />
                         <!-- 読み取り専用の TextBox にしてあるのは、選択してコピーできるようにするため。 -->
                         <TextBox Text="{Binding CurrentFilePath, Mode=OneTime}" IsReadOnly="True" TextWrapping="Wrap"
                                  Visibility="{Binding HasCurrentFile, Converter={StaticResource BoolVis}}" />
-                        <TextBlock v:LocalizedText.Text="{Binding CurrentFileMissingText}" Foreground="{StaticResource Muted}"
+                        <TextBlock v:LocalizedText.Text="{Binding CurrentFileMissingText}" Foreground="{DynamicResource Muted}"
                                    Visibility="{Binding HasCurrentFile, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
-                        <TextBlock Style="{StaticResource Label}" Margin="0,8,0,0"
+                        <TextBlock Style="{StaticResource Label}" Margin="{v:Space '0,8,0,0'}"
                                    v:LocalizedText.Text="{x:Static res:Strings.Settings_CurrentFileNote}" />
 
-                        <v:HeadedRow Margin="0,22,0,0" HorizontalAlignment="Left">
+                        <v:HeadedRow Margin="{v:Space '0,22,0,0'}" HorizontalAlignment="Left">
                             <TextBlock x:Name="ModeHeading" v:LocalizedText.Text="{x:Static res:Strings.Settings_EditModeHeading}" Style="{StaticResource RadioGroupHeading}" />
                             <v:SquircleBorder Style="{StaticResource RadioGroupFrame}">
                                 <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.LabeledBy="{Binding ElementName=ModeHeading}">
@@ -296,11 +296,11 @@
                                 </UniformGrid>
                             </v:SquircleBorder>
                         </v:HeadedRow>
-                        <TextBlock Style="{StaticResource Label}" Margin="0,8,0,0"
+                        <TextBlock Style="{StaticResource Label}" Margin="{v:Space '0,8,0,0'}"
                                    v:LocalizedText.Text="{x:Static res:Strings.Settings_GitHubModeNote}" />
 
                         <StackPanel Visibility="{Binding IsGitHubMode, Converter={StaticResource BoolVis}}">
-                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,18,0,5">
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}">
                                 <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_RepoLabel}" /><Span Style="{StaticResource FieldNote}">（owner / repo）</Span>
                             </TextBlock>
                             <Grid>
@@ -310,37 +310,37 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox Grid.Column="0" Text="{Binding GitHubOwner}" v:Placeholder.Text="owner" />
-                                <TextBlock Grid.Column="1" Text="/" VerticalAlignment="Center" Margin="6,0" />
+                                <TextBlock Grid.Column="1" Text="/" VerticalAlignment="Center" Margin="{v:Space '6,0'}" />
                                 <TextBox Grid.Column="2" Text="{Binding GitHubRepo}" v:Placeholder.Text="repo" />
                             </Grid>
 
-                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_BranchLabel}" Style="{StaticResource FieldLabel}" Margin="0,16,0,5" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_BranchLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,16,0,5'}" />
                             <TextBox Text="{Binding GitHubBranch}" HorizontalAlignment="Left" v:Placeholder.Text="main"
                                      Width="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=220}" />
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,16,0,5">
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,16,0,5'}">
                                 <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_JsonPathLabel}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_JsonPathNote}" />
                             </TextBlock>
                             <TextBox Text="{Binding GitHubJsonPath}" v:Placeholder.Text="{x:Static res:Strings.Settings_JsonPathPlaceholder}" />
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,16,0,5">
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,16,0,5'}">
                                 <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_ChangelogPathLabel}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_ChangelogPathNote}" />
                             </TextBlock>
                             <TextBox Text="{Binding GitHubChangelogPath}" v:Placeholder.Text="{x:Static res:Strings.Settings_ChangelogPathPlaceholder}" />
 
-                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_TokenLabel}" Style="{StaticResource FieldLabel}" Margin="0,18,0,3" />
-                            <TextBlock v:LocalizedText.Text="{Binding GitHubTokenHint}" Style="{StaticResource Label}" Margin="0,0,0,5" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_TokenLabel}" Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,3'}" />
+                            <TextBlock v:LocalizedText.Text="{Binding GitHubTokenHint}" Style="{StaticResource Label}" Margin="{v:Space '0,0,0,5'}" />
                             <!-- PasswordBox は Password をバインドできないため TextBox で受ける。
                                  ［適用］で保存すると設定画面ごと閉じるので、画面にトークンが残り続けることはない。
                                  保存・削除も他の項目と同じく［適用］で反映する（同じ画面に即時反映の項目を混ぜない）。 -->
                             <TextBox Text="{Binding GitHubTokenInput, UpdateSourceTrigger=PropertyChanged}"
                                      v:Placeholder.Text="{x:Static res:Strings.Settings_TokenPlaceholder}" FontFamily="Consolas" />
                             <CheckBox v:LocalizedText.Content="{x:Static res:Strings.Settings_TokenDeleteCheckbox}" IsChecked="{Binding DeleteGitHubToken}"
-                                      IsEnabled="{Binding HasGitHubToken}" Margin="0,8,0,0" />
-                            <TextBlock v:LocalizedText.Text="{Binding GitHubTokenStatus}" Foreground="{StaticResource Danger}" Margin="0,6,0,0"
+                                      IsEnabled="{Binding HasGitHubToken}" Margin="{v:Space '0,8,0,0'}" />
+                            <TextBlock v:LocalizedText.Text="{Binding GitHubTokenStatus}" Foreground="{DynamicResource Danger}" Margin="{v:Space '0,6,0,0'}"
                                        Visibility="{Binding GitHubTokenStatus, Converter={StaticResource NullVis}}" />
 
-                            <TextBlock Style="{StaticResource Label}" Margin="0,16,0,0"
+                            <TextBlock Style="{StaticResource Label}" Margin="{v:Space '0,16,0,0'}"
                                        v:LocalizedText.Text="{x:Static res:Strings.Settings_TokenStorageNote}" />
                         </StackPanel>
                     </StackPanel>
@@ -350,7 +350,7 @@
     </DockPanel>
 
     <!-- 確認の層。設定ウィンドウはモーダルで本体を触れないので、本体の確認の層ではなくこの窓の中に出す。 -->
-    <Border Background="{StaticResource Scrim}"
+    <Border Background="{DynamicResource Scrim}"
             Visibility="{Binding Confirm, Converter={StaticResource NullVis}}">
         <ContentControl Content="{Binding Confirm}" />
     </Border>

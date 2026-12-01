@@ -35,7 +35,7 @@ public class ThemePaletteTests
     public void LightAndDark_HaveTheSameKeys()
         => Assert.Equal(Keys("Dark.xaml").OrderBy(k => k), Keys("Light.xaml").OrderBy(k => k));
 
-    // Theme.xaml の中に色を置くと、同じ辞書の中の参照がビルド時に結び付き、ライトへの差し替えが届かない。
+    // 配色を選び直すときは配色の辞書だけを入れ替える。Theme.xaml に色を置くと切り替えの対象から漏れる。
     [Fact]
     public void Theme_HoldsNoColors()
     {
@@ -44,11 +44,75 @@ public class ThemePaletteTests
         Assert.Empty(colors);
     }
 
-    // Theme.xaml のスタイルは配色を StaticResource で引く。選んだ配色がキー付きのスタイルにも暗黙のスタイル
-    // （TargetType だけのもの）にも届くことを、本物の App で確かめる（Light.xaml は実行時に初めて読むので、
-    // 壊れていても起動まで気づかない）。他のテストのために、終わったら元の辞書に戻す。
+    // 配色のキーは DynamicResource、それ以外（スタイル・アイコン・変換器）は StaticResource で引く。
+    // 配色を StaticResource で引くと切り替えが届かず、前の配色のままの部品が残る。
+    // 配色の辞書の中の参照は辞書ごと入れ替わるので対象外。
     [Fact]
-    public void LightPalette_ReachesStylesInTheTheme() => AppThread.Run(() =>
+    public void Xaml_ReferencesOnlyPaletteKeysDynamically()
+    {
+        var palette = Keys("Dark.xaml");
+        var themes = Path.GetDirectoryName(ThemeFile("Theme.xaml"))!;
+        var root = Path.GetDirectoryName(themes)!;
+        var paletteFiles = new[] { "Dark.xaml", "Light.xaml" }.Select(n => Path.Combine(themes, n)).ToHashSet();
+        var reference = new System.Text.RegularExpressions.Regex(@"\{(StaticResource|DynamicResource)\s+([^\s}]+)\s*\}");
+        var wrong = Directory.EnumerateFiles(root, "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !paletteFiles.Contains(f) && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
+                && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => reference.Matches(File.ReadAllText(f))
+                .Where(m => (m.Groups[1].Value == "DynamicResource") != palette.Contains(m.Groups[2].Value))
+                .Select(m => $"{Path.GetRelativePath(root, f)}: {m.Value}"))
+            .ToList();
+        Assert.Empty(wrong);
+    }
+
+    // 配色を選び直すと、表示中の部品（キー付きのスタイル、暗黙のスタイル、器が差し替えるホバー色）に届く。
+    // Light.xaml は実行時に初めて読むので、壊れていても起動まで気づかない。他のテストのために、終わったら元の辞書に戻す。
+    [Fact]
+    public void SwitchingPalette_ReachesElementsAlreadyShown() => AppThread.Run(() =>
+    {
+        var app = Application.Current;
+        var saved = app.Resources.MergedDictionaries.ToList();
+        Window? window = null;
+        try
+        {
+            app.Resources.MergedDictionaries.Clear();
+            ThemePalette.Load(app, AppTheme.Dark);
+            var card = new SquircleBorder { Style = (Style)app.FindResource("Card") };
+            var button = new Button();
+            // 器のスタイルが持つホバー色を、同じスタイルの器 2 つで確かめる（1 つのブラシを共有していると追随しない）。
+            var hovers = new[] { new Border(), new Border() };
+            var panel = new StackPanel { Children = { card, button } };
+            foreach (var hover in hovers)
+            {
+                hover.SetResourceReference(Border.BackgroundProperty, "RowHover");
+                panel.Children.Add(new Border { Style = (Style)app.FindResource("PanelSurface"), Child = hover });
+            }
+            window = new Window { Content = panel };
+
+            foreach (var theme in new[] { AppTheme.Light, AppTheme.Dark, AppTheme.Light })
+            {
+                ThemePalette.Load(app, theme);
+                Assert.Equal(((SolidColorBrush)app.FindResource("Panel")).Color, ((SolidColorBrush)card.Background!).Color);
+                Assert.Equal(((SolidColorBrush)app.FindResource("Raised")).Color, ((SolidColorBrush)button.Background!).Color);
+                foreach (var hover in hovers)
+                    Assert.Equal((Color)app.FindResource("RowHoverOnPanelColor"), ((SolidColorBrush)hover.Background!).Color);
+            }
+        }
+        finally
+        {
+            // 最後の窓を閉じるとテスト全体で共有する App が終了するので、閉じる間だけ明示終了にする。
+            var mode = app.ShutdownMode;
+            app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            window?.Close();
+            app.ShutdownMode = mode;
+            app.Resources.MergedDictionaries.Clear();
+            foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
+        }
+    });
+
+    // 選び直すたびに辞書を積み増さず、前の配色の辞書と入れ替える。
+    [Fact]
+    public void Load_ReplacesThePaletteInsteadOfStacking() => AppThread.Run(() =>
     {
         var app = Application.Current;
         var saved = app.Resources.MergedDictionaries.ToList();
@@ -56,11 +120,9 @@ public class ThemePaletteTests
         {
             app.Resources.MergedDictionaries.Clear();
             ThemePalette.Load(app, AppTheme.Light);
-            var panel = ((SolidColorBrush)app.FindResource("Panel")).Color;
-            var raised = ((SolidColorBrush)app.FindResource("Raised")).Color;
-
-            Assert.Equal(panel, BrushOf((Style)app.FindResource("Card"), Border.BackgroundProperty));
-            Assert.Equal(raised, BrushOf((Style)app.FindResource(typeof(Button)), Control.BackgroundProperty));
+            var count = app.Resources.MergedDictionaries.Count;
+            ThemePalette.Load(app, AppTheme.Dark);
+            Assert.Equal(count, app.Resources.MergedDictionaries.Count);
         }
         finally
         {
@@ -165,7 +227,7 @@ public class ThemePaletteTests
         }
     }
 
-    // ホバーの色は置いた面で変わる。Panel で塗る器の Style.Resources が、中の部品の DynamicResource の引き先を差し替える。
+    // ホバーの色は置いた面で変わる。Panel で塗る器の PanelHover が、中の部品の DynamicResource の引き先を差し替える。
     // ダークは面ごとに値が違うため、ダークで確かめる（ライトは同じ値で、差し替えが効かなくても気づけない）。
     [Theory]
     [InlineData("PanelSurface")]
@@ -202,9 +264,6 @@ public class ThemePaletteTests
             foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
         }
     });
-
-    private static Color BrushOf(Style style, DependencyProperty property)
-        => ((SolidColorBrush)style.Setters.OfType<Setter>().Single(s => s.Property == property).Value).Color;
 
     [Theory]
     [InlineData(AppTheme.Light, AppTheme.Light)]

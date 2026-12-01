@@ -1,6 +1,9 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media;
 using ZasDictWin.Services;
+using ZasDictWin.Views;
 
 namespace ZasDictWin.Tests;
 
@@ -129,4 +132,42 @@ public class MarkdownRendererTests
     [Fact]
     public void ThematicBreak_IsABorderedParagraph() => Sta.Run(()
         => Assert.True(((Paragraph)Markdown.ToFlowDocument("---").Blocks.Single()).BorderThickness.Top > 0));
+
+    // 凡例は描いたあとに配色を選び直しても、描き直さずに新しい配色の色になる。
+    [Fact]
+    public void Document_FollowsAPaletteSwitch() => AppThread.Run(() =>
+    {
+        var app = Application.Current;
+        var saved = app.Resources.MergedDictionaries.ToList();
+        Window? window = null;
+        try
+        {
+            app.Resources.MergedDictionaries.Clear();
+            ThemePalette.Load(app, AppTheme.Dark);
+            var doc = Markdown.ToFlowDocument("- [a](https://example.com)");
+            var item = (Paragraph)doc.Blocks.First();
+            var marker = (Run)item.Inlines.First();
+            var link = All(item.Inlines).OfType<Hyperlink>().Single();
+            window = new Window { Content = new FlowDocumentScrollViewer { Document = doc } };
+
+            Color Of(string key) => ((SolidColorBrush)app.FindResource(key)).Color;
+            foreach (var theme in new[] { AppTheme.Light, AppTheme.Dark })
+            {
+                ThemePalette.Load(app, theme);
+                Assert.Equal(Of("Text"), ((SolidColorBrush)doc.Foreground).Color);
+                Assert.Equal(Of("Muted"), ((SolidColorBrush)marker.Foreground).Color);
+                Assert.Equal(Of("Accent"), ((SolidColorBrush)link.Foreground).Color);
+            }
+        }
+        finally
+        {
+            // 最後の窓を閉じるとテスト全体で共有する App が終了するので、閉じる間だけ明示終了にする。
+            var mode = app.ShutdownMode;
+            app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            window?.Close();
+            app.ShutdownMode = mode;
+            app.Resources.MergedDictionaries.Clear();
+            foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
+        }
+    });
 }

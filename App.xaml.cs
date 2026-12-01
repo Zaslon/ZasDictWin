@@ -172,6 +172,9 @@ public partial class App : Application
                 case HostCommand.FlashStatus flash:
                     Shell?.FlashStatus(flash.Semantic);
                     break;
+                case HostCommand.ApplyTheme theme:
+                    ThemePalette.Load(Application.Current, theme.Theme);
+                    break;
             }
         }
     }
