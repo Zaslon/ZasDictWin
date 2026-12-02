@@ -1,12 +1,10 @@
-using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using ZasDictWin.Mediator;
-using ZasDictWin.Resources;
 using ZasDictWin.Root;
 using ZasDictWin.ViewModels;
 
@@ -14,73 +12,38 @@ namespace ZasDictWin.Views;
 
 /// <summary>
 /// 本体の窓。Root の子（IUiHost）として登録され、入力はすべて Intent にして根へ上げる。
-/// ここに残るのは窓の枠の操作（移動・最大化）と、
+/// ここに残るのはメニューバーのキー操作と、
 /// WPF の API でしか行えない描画（ステータスを光らせる）だけ。
 /// </summary>
-public partial class MainWindow : Window, IUiHost
+public partial class MainWindow : HostWindow
 {
-    private readonly MainViewModel _vm;
-
-    /// <summary>根の裁定で閉じるところか。利用者の閉じる操作はいったん止めて裁定に回す（未保存の確認があるため）。</summary>
-    private bool _closingFromRoot;
-
-    /// <summary>自分の OnClosing から閉じたい合図を上げている最中か。</summary>
-    private bool _requestingClose;
-
     public MainWindow(MainViewModel vm)
     {
         InitializeComponent();
-        _vm = vm;
         DataContext = vm;
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewKeyUp += OnPreviewKeyUp;
         PreviewMouseDown += (_, _) => _altAlone = false;
         KeyDown += OnShortcutKeyDown;
-        PreviewMouseWheel += OnPreviewMouseWheel;
         StateChanged += (_, _) =>
         {
-            UpdateMaximizeRestoreIcon();
-            this.RaiseIntent(IntentKind.WindowStateChanged, WindowState);
+            ApplyWindowState();
             RaiseBounds();
         };
         // メニューバーの［終了］は × と違って窓の大きさを渡さないので、大きさは変わるたびに控えさせておく。
         SizeChanged += (_, _) => RaiseBounds();
         // 独立ウィンドウは本体を Owner に持つので、本体に HWND ができてから開かせる。
-        Loaded += (_, _) => this.RaiseIntent(IntentKind.WindowActivated);
-        UpdateMaximizeRestoreIcon();
-
-        // 一覧（DropDown / MenuButton）は窓の最上段の AdornerDecorator に描かれ、中身の木（Root）の外にある。
-        // そこから上がる Intent も拾えるよう、受け口は窓そのものにする。
-        AppRoot.Current.Attach(this, this);
-        Closed += (_, _) => AppRoot.Current.Detach(this);
+        Loaded += (_, _) =>
+        {
+            this.RaiseIntent(IntentKind.WindowActivated);
+            // 起動時の復元は Show より前に最大化するので、StateChanged が来ない。
+            ApplyWindowState();
+        };
     }
 
-    // ---- IUiHost ----------------------------------------------------------------
+    public override HostRole Role => HostRole.Shell;
 
-    public Guid HostId { get; } = Guid.NewGuid();
-
-    public HostRole Role => HostRole.Shell;
-
-    public DockNode? DockRoot => _vm.Layout.Root;
-
-    public Rect BoundsDip => new(Left, Top, Width, Height);
-
-    public bool IsActiveHost => IsActive;
-
-    public void CloseFromRoot()
-    {
-        _closingFromRoot = true;
-        // 合図の裁定が同期で閉じると決めた場合は、進行中の Close をそのまま通す
-        // （Closing の最中に Close() を呼ぶと WPF が InvalidOperationException を投げる）。
-        if (!_requestingClose) Close();
-    }
-
-    public void FocusFromRoot() => Activate();
-
-    public bool TryHitLeaf(Point screen, out int leafId, out Size leafSize, out Point leafLocal, out double tabStripHeight, out int tabSlot)
-        => WindowHitTest.TryHitLeaf(this, screen, out leafId, out leafSize, out leafLocal, out tabStripHeight, out tabSlot);
-
-    public bool ContainsScreenPoint(Point screen) => WindowHitTest.Contains(this, screen);
+    protected override Button MaximizeButton => MaximizeRestoreButton;
 
     // ---- 根から受ける描画の指示 ------------------------------------------------------
 
@@ -116,11 +79,14 @@ public partial class MainWindow : Window, IUiHost
     private void RaiseBounds()
     {
         if (!IsLoaded) return;
-        var bounds = WindowState == WindowState.Normal
-            ? new WindowBounds(Width, Height, false)
-            : new WindowBounds(RestoreBounds.Width, RestoreBounds.Height, WindowState == WindowState.Maximized);
-        this.RaiseIntent(IntentKind.WindowBoundsChanged, bounds);
+        this.RaiseIntent(IntentKind.WindowBoundsChanged, CurrentBounds);
     }
+
+    /// <summary>最大化・最小化中は、その値ではなく通常時の矩形（RestoreBounds）
+    /// （最小化したまま閉じた場合も、その前の通常時の矩形が残っている）。</summary>
+    private WindowBounds CurrentBounds => WindowState == WindowState.Normal
+        ? new WindowBounds(Width, Height, false)
+        : new WindowBounds(RestoreBounds.Width, RestoreBounds.Height, WindowState == WindowState.Maximized);
 
     // ---- メニューバー ---------------------------------------------------------------
 
@@ -239,78 +205,11 @@ public partial class MainWindow : Window, IUiHost
         e.Handled = true;
     }
 
-    // Ctrl＋ホイールで文字サイズを増減する。Preview（＝ウィンドウが最初に見る段）で拾って畳むので、
-    // ホイールを食う一覧・本文（ScrollViewer や選択できる本文）の上でも同じように効く。
-    // ブラウザのタブ（WebView2）は別 HWND なのでここには届かず、WebView2 自身の拡大縮小が働く。
-    private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    private void ApplyWindowState()
     {
-        if (Keyboard.Modifiers != ModifierKeys.Control || e.Delta == 0) return;
-        // 目盛りの大きさ（Delta）は機種差があるので、向きだけを見て 1 段ずつ動かす。
-        this.RaiseIntent(IntentKind.ZoomFontRequested, Math.Sign(e.Delta));
-        e.Handled = true;
+        UpdateMaximizeRestoreIcon();
+        this.RaiseIntent(IntentKind.WindowStateChanged, WindowState);
     }
 
-    // 標準の枠が無いので、ヘッダの余白（ボタンの無い部分）をドラッグでの移動とダブルクリックでの
-    // 最大化トグルに使う。ボタンは ButtonBase が MouseLeftButtonDown を Handled 済みにするので、
-    // ここまでは届かず衝突しない。
-    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ClickCount == 2)
-        {
-            ToggleMaximizeRestore();
-            return;
-        }
-        // 最大化中に掴んだ場合、WPF が自動で解除してカーソル位置に応じた大きさへ戻す。
-        DragMove();
-    }
-
-    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
-    private void MaximizeRestore_Click(object sender, RoutedEventArgs e) => ToggleMaximizeRestore();
-
-    private void Close_Click(object sender, RoutedEventArgs e) => RequestClose();
-
-    private void ToggleMaximizeRestore()
-    {
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-    }
-
-    private void UpdateMaximizeRestoreIcon()
-    {
-        var maximized = WindowState == WindowState.Maximized;
-        MaximizeRestoreButton.Content = FindResource(maximized ? "Icon_filter_none" : "Icon_crop_square");
-        MaximizeRestoreButton.ToolTip = maximized ? Strings.Common_Restore : Strings.Common_Maximize;
-        System.Windows.Automation.AutomationProperties.SetName(MaximizeRestoreButton, (string)MaximizeRestoreButton.ToolTip);
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        SnapLayout.Attach(HwndSource.FromHwnd(new WindowInteropHelper(this).Handle), MaximizeRestoreButton);
-    }
-
-    protected override void OnClosing(CancelEventArgs e)
-    {
-        if (!_closingFromRoot)
-        {
-            // 閉じてよいか（未保存の確認）と、閉じる前の保存は根が決める。閉じるときは CloseFromRoot で戻ってくる。
-            e.Cancel = true;
-            _requestingClose = true;
-            try { RequestClose(); }
-            finally { _requestingClose = false; }
-            if (!_closingFromRoot) return;
-            e.Cancel = false;
-        }
-        base.OnClosing(e);
-    }
-
-    /// <summary>閉じたいという合図を上げる。窓の大きさは最大化・最小化中の値ではなく
-    /// 通常時の矩形（RestoreBounds）を渡す（最小化したまま閉じた場合も、その前の通常時の矩形が残っている）。</summary>
-    private void RequestClose()
-    {
-        var bounds = WindowState == WindowState.Normal
-            ? new WindowBounds(Width, Height, false)
-            : new WindowBounds(RestoreBounds.Width, RestoreBounds.Height, WindowState == WindowState.Maximized);
-        this.RaiseIntent(IntentKind.WindowCloseRequested, bounds);
-    }
+    protected override void RequestClose() => this.RaiseIntent(IntentKind.WindowCloseRequested, CurrentBounds);
 }

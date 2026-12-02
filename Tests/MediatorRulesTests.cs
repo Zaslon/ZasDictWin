@@ -184,18 +184,6 @@ public class MediatorRulesTests
     }
 
     [Fact]
-    public void CanSplit_Boundaries()
-    {
-        const double min = DockSplit.MinLeafSize;
-        var size = new Size(600, 400);
-        Assert.False(LayoutRules.CanSplit(LayoutRules.MaxLeaves, size, DockAxis.Columns, min));
-        Assert.True(LayoutRules.CanSplit(LayoutRules.MaxLeaves - 1, size, DockAxis.Columns, min));
-        Assert.True(LayoutRules.CanSplit(1, new Size(min * 2, 400), DockAxis.Columns, min));
-        Assert.False(LayoutRules.CanSplit(1, new Size(min * 2 - 1, 400), DockAxis.Columns, min));
-        Assert.False(LayoutRules.CanSplit(1, new Size(600, min * 2 - 1), DockAxis.Rows, min));
-    }
-
-    [Fact]
     public void CanFloat_Boundaries()
     {
         Assert.False(LayoutRules.CanFloat(2, 1, true));

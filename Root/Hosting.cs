@@ -13,8 +13,6 @@ public interface IUiHost
 {
     Guid HostId { get; }
     HostRole Role { get; }
-    /// <summary>この窓が描く割り付けの根。Shell と Floating 以外は null。</summary>
-    DockNode? DockRoot { get; }
     /// <summary>Root の裁定で閉じる（利用者が閉じたのではない閉じ方）。</summary>
     void CloseFromRoot();
     void FocusFromRoot();
@@ -26,8 +24,6 @@ public interface IUiHost
     /// <summary>画面上の位置がこの窓の中か（枠に乗っていなくても真）。
     /// まだ描かれていない（HWND を持たない）窓は常に false。</summary>
     bool ContainsScreenPoint(Point screen);
-    /// <summary>窓の位置と大きさ（DIP）。</summary>
-    Rect BoundsDip { get; }
     bool IsActiveHost { get; }
 }
 

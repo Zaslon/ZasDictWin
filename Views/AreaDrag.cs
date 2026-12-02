@@ -21,18 +21,7 @@ public static class AreaDrag
 
     private static void OnIsGripChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
     {
-        if (o is not FrameworkElement element) return;
-
-        element.MouseLeftButtonDown -= OnMouseDown;
-        element.MouseMove -= OnMouseMove;
-        element.MouseLeftButtonUp -= OnMouseUp;
-        element.LostMouseCapture -= OnLostCapture;
-        if (e.NewValue is not true) return;
-
-        element.MouseLeftButtonDown += OnMouseDown;
-        element.MouseMove += OnMouseMove;
-        element.MouseLeftButtonUp += OnMouseUp;
-        element.LostMouseCapture += OnLostCapture;
+        if (o is FrameworkElement element) PointerCapture.SetGrip(element, OnMouseDown, e.NewValue is true);
     }
 
     private static void OnMouseDown(object sender, MouseButtonEventArgs e)
@@ -50,26 +39,5 @@ public static class AreaDrag
         };
         element.RaiseIntent(args);
         element.CaptureMouse();
-    }
-
-    private static void OnMouseMove(object sender, MouseEventArgs e)
-    {
-        if (sender is not FrameworkElement { IsMouseCaptured: true } element) return;
-        if (e.LeftButton != MouseButtonState.Pressed) return;
-        element.RaiseIntent(IntentKind.PointerMoved, PointerCapture.ScreenOf(element, e));
-    }
-
-    private static void OnMouseUp(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is not FrameworkElement { IsMouseCaptured: true } element) return;
-        var screen = PointerCapture.ScreenOf(element, e);
-        PointerCapture.Release(element);
-        element.RaiseIntent(IntentKind.PointerReleased, screen);
-    }
-
-    private static void OnLostCapture(object sender, MouseEventArgs e)
-    {
-        if (sender is not FrameworkElement element || PointerCapture.IsReleasing(element)) return;
-        element.RaiseIntent(IntentKind.PointerCaptureLost);
     }
 }

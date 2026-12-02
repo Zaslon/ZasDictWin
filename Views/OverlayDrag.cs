@@ -94,11 +94,7 @@ public static class OverlayDrag
     private static void OnIsGripChanged(DependencyObject o, DependencyPropertyChangedEventArgs e)
     {
         if (o is not FrameworkElement element) return;
-
-        element.MouseLeftButtonDown -= OnMouseDown;
-        element.MouseMove -= OnMouseMove;
-        element.MouseLeftButtonUp -= OnMouseUp;
-        element.LostMouseCapture -= OnLostCapture;
+        PointerCapture.SetGrip(element, OnMouseDown, e.NewValue is true);
 
         // 掴めなくなった要素に「動かせる」カーソルを残さない。
         if (e.NewValue is not true)
@@ -109,10 +105,6 @@ public static class OverlayDrag
 
         // タブに載せた［✕］は Cursor=Hand を自前で持つので、ここで掴める見た目にしても潰さない。
         element.Cursor = Cursors.SizeAll;
-        element.MouseLeftButtonDown += OnMouseDown;
-        element.MouseMove += OnMouseMove;
-        element.MouseLeftButtonUp += OnMouseUp;
-        element.LostMouseCapture += OnLostCapture;
     }
 
     private static void OnMouseDown(object sender, MouseButtonEventArgs e)
@@ -123,28 +115,5 @@ public static class OverlayDrag
         args.Context.TabKind = vm.Kind;
         element.RaiseIntent(args);
         element.CaptureMouse();
-    }
-
-    private static void OnMouseMove(object sender, MouseEventArgs e)
-    {
-        if (sender is not FrameworkElement { IsMouseCaptured: true } element) return;
-        if (e.LeftButton != MouseButtonState.Pressed) return;
-        var screen = PointerCapture.ScreenOf(element, e);
-        // 窓の外で離したときの置き場所と影の位置は DIP で要る。換算は掴んでいる窓の拡大率でしかできない。
-        element.RaiseIntent(IntentKind.PointerMoved, screen, PointerCapture.ToDip(element, screen));
-    }
-
-    private static void OnMouseUp(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is not FrameworkElement { IsMouseCaptured: true } element) return;
-        var screen = PointerCapture.ScreenOf(element, e);
-        PointerCapture.Release(element);
-        element.RaiseIntent(IntentKind.PointerReleased, screen);
-    }
-
-    private static void OnLostCapture(object sender, MouseEventArgs e)
-    {
-        if (sender is not FrameworkElement element || PointerCapture.IsReleasing(element)) return;
-        element.RaiseIntent(IntentKind.PointerCaptureLost);
     }
 }

@@ -18,6 +18,9 @@ dotnet test ZasDictWin.sln
 - 利用者の `%APPDATA%\ZasDictWin`（`settings.json`・`choices.json`・トークン・`error.log`）には触れない。
   テストは起動時に置き場（`Services/AppDataDir.cs`）を一時フォルダへ向け直す。
   **`%APPDATA%` 下に新しいファイルを置くときは、必ず `AppDataDir` を通してパスを作ること**（直に組むとテストが実データを読み書きする）
+- `App.xaml` のリソースが要るテストは、App を持つ専用のスレッドで走らせる（`Tests/AppThread.cs`）。
+  このスレッドで開く `FramelessWindow` の窓は、Windows 上は表示中のまま画面に描かれず、最前面にもならない（`Tests/HiddenWindow.cs`）。画面を写し取って画素を調べるテストには使えない。
+- 本物の起動処理（`App.OnStartup`）は `Tests/AppStartupTests.cs` だけが走らせる
 
 ### 配布用の実行ファイル
 
@@ -83,9 +86,18 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
   - そのためホバーと押下は、非クライアントのメッセージ（`WM_NCMOUSEMOVE`・`WM_NCMOUSELEAVE`・`WM_NCLBUTTONDOWN`・`WM_NCLBUTTONUP`）から `SnapLayout.ButtonState` に起こす。`Themes/Theme.xaml` の `MaximizeIconButton` のトリガーがそれを読み、`IconButton` のホバー・押下と同じ見た目にする。離したときはボタンの `Click` を上げるので、最大化はクリックと同じ処理を通る。
   - キーボードと UI オートメーションは、`Button` の `Click` をそのまま通る。
   - 割り込みは `OnSourceInitialized` で `base` の後に足す。`WindowChrome` も `WM_NCHITTEST` に答え、後から足した手続きほど先に呼ばれるため。
-  - 窓の縁の大きさを変える帯（`WindowChrome` の `ResizeBorderThickness`）と、確認ダイアログの層に覆われたボタンには `HTMAXBUTTON` と答えない。
+  - 確認ダイアログの層に覆われたボタンには `HTMAXBUTTON` と答えない。
   - `WindowStyle` は `None` のままにする。`None` と `WindowChrome` の組み合わせでも、`HTMAXBUTTON` と答えれば一覧が出る。
   - 最大化ボタンを持つ窓を足すときは、ボタンの `Style` を `MaximizeIconButton` にし、`OnSourceInitialized` で `SnapLayout.Attach` を呼ぶ。
+- 最大化した窓は、`Views/MaximizedBounds.cs` がモニタの作業領域に合わせる。標準の枠が無い窓を、Windows はモニタ全体より枠の太さだけ大きく最大化し、中身の端が欠けるため。
+  - `ResizeMode` が `CanResize` の窓を足すときは、最大化ボタンが無くても `OnSourceInitialized` で `MaximizedBounds.Attach` を呼ぶ。Win+↑ や画面の上端へのドラッグで最大化できるため。
+  - 最大化中は `WM_NCHITTEST` に `HTCLIENT` と答え、窓の縁の大きさを変える帯を働かせない。画面の上端でもヘッダを掴めるようにするため。`SnapLayout.Attach` は `MaximizedBounds.Attach` の後に呼ぶ。逆にすると最大化中にスナップレイアウトが出ない。
+- ヘッダのダブルクリックは最大化と元に戻すを切り替え、最大化中のドラッグは窓を元の大きさに戻して動かす（`Views/HostWindow.cs`）。最大化ボタンの無い設定ウィンドウでは、ドラッグだけが働く。
+- 窓の外周の線（1px）は `Themes/Theme.xaml` の `FramelessWindow` が引き、最大化中は消す。標準の枠を消した窓を足すときは、この `Style` を付ける。
+- 最小化・最大化・閉じるのボタン（`Themes/Theme.xaml` の `CaptionButton` と、その派生の `MaximizeIconButton`・`CloseIconButton`）は、ヘッダの上端・下端・右端まで押せる。
+  - ヘッダの上下と右には `Padding` を付けず、余白は題の側に付ける。
+  - 窓の縁の大きさを変える帯（`WindowChrome` の `ResizeBorderThickness`）と重なる所は、ボタンを優先する。ボタンのある右上の隅では、窓の大きさを変えられるのは外周の線（1px）の上だけになる。
+- 単語ウィンドウと単語数ウィンドウは標準の枠を持つので、`Views/HostWindow.cs` から派生させない。`MaximizedBounds` が最大化中の `WM_NCHITTEST` にすべて `HTCLIENT` と答え、標準のタイトルバーが働かなくなるため。
 - 単語ウィンドウ・単語数ウィンドウ・持ち出したタブの独立ウィンドウは意図的に別 HWND
 - WebView2 は子 HWND なのでキャプチャに映るが、WPF より手前に描画される（airspace 問題）。窓全体を覆う
   確認ダイアログを開いている間は自動で隠す。他のタブとは枠を分け合うだけなので隠さない

@@ -104,11 +104,7 @@ public class ThemePaletteTests
         }
         finally
         {
-            // 最後の窓を閉じるとテスト全体で共有する App が終了するので、閉じる間だけ明示終了にする。
-            var mode = app.ShutdownMode;
-            app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             window?.Close();
-            app.ShutdownMode = mode;
             app.Resources.MergedDictionaries.Clear();
             foreach (var d in saved) app.Resources.MergedDictionaries.Add(d);
         }

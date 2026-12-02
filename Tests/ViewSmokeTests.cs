@@ -72,6 +72,35 @@ public class ViewSmokeTests
         Assert.All(menus, m => Assert.EndsWith($"({m.AccessKey})", m.Label));
     });
 
+    // ヘッダに Padding を足すと、窓の隅へ寄せたマウスがボタンに当たらなくなる。
+    [Fact]
+    public void CaptionButtons_ReachTheEdgesOfTheHeader() => AppThread.Run(() =>
+    {
+        var h = new MediatorHarness();
+        AppRoot.Initialize(h.M);
+        AssertReachesEdges(Build(() => new MainWindow(h.State), 1280, 800), 3);
+        AssertReachesEdges(Build(() => new FloatingWindow(new DockFloat(new DockLeaf(99), new Rect(0, 0, 500, 300))), 500, 300), 3);
+        AssertReachesEdges(Build(() => new SettingsWindow(new SettingsViewModel(h.Services.Settings, null, new Dictionary<string, string>(), false)), 820, 760), 1);
+    });
+
+    private static void AssertReachesEdges(Window window, int count)
+    {
+        var caption = (Style)Application.Current.FindResource("CaptionButton");
+        var buttons = Descendants<Button>((FrameworkElement)window.Content)
+            .Where(b => b.Style == caption || b.Style?.BasedOn == caption).ToList();
+        Assert.Equal(count, buttons.Count);
+        DependencyObject header = buttons[0];
+        while (header is not Border { Child: DockPanel }) header = VisualTreeHelper.GetParent(header);
+        var bar = (Border)header;
+        var bounds = buttons.Select(b => b.TransformToAncestor(bar).TransformBounds(new Rect(b.RenderSize))).ToList();
+        Assert.All(bounds, r =>
+        {
+            Assert.Equal(0, r.Top, 0.5);
+            Assert.Equal(bar.ActualHeight - bar.BorderThickness.Bottom, r.Bottom, 0.5);
+        });
+        Assert.Equal(bar.ActualWidth, bounds.Max(r => r.Right), 0.5);
+    }
+
     [Fact]
     public void SettingsWindow_BuildsAndLaysOut() => AppThread.Run(() =>
     {

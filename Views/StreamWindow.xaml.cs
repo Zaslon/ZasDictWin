@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using ZasDictWin.Presenters;
 using ZasDictWin.Root;
-using ZasDictWin.ViewModels;
 
 namespace ZasDictWin.Views;
 
@@ -28,10 +27,6 @@ public partial class StreamWindow : Window, IUiHost
     public Guid HostId { get; } = Guid.NewGuid();
 
     public HostRole Role => HostRole.Stream;
-
-    public DockNode? DockRoot => null;
-
-    public Rect BoundsDip => new(Left, Top, Width, Height);
 
     public bool IsActiveHost => IsActive;
 

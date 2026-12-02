@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Shell;
 
 namespace ZasDictWin.Views;
 
@@ -108,16 +107,7 @@ public sealed class SnapLayout
     {
         if (_source.RootVisual is not UIElement root) return false;
         var point = root.PointFromScreen(new Point((short)(lParam & 0xFFFF), (short)((lParam >> 16) & 0xFFFF)));
-        return !OnResizeBorder(root, point) && root.InputHitTest(point) is Visual hit && _button.IsAncestorOf(hit);
-    }
-
-    // WindowChrome は窓の縁の帯を、上に何があっても大きさを変えるつまみにする。ボタンが帯に掛かる所はつまみのまま残す。
-    private static bool OnResizeBorder(UIElement root, Point point)
-    {
-        if (root is not Window window || WindowChrome.GetWindowChrome(window) is not { } chrome) return false;
-        var edge = chrome.ResizeBorderThickness;
-        return point.X < edge.Left || point.Y < edge.Top
-            || point.X >= window.ActualWidth - edge.Right || point.Y >= window.ActualHeight - edge.Bottom;
+        return root.InputHitTest(point) is Visual hit && _button.IsAncestorOf(hit);
     }
 
     private void Hover(IntPtr hwnd)

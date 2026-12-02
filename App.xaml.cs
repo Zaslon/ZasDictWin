@@ -33,9 +33,7 @@ public partial class App : Application
         // 既定の MessageBox は別 HWND なので OBS に映りません。ここでは記録と継続判断だけを行い、
         // 目に見える案内は確認ダイアログの層（根の裁定）に任せます。
         DispatcherUnhandledException += OnDispatcherUnhandledException;
-        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
-            ErrorLog.Write("AppDomain", args.ExceptionObject as Exception
-                ?? new Exception(args.ExceptionObject?.ToString() ?? "不明な障害"));
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
 
         base.OnStartup(e);
 
@@ -57,7 +55,12 @@ public partial class App : Application
         window.Show();
     }
 
-    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    // 例外の受け口の 2 つが internal なのは、起動テストが後始末で外すため。残すと後のテストの例外を握りつぶす。
+    internal static void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+        => ErrorLog.Write("AppDomain", e.ExceptionObject as Exception
+            ?? new Exception(e.ExceptionObject?.ToString() ?? "不明な障害"));
+
+    internal void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         ErrorLog.Write("Dispatcher", e.Exception);
         if (!AllowContinuation()) return;

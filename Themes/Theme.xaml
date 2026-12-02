@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
                     xmlns:v="clr-namespace:ZasDictWin.Views"
                     xmlns:vm="clr-namespace:ZasDictWin.ViewModels"
                     xmlns:med="clr-namespace:ZasDictWin.Mediator"
@@ -324,9 +325,58 @@
         <Setter Property="Content" Value="{StaticResource Icon_close}" />
     </Style>
 
+    <!-- 標準の枠を消した窓の外周の線。最大化中は隣に区切る相手が無いので引かない。
+         窓の側で BorderThickness を直に指定すると、トリガーより優先されて線が消えなくなる。 -->
+    <Style x:Key="FramelessWindow" TargetType="Window">
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Style.Triggers>
+            <Trigger Property="WindowState" Value="Maximized">
+                <Setter Property="BorderThickness" Value="0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ウィンドウの最小化・最大化・閉じるボタン。ヘッダの上端・下端・右端まで面と操作範囲を広げるので、
+         置く側のヘッダは上下と右に Padding を持たせない（余白は題の側に付ける）。
+         角を丸めると窓の隅に押せない隙間が残るため、四角いテンプレートに替えている。
+         IsHitTestVisibleInChrome が無いと、窓の端の帯（ResizeBorderThickness）に掛かる所が大きさを変えるつまみになり、押せない。 -->
+    <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="MinWidth" Value="46" />
+        <Setter Property="Margin" Value="0" />
+        <!-- 既定の FocusRing は部品の外側に描くので、窓の端で切れる。 -->
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" SnapsToDevicePixels="True" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource InheritText}" />
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ウィンドウを閉じるボタン。hover で他の IconButton と違い赤面にして、押すと閉じる操作だと
          強調する（最小化・最大化と誤って隣接クリックしないための視覚差） -->
-    <Style x:Key="CloseIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+    <Style x:Key="CloseIconButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource DangerFill}" />
@@ -342,7 +392,7 @@
     <!-- ウィンドウの最大化ボタン。スナップレイアウトのために v:SnapLayout がボタンの上を非クライアント領域として答えるので、
          マウスでは IsMouseOver・IsPressed が立たない。代わりに v:SnapLayout.ButtonState で、IconButton のホバー・押下と同じ見た目にする。
          IconButton のホバー・押下を変えたら、ここも合わせる（Tests/SnapLayoutTests.cs が食い違いを見つける）。 -->
-    <Style x:Key="MaximizeIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+    <Style x:Key="MaximizeIconButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
         <Style.Triggers>
             <Trigger Property="v:SnapLayout.ButtonState" Value="Hover">
                 <Setter Property="Background" Value="{DynamicResource RowHover}" />

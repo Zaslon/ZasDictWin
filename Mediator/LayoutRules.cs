@@ -1,6 +1,3 @@
-using System.Windows;
-using ZasDictWin.ViewModels;
-
 namespace ZasDictWin.Mediator;
 
 /// <summary>割り付けの規則。木そのものは触らず、可否と行き先だけを決める純粋関数。</summary>
@@ -34,22 +31,11 @@ public static class LayoutRules
         return !(sourceItemCount == 1 && sourceIsFloatRoot);
     }
 
-    public static bool CanSplit(int leafCount, Size leafSize, DockAxis axis, double minLeafSize)
-    {
-        if (leafCount >= MaxLeaves) return false;
-        var total = axis == DockAxis.Columns ? leafSize.Width : leafSize.Height;
-        return total >= minLeafSize * 2;
-    }
-
     /// <summary>枠を畳むと窓ごと閉じることになるか（独立ウィンドウに枠が 1 つしか無い場合）。</summary>
     public static bool DissolveClosesHost(bool hasParent, bool isFloatRoot) => !hasParent && isFloatRoot;
 
     /// <summary>境目を引いたあとの取り分。両側に最小幅を残し、目に見えない差は動かさない。
     /// 割り付けがそもそも最小幅 2 つぶん無ければ元のまま。</summary>
-    public static double ClampRatio(double ratio, double total, double minLeafSize)
-        => ClampRatio(ratio, ratio, total, minLeafSize);
-
-    /// <summary><paramref name="current"/> から <paramref name="next"/> へ動かすときの取り分。</summary>
     public static double ClampRatio(double current, double next, double total, double minLeafSize)
     {
         if (total <= minLeafSize * 2) return current;
