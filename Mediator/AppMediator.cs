@@ -869,7 +869,7 @@ public sealed partial class AppMediator
 
     // ---- 表示の設定 -------------------------------------------------------------------
 
-    /// <summary>表示の設定は設定ウィンドウの「表示」タブにある。メニューの「表示 → 表示の設定…」は、
+    /// <summary>表示の設定は設定ウィンドウの「表示」タブにある。メニューの「表示 → 表示の設定」は、
     /// ZasDesignSystem rules.md「表示の設定を備える」が求める「表示」メニューからの入口として残し、そのタブを開く。</summary>
     private void ShowDisplaySettings()
     {
@@ -1144,7 +1144,6 @@ public sealed partial class AppMediator
 
     // メニューバーの並びと中身は ZasDesignSystem rules.md「パソコンのソフトにはメニューバーを設ける」に従う
     // （ファイル・編集・表示・ソフト固有［ツール・ウィンドウ］・設定・ヘルプ）。
-    // 選ぶとさらに入力を求める項目（ファイルダイアログ・エディタ・コミットメッセージ）にだけ Ellipsis を付ける。
 
     public IReadOnlyList<MenuActionSpec> BuildFileMenu()
     {
@@ -1152,17 +1151,17 @@ public sealed partial class AppMediator
         return new[]
         {
             new MenuActionSpec(Strings.Menu_Open, "", IntentKind.OpenDictionaryRequested, null, CanExecute(AppCommand.Open), false, true,
-                Shortcut: "Ctrl+O", AccessKey: 'O', Ellipsis: true),
+                Shortcut: "Ctrl+O", AccessKey: 'O'),
             new MenuActionSpec(Strings.Menu_NewDictionary, "", IntentKind.NewDictionaryRequested, null, CanExecute(AppCommand.NewDictionary), false, true,
                 AccessKey: 'N'),
             new MenuActionSpec(Strings.Menu_Save, "", IntentKind.SaveRequested, null, CanExecute(AppCommand.Save), true, true,
                 Shortcut: "Ctrl+S", AccessKey: 'S'),
             new MenuActionSpec(Strings.Menu_SaveAs, "", IntentKind.SaveAsRequested, null, CanExecute(AppCommand.SaveAs), false, true,
-                Shortcut: "Ctrl+Shift+S", AccessKey: 'A', Ellipsis: true),
+                Shortcut: "Ctrl+Shift+S", AccessKey: 'A'),
             new MenuActionSpec(Strings.GitHub_LoadButton, "", IntentKind.GitHubLoadRequested, null, CanExecute(AppCommand.GitHubLoad), false, github,
                 AccessKey: 'L', GroupStart: true),
             new MenuActionSpec(Strings.GitHub_CommitButton, "", IntentKind.GitHubCommitRequested, null, CanExecute(AppCommand.GitHubCommit), false, github,
-                AccessKey: 'C', Ellipsis: true),
+                AccessKey: 'C'),
             // 終了は本体の × と同じ入口（未保存の確認を通る）。窓の大きさは WindowBoundsChanged で控えてある。
             new MenuActionSpec(Strings.Menu_Exit, "", IntentKind.WindowCloseRequested, null, true, false, true,
                 Shortcut: "Alt+F4", AccessKey: 'X', GroupStart: true),
@@ -1172,7 +1171,7 @@ public sealed partial class AppMediator
     public IReadOnlyList<MenuActionSpec> BuildViewMenu() => new[]
     {
         new MenuActionSpec(Strings.Display_Title, "", IntentKind.OpenScreenRequested, AppCommand.ShowDisplaySettings,
-            CanExecute(AppCommand.ShowDisplaySettings), false, true, AccessKey: 'D', Ellipsis: true),
+            CanExecute(AppCommand.ShowDisplaySettings), false, true, AccessKey: 'D'),
         // Ctrl＋ホイールは画面上に手掛かりが無いので、同じ操作をここにも置く。
         new MenuActionSpec(Strings.Menu_ZoomIn, "", IntentKind.ZoomFontRequested, 1, true, false, true,
             Shortcut: "Ctrl++", AccessKey: 'I'),
@@ -1210,7 +1209,7 @@ public sealed partial class AppMediator
     public IReadOnlyList<MenuActionSpec> BuildSettingsMenu() => new[]
     {
         new MenuActionSpec(Strings.Settings_Title, "", IntentKind.SettingsRequested, null, CanExecute(AppCommand.ShowSettings), false, true,
-            AccessKey: 'S', Ellipsis: true),
+            AccessKey: 'S'),
     };
 
     public IReadOnlyList<MenuActionSpec> BuildHelpMenu() => new[]
@@ -1242,8 +1241,8 @@ public sealed partial class AppMediator
 public sealed record MenuActionSpec(
     string Header, string ToolTip, IntentKind Intent, object? Payload,
     bool IsEnabled, bool IsPrimary, bool IsVisible,
-    string Shortcut = "", char AccessKey = '\0', bool Ellipsis = false, bool GroupStart = false)
+    string Shortcut = "", char AccessKey = '\0', bool GroupStart = false)
 {
-    /// <summary>「開く(O)…」のように、アクセスキーと「…」を付けた見出し。</summary>
-    public string Label => Header + (AccessKey != '\0' ? $"({AccessKey})" : "") + (Ellipsis ? "…" : "");
+    /// <summary>「開く(O)」のように、アクセスキーを付けた見出し。</summary>
+    public string Label => Header + (AccessKey != '\0' ? $"({AccessKey})" : "");
 }

@@ -176,7 +176,7 @@
   <!-- Examples overlay -->
   <data name="Examples_AddButton" xml:space="preserve"><value>例文を追加</value></data>
   <data name="Examples_FilterHint" xml:space="preserve"><value>例文・訳・補足・タグを部分一致で絞り込みます。</value></data>
-  <data name="Examples_SearchPlaceholder" xml:space="preserve"><value>例文を検索…</value></data>
+  <data name="Examples_SearchPlaceholder" xml:space="preserve"><value>例文を検索</value></data>
   <data name="Examples_Empty" xml:space="preserve"><value>表示できる例文がありません。［例文を追加］から追加できます。</value></data>
   <data name="Examples_CountLabel" xml:space="preserve"><value>{0} / {1} 文</value></data>
 
@@ -191,7 +191,7 @@
   <data name="Tags_CommaHint" xml:space="preserve"><value>タグ（カンマ区切り）</value></data>
   <data name="ExampleEdit_TagsPlaceholder" xml:space="preserve"><value>例: 挨拶, 日常</value></data>
   <data name="ExampleEdit_RelatedWordsHeading" xml:space="preserve"><value>関連単語</value></data>
-  <data name="ExampleEdit_WordSearchPlaceholder" xml:space="preserve"><value>単語を検索して追加…</value></data>
+  <data name="ExampleEdit_WordSearchPlaceholder" xml:space="preserve"><value>単語を検索して追加</value></data>
   <data name="ExampleEdit_RemoveWordName" xml:space="preserve"><value>関連単語から「{0}」を外す</value></data>
   <data name="ExampleEdit_SourceHeading" xml:space="preserve"><value>出典</value></data>
   <data name="ExampleEdit_SourcePlaceholder" xml:space="preserve"><value>出典を選ぶ</value></data>

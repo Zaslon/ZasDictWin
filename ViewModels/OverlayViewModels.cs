@@ -145,7 +145,7 @@ public sealed class SettingsViewModel : OverlayViewModel
 
     private bool _isDisplayTabSelected;
 
-    /// <summary>メニューの「表示 → 表示の設定…」から開いたときは、このタブを前に出す。</summary>
+    /// <summary>メニューの「表示 → 表示の設定」から開いたときは、このタブを前に出す。</summary>
     public bool IsDisplayTabSelected
     {
         get => _isDisplayTabSelected;

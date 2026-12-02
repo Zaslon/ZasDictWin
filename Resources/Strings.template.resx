@@ -200,7 +200,7 @@
   <!-- Examples overlay -->
   <data name="Examples_AddButton" xml:space="preserve"><value>Add Example</value></data>
   <data name="Examples_FilterHint" xml:space="preserve"><value>Filters by partial match on the sentence, translation, note, and tags.</value></data>
-  <data name="Examples_SearchPlaceholder" xml:space="preserve"><value>Search examples…</value></data>
+  <data name="Examples_SearchPlaceholder" xml:space="preserve"><value>Search examples</value></data>
   <data name="Examples_Empty" xml:space="preserve"><value>No examples to show. Add one with [Add Example].</value></data>
   <data name="Examples_CountLabel" xml:space="preserve"><value>{0} / {1} sentences</value></data>
 
@@ -215,7 +215,7 @@
   <data name="Tags_CommaHint" xml:space="preserve"><value>Tags (comma-separated)</value></data>
   <data name="ExampleEdit_TagsPlaceholder" xml:space="preserve"><value>e.g. greeting, everyday</value></data>
   <data name="ExampleEdit_RelatedWordsHeading" xml:space="preserve"><value>Related Words</value></data>
-  <data name="ExampleEdit_WordSearchPlaceholder" xml:space="preserve"><value>Search for a word to add…</value></data>
+  <data name="ExampleEdit_WordSearchPlaceholder" xml:space="preserve"><value>Search for a word to add</value></data>
   <data name="ExampleEdit_RemoveWordName" xml:space="preserve"><value>Remove "{0}" from related words</value></data>
   <data name="ExampleEdit_SourceHeading" xml:space="preserve"><value>Source</value></data>
   <data name="ExampleEdit_SourcePlaceholder" xml:space="preserve"><value>Choose a source</value></data>

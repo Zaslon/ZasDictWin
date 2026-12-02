@@ -191,10 +191,10 @@ public class DisplaySettingsTests : IDisposable
     // ---- メニューバー ---------------------------------------------------------------------
 
     [Fact]
-    public void MenuLabels_ShowAccessKeyAndEllipsis()
+    public void MenuLabels_ShowAccessKey()
     {
-        var spec = new MenuActionSpec("開く", "", IntentKind.OpenDictionaryRequested, null, true, false, true, AccessKey: 'O', Ellipsis: true);
-        Assert.Equal("開く(O)…", spec.Label);
+        var spec = new MenuActionSpec("開く", "", IntentKind.OpenDictionaryRequested, null, true, false, true, AccessKey: 'O');
+        Assert.Equal("開く(O)", spec.Label);
         Assert.Equal("終了", new MenuActionSpec("終了", "", IntentKind.WindowCloseRequested, null, true, false, true).Label);
     }
 
@@ -211,16 +211,11 @@ public class DisplaySettingsTests : IDisposable
     }
 
     [Fact]
-    public void ItemsThatAskForMoreInput_EndWithEllipsis()
+    public void MenuLabels_DoNotEndWithEllipsis()
     {
         var h = new MediatorHarness();
-        var withEllipsis = h.M.BuildFileMenu().Concat(h.M.BuildEditMenu()).Concat(h.M.BuildViewMenu()).Concat(h.M.BuildSettingsMenu())
-            .Where(i => i.Ellipsis).Select(i => i.Intent).ToHashSet();
-        Assert.Contains(IntentKind.OpenDictionaryRequested, withEllipsis);
-        Assert.Contains(IntentKind.SaveAsRequested, withEllipsis);
-        Assert.Contains(IntentKind.SettingsRequested, withEllipsis);
-        Assert.DoesNotContain(IntentKind.SaveRequested, withEllipsis);
-        Assert.DoesNotContain(IntentKind.UndoRequested, withEllipsis);
+        var items = new[] { h.M.BuildFileMenu(), h.M.BuildEditMenu(), h.M.BuildViewMenu(), h.M.BuildToolsMenu(), h.M.BuildWindowMenu(), h.M.BuildSettingsMenu(), h.M.BuildHelpMenu() }.SelectMany(m => m);
+        Assert.All(items, i => Assert.False(i.Label.EndsWith('…'), i.Label));
     }
 
     [Fact]
