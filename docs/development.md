@@ -158,10 +158,10 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
   `Theme.xaml` の `Geometry` 用 DataTemplate が size-icon（24）でボタンの文字色に塗る。文字に添えるときは `Viewbox` で 16 にする
   （`Path` の `Stretch` は使わない。図形の外接枠に合わせて拡大し、アイコンごとに大きさと位置が変わる）
 - アプリアイコン（`ZasDictWin.ico`）は `python AppIcon/build.py` で書き出す（要 Pillow）。図形と色は `build.py` が正で、
-  原画 `AppIcon/app-icon.svg` も同じスクリプトが書き出す。ico を手で差し替えない。描き方と寸法は ZasDesignSystem
+  原画 `AppIcon/app-icon.svg` と、タイトル行に描く図柄 `Themes/AppIcon.xaml` も同じスクリプトが書き出す。どれも手で差し替えない。描き方と寸法は ZasDesignSystem
   `design-system/app-icons/README.md` に従う。32px 以下は隙間を広げた版で描く。窓の `Icon` は指定せず、実行ファイルのアイコンをそのまま使う
 - ボタンのホバー・押下で文字に下線を引かない（Windows の標準のボタンには付かず、リンクと紛れる）
-- 上端はタイトル行（辞書名・未保存の印・最小化／最大化／閉じる）とメニューバー（メニューと近道のボタン）の 2 段。
+- 上端はタイトル行（アプリアイコン・`ZasDict: 辞書名`・未保存の印・最小化／最大化／閉じる）とメニューバー（メニューと近道のボタン）の 2 段。
   最大化と元に戻すのボタンは、窓の状態に合わせてコードビハインドが `Content` のアイコン（`Icon_crop_square` / `Icon_filter_none`）を差し替える
 - 文字の大きさは `{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}`
   のように、ConverterParameter に文字スタイルのトークン名（`display` `h1` `h2` `h3` `body` `dense` `oneline` `mono` `small`）を書く。

@@ -117,17 +117,19 @@ public class OverlayViewModelTests
     public void Main_WindowTitleShowsDictionaryAndDirtyMark()
     {
         var h = new MediatorHarness();
-        Assert.Equal($"ZasDict for Windows: {Strings.Main_NoDictionaryName}", h.State.WindowTitle);
+        Assert.Equal($"ZasDict: {Strings.Main_NoDictionaryName}", h.State.WindowTitle);
         Assert.Equal("", h.State.CountLabel);
 
         h.OpenDictionary(MediatorHarness.NewWord(1, "a"));
-        Assert.Equal("ZasDict for Windows: d", h.State.WindowTitle);
+        Assert.Equal("ZasDict: d", h.State.WindowTitle);
+        Assert.Equal("ZasDict: d", h.State.HeaderTitle);
         Assert.Equal(string.Format(Strings.Main_CountLabel, 1, 1), h.State.CountLabel);
 
         h.Send(IntentKind.NewWordRequested);
         h.Open<WordEditViewModel>()!.Form = "b";
         h.Send(IntentKind.WordCommitted);
-        Assert.EndsWith(" *", h.State.WindowTitle);
+        Assert.Equal("ZasDict: d *", h.State.WindowTitle);
+        Assert.Equal("ZasDict: d", h.State.HeaderTitle);
         Assert.Equal(string.Format(Strings.Main_WordCountLabel, 2), h.State.WordCountLabel);
     }
 }

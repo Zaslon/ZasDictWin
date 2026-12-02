@@ -56,6 +56,7 @@ public sealed class MainViewModel : ViewModelBase
             if (!Set(ref _document, value)) return;
             Raise(nameof(AllWords));
             Raise(nameof(WindowTitle));
+            Raise(nameof(HeaderTitle));
             Raise(nameof(DictionaryName));
             RaiseCounts();
         }
@@ -104,14 +105,11 @@ public sealed class MainViewModel : ViewModelBase
         internal set { if (Set(ref _isDirty, value)) Raise(nameof(WindowTitle)); }
     }
 
-    public string WindowTitle
-    {
-        get
-        {
-            var name = _document?.Name ?? Strings.Main_NoDictionaryName;
-            return $"ZasDict for Windows: {name}{(IsDirty ? " *" : "")}";
-        }
-    }
+    /// <summary>窓の中のタイトル行に出す題。未保存はタイトル行が別に示すので含めない。</summary>
+    public string HeaderTitle => $"ZasDict: {DictionaryName}";
+
+    /// <summary>タスクバー・Alt+Tab・OBS の窓の一覧に出る題。</summary>
+    public string WindowTitle => HeaderTitle + (IsDirty ? " *" : "");
 
     public string DictionaryName => _document?.Name ?? Strings.Main_NoDictionaryName;
 
@@ -239,6 +237,7 @@ public sealed class MainViewModel : ViewModelBase
     {
         Raise(nameof(AllWords));
         Raise(nameof(WindowTitle));
+        Raise(nameof(HeaderTitle));
         Raise(nameof(DictionaryName));
         RaiseCounts();
     }

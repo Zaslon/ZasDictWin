@@ -83,13 +83,20 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- アプリの顔。辞書名が長くなるので小さく据える -->
-                        <v:SquircleBorder Width="24" Height="24" CornerRadius="6" Background="{DynamicResource AccentFill}"
+                        <!-- アプリアイコン。ico の画像ではなく図形で描くのは、UI 倍率でぼけず、高コントラストの白黒にも従わせるため。
+                             角の 9 は、アイコン背景の形の 37.5%（ZasDesignSystem app-icons/README.md）を 24 に当てたもの。 -->
+                        <v:SquircleBorder Width="24" Height="24" CornerRadius="9" Background="{DynamicResource AccentFill}"
                                 Margin="{v:Space '0,0,9,0'}" VerticalAlignment="Center">
-                            <TextBlock Text="Z" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource OnFill}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                            <Viewbox>
+                                <Viewbox.Resources>
+                                    <ResourceDictionary Source="/ZasDictWin;component/Themes/AppIcon.xaml" />
+                                </Viewbox.Resources>
+                                <Canvas Width="1024" Height="1024">
+                                    <Path Data="{StaticResource AppIconFigure}" Fill="{DynamicResource OnFill}" />
+                                </Canvas>
+                            </Viewbox>
                         </v:SquircleBorder>
-                        <TextBlock v:LocalizedText.Text="{Binding DictionaryName}" FontWeight="SemiBold"
+                        <TextBlock v:LocalizedText.Text="{Binding HeaderTitle}" FontWeight="SemiBold"
                                    FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h3}"
                                    VerticalAlignment="Center" Margin="{v:Space '0,0,8,0'}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                         <!-- 未保存の印。点の色や形だけでは意味が伝わらず、ツールチップは配信に映らないため、

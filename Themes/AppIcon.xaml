@@ -1,0 +1,5 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- AppIcon/build.py が書き出す。手で直さず build.py を直す。座標は 1024 × 1024 の原画のもの。 -->
+  <PathGeometry x:Key="AppIconFigure" Figures="M452,256C356,208 300,184 152,192L152,560C300,552 356,576 452,624ZM572,256C668,208 724,184 872,192L872,560C724,552 668,576 572,624ZM112,664C300,656 416,680 512,728C608,680 724,656 912,664L912,768C724,760 608,784 512,832C416,784 300,760 112,768Z" />
+</ResourceDictionary>

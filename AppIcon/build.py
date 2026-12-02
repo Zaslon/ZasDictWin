@@ -1,9 +1,9 @@
-"""アプリアイコンの原画（AppIcon/app-icon.svg）と ZasDictWin.ico を書き出す。
+"""アプリアイコンの原画（AppIcon/app-icon.svg）、ZasDictWin.ico、タイトル行に描く図柄（Themes/AppIcon.xaml）を書き出す。
 
   python AppIcon/build.py [--preview DIR]
 
 描き方と書き出しの寸法は ZasDesignSystem design-system/app-icons/README.md に従う。
-図形はこのファイルの座標を正とし、SVG もここから書き出す。SVG を手で直しても次の実行で戻る。
+図形はこのファイルの座標を正とし、SVG と XAML もここから書き出す。どちらも手で直しても次の実行で戻る。
 要るもの：Pillow。
 """
 
@@ -139,6 +139,18 @@ def write_svg():
     (HERE / "app-icon.svg").write_text(svg, encoding="utf-8", newline="\n")
 
 
+def write_xaml():
+    # タイトル行では 24px で描くので、小さな大きさの版を使う。色は配色に合わせて使う側が塗る。
+    figures = "".join(to_svg_path(s) for s in book(small=True))
+    xaml = f"""<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- AppIcon/build.py が書き出す。手で直さず build.py を直す。座標は 1024 × 1024 の原画のもの。 -->
+  <PathGeometry x:Key="AppIconFigure" Figures="{figures}" />
+</ResourceDictionary>
+"""
+    (ROOT / "Themes" / "AppIcon.xaml").write_text(xaml, encoding="utf-8", newline="\n")
+
+
 def write_ico(preview_dir):
     images = {s: render(s, p) for s, p in ICO_PADDING.items()}
     if preview_dir:
@@ -154,4 +166,5 @@ def write_ico(preview_dir):
 if __name__ == "__main__":
     preview = Path(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "--preview" else None
     write_svg()
+    write_xaml()
     write_ico(preview)
