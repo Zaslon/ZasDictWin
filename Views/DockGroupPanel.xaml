@@ -11,44 +11,46 @@
          四隅のつまみは Blender と同じ役目で、内へ引けば分割、隣へ引けば結合。 -->
     <Grid x:Name="Host">
         <!-- 外枠は持たない。隣の枠との境目は DockSplitPanel のつまみが 1px の線で描くので、ここでも
-             枠を描くと境目の線が二重・三重に重なる。 -->
-        <Border Style="{StaticResource PanelSurface}">
-            <DockPanel>
-                <!-- タブ列。1 枚でも出す（掴んで別の枠へ運ぶ取っ手を兼ねるため）。
-                     まだタブの無い枠には並べるものが無いので出さない。
-                     下余白は 0。表に出ているタブがここを跨いで区切り線まで届き、中身と地続きになる。 -->
-                <Border x:Name="TabStrip" DockPanel.Dock="Top" Background="{DynamicResource HeaderFill}"
-                        BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="{v:Space '6,6,6,0'}"
-                        Visibility="{Binding HasItems, Converter={StaticResource BoolVis}}">
-                    <ItemsControl x:Name="TabList" ItemsSource="{Binding Items}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type vm:OverlayViewModel}">
-                                <!-- 据え置きのタブ（検索・単語詳細）は運べるが閉じられない。 -->
-                                <v:SquircleBorder MouseDown="Tab_MouseDown" Style="{StaticResource DockTab}"
-                                        v:OverlayDrag.IsGrip="True">
-                                    <StackPanel Orientation="Horizontal">
-                                            <!-- 見出しは 1 行。長い題は末尾を省略してタブの幅を暴れさせない -->
-                                        <TextBlock v:LocalizedText.Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="150"
-                                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                                   FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
-                                        <Button Style="{StaticResource DockTabCloseButton}"
-                                                AutomationProperties.Name="{x:Static res:Strings.Dock_CloseTabName}"
-                                                Margin="{v:Space '6,0,0,0'}" r:IntentTrigger.OnClick="TabCloseRequested" r:IntentTrigger.Payload="{Binding}"
-                                                Visibility="{Binding IsPinned, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
-                                    </StackPanel>
-                                </v:SquircleBorder>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
+             枠を描くと境目の線が二重・三重に重なる。
+             設定画面のタブと同じく、タブ列は窓の地（Ink）、表のタブと中身は Panel で塗り分ける。
+             PanelSurface を中身だけに付けるのは、タブ列の裏タブのホバーを地の上の RowHover のままにするため。 -->
+        <DockPanel>
+            <!-- タブ列。1 枚でも出す（掴んで別の枠へ運ぶ取っ手を兼ねるため）。
+                 まだタブの無い枠には並べるものが無いので出さない。
+                 下余白は 0。表に出ているタブがここを跨いで区切り線まで届き、中身と地続きになる。 -->
+            <Border x:Name="TabStrip" DockPanel.Dock="Top" Background="{DynamicResource Ink}"
+                    BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="{v:Space '6,6,6,0'}"
+                    Visibility="{Binding HasItems, Converter={StaticResource BoolVis}}">
+                <ItemsControl x:Name="TabList" ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:OverlayViewModel}">
+                            <!-- 据え置きのタブ（検索・単語詳細）は運べるが閉じられない。 -->
+                            <v:SquircleBorder MouseDown="Tab_MouseDown" Style="{StaticResource DockTab}"
+                                    v:OverlayDrag.IsGrip="True">
+                                <StackPanel Orientation="Horizontal">
+                                        <!-- 見出しは 1 行。長い題は末尾を省略してタブの幅を暴れさせない -->
+                                    <TextBlock v:LocalizedText.Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="150"
+                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                               FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}" />
+                                    <Button Style="{StaticResource DockTabCloseButton}"
+                                            AutomationProperties.Name="{x:Static res:Strings.Dock_CloseTabName}"
+                                            Margin="{v:Space '6,0,0,0'}" r:IntentTrigger.OnClick="TabCloseRequested" r:IntentTrigger.Payload="{Binding}"
+                                            Visibility="{Binding IsPinned, Converter={StaticResource BoolVis}, ConverterParameter=invert}" />
+                                </StackPanel>
+                            </v:SquircleBorder>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
 
-                <!-- 中身は全部そのまま置いておき、表に出ているタブだけ見せる。切り替えのたびに
-                     作り直すと、ブラウザ（WebView2）が開き直しになって見ていたページが飛ぶ。 -->
+            <!-- 中身は全部そのまま置いておき、表に出ているタブだけ見せる。切り替えのたびに
+                 作り直すと、ブラウザ（WebView2）が開き直しになって見ていたページが飛ぶ。 -->
+            <Border Style="{StaticResource PanelSurface}">
                 <ItemsControl ItemsSource="{Binding Items}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -61,8 +63,8 @@
                         </Style>
                     </ItemsControl.ItemContainerStyle>
                 </ItemsControl>
-            </DockPanel>
-        </Border>
+            </Border>
+        </DockPanel>
 
         <!-- 分割で作ったまま、まだタブの無い枠。運び込むか、ここで畳むかのどちらか。 -->
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"

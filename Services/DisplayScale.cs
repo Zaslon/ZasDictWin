@@ -25,7 +25,9 @@ public static class TextStyles
         ["small"] = new(14, 1.3, 1.2),
     };
 
-    public const double MinScale = 1.0;
+    // 1.0 未満はユーザが自ら小さくするためのもの。デザインは 1.0 で行う（tokens.md「表示の設定」）。
+    public const double MinFontScale = 10 / 16.0;
+    public const double MinUiScale = 0.75;
     public const double MaxScale = 2.0;
 
     public static bool IsToken(string name) => Table.ContainsKey(name);
@@ -41,19 +43,23 @@ public static class TextStyles
     }
 
     /// <summary>
-    /// 文字の大きさの選択肢を本文の大きさ（px）で返す（16〜32）。
+    /// 文字の大きさの選択肢を本文の大きさ（px）で返す（10〜32）。
     /// ユーザは倍率より結果の大きさの方が選びやすい（tokens.md「表示の設定」）。
     /// </summary>
     public static IReadOnlyList<int> BodySizeChoices()
     {
-        var body = (int)Size("body");
+        var body = Size("body");
         var list = new List<int>();
-        for (var px = body; px <= body * MaxScale + 0.001; px += 2) list.Add(px);
+        for (var px = (int)Math.Round(body * MinFontScale); px <= body * MaxScale + 0.001; px += 2) list.Add(px);
         return list;
     }
 
     /// <summary>本文の大きさ（px）から font-scale を求める。</summary>
-    public static double ScaleForBody(int px) => Math.Clamp(px / Size("body"), MinScale, MaxScale);
+    public static double ScaleForBody(int px) => ClampFont(px / Size("body"));
+
+    public static double ClampFont(double scale) => Math.Clamp(scale, MinFontScale, MaxScale);
+
+    public static double ClampUi(double scale) => Math.Clamp(scale, MinUiScale, MaxScale);
 
     /// <summary>font-scale を、選択肢のうち最も近い本文の大きさに丸める。</summary>
     public static int NearestBody(double scale)
@@ -72,7 +78,7 @@ public static class TextStyles
     }
 
     /// <summary>UI 倍率の選択肢（%）。</summary>
-    public static IReadOnlyList<int> UiScaleChoices { get; } = new[] { 100, 125, 150, 175, 200 };
+    public static IReadOnlyList<int> UiScaleChoices { get; } = new[] { 75, 100, 125, 150, 175, 200 };
 }
 
 /// <summary>

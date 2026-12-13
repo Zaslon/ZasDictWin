@@ -27,14 +27,19 @@ public class DisplaySettingsTests : IDisposable
     }
 
     [Fact]
-    public void BodySizeChoices_Span16To32()
-        => Assert.Equal(new[] { 16, 18, 20, 22, 24, 26, 28, 30, 32 }, TextStyles.BodySizeChoices());
+    public void BodySizeChoices_Span10To32()
+        => Assert.Equal(new[] { 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32 }, TextStyles.BodySizeChoices());
+
+    [Fact]
+    public void UiScaleChoices_Span75To200()
+        => Assert.Equal(new[] { 75, 100, 125, 150, 175, 200 }, TextStyles.UiScaleChoices);
 
     [Theory]
     [InlineData(1.0, 16)]
     [InlineData(2.0, 32)]
     [InlineData(1.5, 24)]
     [InlineData(9.0, 32)]
+    [InlineData(0.1, 10)]
     public void NearestBody_SnapsToAChoice(double scale, int expected)
         => Assert.Equal(expected, TextStyles.NearestBody(scale));
 
@@ -185,7 +190,7 @@ public class DisplaySettingsTests : IDisposable
     {
         _ = new MediatorHarness(s => { s.Settings.FontScale = 3.0; s.Settings.UiScale = 0.5; });
         Assert.Equal(2.0, FontScaleState.Instance.Scale);
-        Assert.Equal(1.0, FontScaleState.Instance.UiScale);
+        Assert.Equal(TextStyles.MinUiScale, FontScaleState.Instance.UiScale);
     }
 
     // ---- メニューバー ---------------------------------------------------------------------

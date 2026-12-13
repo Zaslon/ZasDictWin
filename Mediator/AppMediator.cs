@@ -879,8 +879,8 @@ public sealed partial class AppMediator
 
     private void ApplyDisplaySettings(DisplaySettingsViewModel vm)
     {
-        Settings.UiScale = Math.Clamp(vm.UiScale, TextStyles.MinScale, TextStyles.MaxScale);
-        Settings.FontScale = Math.Clamp(vm.FontScale, TextStyles.MinScale, TextStyles.MaxScale);
+        Settings.UiScale = TextStyles.ClampUi(vm.UiScale);
+        Settings.FontScale = TextStyles.ClampFont(vm.FontScale);
         Settings.Density = vm.Density;
         Settings.UiFontFamily = vm.FontFamilyName;
         _services.SaveSettings();
@@ -892,8 +892,8 @@ public sealed partial class AppMediator
     {
         var display = FontScaleState.Instance;
         display.Density = Settings.Density;
-        display.Scale = Math.Clamp(Settings.FontScale, TextStyles.MinScale, TextStyles.MaxScale);
-        display.UiScale = Math.Clamp(Settings.UiScale, TextStyles.MinScale, TextStyles.MaxScale);
+        display.Scale = TextStyles.ClampFont(Settings.FontScale);
+        display.UiScale = TextStyles.ClampUi(Settings.UiScale);
         display.UiFont = UiFonts.Compose(Settings.UiFontFamily, Strings.Meta_UIFontFamily);
         _state.RaiseSettingsChanged();
     }

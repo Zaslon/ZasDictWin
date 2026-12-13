@@ -339,9 +339,14 @@ public class AppMediatorTests
             Assert.Equal(18 / 16.0, FontScaleState.Instance.Scale, 3);
 
             h.Send(IntentKind.ZoomFontRequested, -1);
+            Assert.Equal(1.0, h.Services.Settings.FontScale);
+
+            // 本文 10px が下限。
+            h.Send(IntentKind.ZoomFontRequested, -3);
+            Assert.Equal(10 / 16.0, h.Services.Settings.FontScale, 3);
             var saves = h.Services.SettingsSaves;
             h.Send(IntentKind.ZoomFontRequested, -1);
-            Assert.Equal(1.0, h.Services.Settings.FontScale);
+            Assert.Equal(10 / 16.0, h.Services.Settings.FontScale, 3);
             Assert.Equal(saves, h.Services.SettingsSaves);
         }
         finally { FontScaleState.Instance.Scale = 1.0; }

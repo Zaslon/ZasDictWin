@@ -32,7 +32,7 @@ public sealed class AppSettings
     public bool WindowMaximized { get; set; }
 
     // 表示の設定（ZasDesignSystem tokens.md「表示の設定」）。どれも 表示 → 表示の設定 で選んだ時点で反映する。
-    // FontScale は font-scale（1.0〜2.0）。旧版は 0.6〜3.0 を許していたので、読み込んだ値は使う側で丸める。
+    // FontScale は font-scale（0.625〜2.0）、UiScale は ui-scale（0.75〜2.0）。旧版は 0.6〜3.0 を許していたので、読み込んだ値は使う側で丸める。
     public double FontScale { get; set; } = 1.0;
     public double UiScale { get; set; } = 1.0;
     public Density Density { get; set; } = Density.Standard;
