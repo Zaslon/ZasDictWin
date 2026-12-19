@@ -134,6 +134,9 @@ public sealed class SettingsViewModel : OverlayViewModel
                 (doc.ZpdicOnline["punctuations"] as JsonArray)?
                     .Select(n => n?.GetValue<string>() ?? "") ?? Array.Empty<string>());
             IgnoredPattern = doc.ZpdicOnline["ignoredPattern"]?.GetValue<string>() ?? "";
+            var choices = EditChoices.Read(doc.Root);
+            PosChoicesText = choices.PosText;
+            TagChoicesText = choices.TagText;
         }
 
         _initialSnapshot = Snapshot();
@@ -161,7 +164,7 @@ public sealed class SettingsViewModel : OverlayViewModel
     private string Snapshot() => JsonSerializer.Serialize(new object?[]
     {
         Language, SortOrder, AutoSave, WindowWidth, WindowHeight,
-        HeksaEnabled, HeksaFontSource, HeksaFontPath, HeksaFontName, ReciprocalText, Punctuations, IgnoredPattern,
+        HeksaEnabled, HeksaFontSource, HeksaFontPath, HeksaFontName, ReciprocalText, Punctuations, IgnoredPattern, PosChoicesText, TagChoicesText,
         StreamBackground, StreamFontScale, StreamTopmost, StreamShowTranslations, StreamShowContents,
         BrowserVisible, BrowserStartUrl,
         Mode, GitHubOwner, GitHubRepo, GitHubBranch, GitHubJsonPath, GitHubChangelogPath, GitHubTokenInput, DeleteGitHubToken,
@@ -282,6 +285,17 @@ public sealed class SettingsViewModel : OverlayViewModel
 
     public string Punctuations { get; set; } = "";
     public string IgnoredPattern { get; set; } = "";
+    public string PosChoicesText { get; set; } = "";
+    public string TagChoicesText { get; set; } = "";
+
+    private string _choicesStatus = "";
+    /// <summary>選択肢の入力欄が読めなかった理由。空なら出さない。</summary>
+    public string ChoicesStatus { get => _choicesStatus; internal set => Set(ref _choicesStatus, value); }
+
+    private bool _isDictionaryTabSelected;
+    /// <summary>選択肢が読めずに［適用］を止めたとき、入力欄のあるタブを前に出す。</summary>
+    public bool IsDictionaryTabSelected { get => _isDictionaryTabSelected; set => Set(ref _isDictionaryTabSelected, value); }
+
     public bool HasDictionary { get; }
 
     /// <summary>開いている辞書の実ファイル。GitHub モードでも作業コピーとして手元に置いたファイルを

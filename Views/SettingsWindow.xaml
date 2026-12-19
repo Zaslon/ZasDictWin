@@ -232,7 +232,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem v:LocalizedText.Header="{x:Static res:Strings.Settings_TabDictionary}">
+            <TabItem v:LocalizedText.Header="{x:Static res:Strings.Settings_TabDictionary}" IsSelected="{Binding IsDictionaryTabSelected, Mode=TwoWay}">
                 <ScrollViewer Style="{StaticResource SettingsPage}">
                     <StackPanel>
                         <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_NoDictionaryWarning}" Foreground="{DynamicResource Muted}"
@@ -247,6 +247,19 @@
                             </TextBlock>
                             <TextBox Text="{Binding IgnoredPattern}" />
                             <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_DictDependentNote}"
+                                       Style="{StaticResource Label}" Margin="{v:Space '0,10,0,0'}" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,24,0,5'}">
+                                <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_PosChoicesLabel}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_PosChoicesNote}" />
+                            </TextBlock>
+                            <TextBox Text="{Binding PosChoicesText}" AcceptsReturn="True" MinHeight="140" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Margin="{v:Space '0,18,0,5'}">
+                                <Span v:LocalizedText.Text="{x:Static res:Strings.Settings_TagChoicesLabel}" /><Span Style="{StaticResource FieldNote}" v:LocalizedText.Text="{x:Static res:Strings.Settings_TagChoicesNote}" />
+                            </TextBlock>
+                            <TextBox Text="{Binding TagChoicesText}" AcceptsReturn="True" MinHeight="140" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock v:LocalizedText.Text="{Binding ChoicesStatus}" Foreground="{DynamicResource Danger}" Margin="{v:Space '0,6,0,0'}"
+                                       Visibility="{Binding ChoicesStatus, Converter={StaticResource NullVis}}" />
+                            <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Settings_EditChoicesNote}"
                                        Style="{StaticResource Label}" Margin="{v:Space '0,10,0,0'}" />
                         </StackPanel>
                     </StackPanel>

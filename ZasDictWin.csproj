@@ -38,7 +38,7 @@
 
     <!-- 上げ方の規則は CLAUDE.md の「バージョニング」を参照。AssemblyVersion / FileVersion は
          ここから SDK が導出する。 -->
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
 
     <!-- テストプロジェクトはこのフォルダの下にあるので、既定の glob で本体に取り込まれないよう外す。 -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**</DefaultItemExcludes>

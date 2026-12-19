@@ -18,12 +18,6 @@ public static class Const
     /// <summary>内容欄の「発音記号」にテキストが入っている単語に自動で付くタグ（空になったら自動で外す）。</summary>
     public const string SpecialPronTag = "特殊発音";
 
-    /// <summary>凡例でこの「##」見出しの下にある「###」見出しを、品詞の選択肢として読む。</summary>
-    public const string LegendPosHeading = "品詞";
-
-    /// <summary>凡例で先頭列の見出しがこの文字の表を、訳語のタグの一覧として読む。</summary>
-    public const string LegendTagColumn = "タグ";
-
     /// <summary>出典が自分の辞書であることを表すカタログ名。ZpDIC の照会対象ではない。</summary>
     public const string ExampleCatalogSelf = "自作";
 

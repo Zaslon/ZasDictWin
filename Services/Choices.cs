@@ -16,7 +16,7 @@ namespace ZasDictWin.Services;
 public sealed class Choices
 {
     /// <summary>品詞。訳語ごとに 1 つ選ぶ（保存時の必須項目）。
-    /// 辞書の凡例に品詞の見出しがあればそちらを使い、ここは凡例に品詞が無い辞書でだけ使う（<see cref="LegendVocabulary"/>）。</summary>
+    /// 辞書に品詞の一覧（<see cref="EditChoices"/>）があればそちらを使い、ここは一覧が無い辞書でだけ使う。</summary>
     public List<string> Pos { get; set; } = new()
     {
         "名詞", "代名詞", "固有名詞", "動詞", "記述詞", "法性記述詞", "助詞",
