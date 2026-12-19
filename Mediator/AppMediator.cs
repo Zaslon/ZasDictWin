@@ -476,6 +476,9 @@ public sealed partial class AppMediator
             case IntentKind.TranslationRowRemoveRequested:
                 if (payload is TranslationRow tr) OpenOf<WordEditViewModel>()?.RemoveTranslationRow(tr);
                 break;
+            case IntentKind.TranslationTagRemoveRequested:
+                if (payload is TranslationTag tag) tag.Row.RemoveTag(tag);
+                break;
             case IntentKind.ContentRowAddRequested:
                 if (payload is string contentType) OpenOf<WordEditViewModel>()?.AddContentType(contentType);
                 break;

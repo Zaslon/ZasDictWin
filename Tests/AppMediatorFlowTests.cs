@@ -436,6 +436,28 @@ public class AppMediatorFlowTests
         Assert.Equal((1, 0, 0), (editor.Translations.Count, editor.Variations.Count, editor.Contents.Count));
     }
 
+    [Fact]
+    public void WordEditor_ReadsPickListsFromTheMarkdownLegend()
+    {
+        var h = new MediatorHarness();
+        var legend = "## 品詞\n### 名詞\n### 接中辞\n## 訳語\n| タグ | 意味 |\n| --- | --- |\n| 音 | 音楽 |\n";
+        var doc = new OtmDocument(new JsonObject { ["legend"] = legend },
+            new[] { MediatorHarness.NewWord(1, "ab", "【音】指揮者") }, "d.json");
+        h.Services.Docs["d.json"] = doc;
+        h.Services.NextOpenPath = "d.json";
+        h.Send(IntentKind.OpenDictionaryRequested);
+
+        h.Send(IntentKind.EditWordRequested, h.State.AllWords[0]);
+        var editor = h.Open<WordEditViewModel>()!;
+        Assert.Equal(new[] { "名詞", "接中辞" }, editor.PosTitles);
+        var row = editor.Translations[0];
+        Assert.Equal("指揮者", row.FormsText);
+
+        h.Send(IntentKind.TranslationTagRemoveRequested, row.Tags[0]);
+        Assert.Empty(row.Tags);
+        Assert.Equal(new[] { "指揮者" }, editor.BuildTranslations()[0].Forms);
+    }
+
     // ---- 例文 ------------------------------------------------------------------------
 
     [Fact]

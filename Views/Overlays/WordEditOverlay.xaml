@@ -68,6 +68,49 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="{v:Space '0,0,16,0'}">
+                                                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_PartOfSpeech}" Style="{StaticResource Label}" Margin="{v:Space '0,0,0,4'}" />
+                                                <v:DropDown Width="220" Placeholder="{x:Static res:Strings.WordEdit_PosPlaceholder}"
+                                                            ItemsSource="{Binding DataContext.PosTitles, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            SelectedItem="{Binding Title}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock v:LocalizedText.Text="{x:Static res:Strings.WordEdit_TranslationTagsLabel}" Style="{StaticResource Label}" Margin="{v:Space '0,0,0,4'}" />
+                                                <WrapPanel>
+                                                    <ItemsControl ItemsSource="{Binding Tags}" IsTabStop="False" VerticalAlignment="Center">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="{x:Type vm:TranslationTag}">
+                                                                <v:SquircleBorder Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Divider}"
+                                                                        BorderThickness="1" CornerRadius="6" Padding="{v:Space '10,0,2,0'}" Margin="{v:Space '0,0,6,6'}">
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontFamily="{x:Static res:Strings.ContentFont}" />
+                                                                        <Button Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="{v:Space '4,0,0,0'}" Padding="{v:Space '4,0'}"
+                                                                                MinWidth="28" MinHeight="28"
+                                                                                AutomationProperties.Name="{Binding Name, StringFormat={x:Static res:Strings.WordEdit_RemoveTagName}}"
+                                                                                r:IntentTrigger.OnClick="TranslationTagRemoveRequested"
+                                                                                r:IntentTrigger.Payload="{Binding}" />
+                                                                    </StackPanel>
+                                                                </v:SquircleBorder>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <!-- 選ぶと VM がタグを付けて選択を空に戻すので、この欄はいつも「付ける」入口のまま。 -->
+                                                    <v:DropDown Width="180" Margin="{v:Space '0,0,0,6'}" VerticalAlignment="Top"
+                                                                Placeholder="{x:Static res:Strings.WordEdit_TagPlaceholder}"
+                                                                ItemsSource="{Binding AvailableTags}" DisplayMemberPath="Label"
+                                                                SelectedItem="{Binding TagToAdd}"
+                                                                Visibility="{Binding CanAddTags, Converter={StaticResource BoolVis}}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid Margin="{v:Space '0,4,0,0'}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <!-- Background を敷かないと透明な部分でマウスを拾えず、掴める幅が字の太さだけになる -->
@@ -84,10 +127,6 @@
                                                     r:IntentTrigger.OnClick="TranslationRowRemoveRequested"
                                                     r:IntentTrigger.Payload="{Binding}" />
                                         </Grid>
-                                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Label_PartOfSpeech}" Style="{StaticResource Label}" Margin="{v:Space '0,8,0,4'}" />
-                                        <v:DropDown HorizontalAlignment="Left" Width="220" Placeholder="{x:Static res:Strings.WordEdit_PosPlaceholder}"
-                                                    ItemsSource="{Binding DataContext.PosTitles, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    SelectedItem="{Binding Title}" />
                                     </StackPanel>
                                 </v:SquircleBorder>
                             </DataTemplate>

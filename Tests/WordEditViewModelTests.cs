@@ -188,4 +188,111 @@ public class WordEditViewModelTests
         Assert.Empty(vm.Translations);
         Assert.Empty(vm.Variations);
     }
+
+    private const string Legend = """
+        # 凡例
+        ## 品詞
+        ### 名詞
+        物体や概念を示す語。
+        ### 接中辞
+        ## 訳語
+        | タグ | 意味 |
+        | --- | --- |
+        | 音 | 音楽 |
+        | 俗 | 俗語、口語 |
+        | 挨拶 | 挨拶 |
+        ### 【前置】
+        品詞の見出しではない。
+        """;
+
+    private static Word Tagged(params string[] forms)
+    {
+        var w = W(1, "semom");
+        w.Translations.Add(new Translation { Title = "名詞", Forms = forms.ToList() });
+        return w;
+    }
+
+    private static WordEditViewModel EditorWithLegend(Word? source = null)
+        => new(source, new ObservableCollection<Word>(), Relations,
+            new SearchService(new TextProcessor(null, null), null), legend: LegendVocabulary.Parse(Legend));
+
+    [Fact]
+    public void Legend_SuppliesPartsOfSpeechAndTags()
+    {
+        var legend = LegendVocabulary.Parse(Legend);
+
+        Assert.Equal(new[] { "名詞", "接中辞" }, legend.PartsOfSpeech);
+        Assert.Equal(new[] { "音 — 音楽", "俗 — 俗語、口語", "挨拶" }, legend.TranslationTags.Select(t => t.Label));
+        Assert.Equal(new[] { "名詞", "接中辞" }, EditorWithLegend().PosTitles);
+    }
+
+    [Fact]
+    public void Legend_WithoutPartsOfSpeech_FallsBackToChoices()
+    {
+        Assert.Equal(Choices.Current.Pos, Editor().PosTitles);
+        Assert.Empty(LegendVocabulary.Parse("# 凡例\n本文だけ").PartsOfSpeech);
+    }
+
+    [Fact]
+    public void LeadingTags_SplitIntoChipsAndRoundTripUnchanged()
+    {
+        var vm = EditorWithLegend(Tagged("【俗】【音】愛人", "妾", "【未知】は先頭でなければ訳語のまま"));
+        var row = vm.Translations[0];
+
+        Assert.Equal(new[] { "俗", "音" }, row.Tags.Select(t => t.Name));
+        Assert.Equal("愛人, 妾, 【未知】は先頭でなければ訳語のまま", row.FormsText);
+        Assert.Equal(new[] { "挨拶" }, row.AvailableTags.Select(t => t.Name));
+        Assert.False(vm.HasChanges);
+        Assert.Equal(new[] { "【俗】【音】愛人", "妾", "【未知】は先頭でなければ訳語のまま" }, vm.BuildTranslations()[0].Forms);
+    }
+
+    [Fact]
+    public void TagsMissingFromLegend_AreKeptAsChips()
+    {
+        var vm = EditorWithLegend(Tagged("【古】昔の語"));
+
+        Assert.Equal("古", Assert.Single(vm.Translations[0].Tags).Name);
+        Assert.Equal(new[] { "【古】昔の語" }, vm.BuildTranslations()[0].Forms);
+    }
+
+    [Fact]
+    public void ChoosingATag_AddsItOnceAndClearsTheDropDown()
+    {
+        var vm = EditorWithLegend(Tagged("指揮者"));
+        var row = vm.Translations[0];
+        var music = row.AvailableTags.First(t => t.Name == "音");
+
+        row.TagToAdd = music;
+        row.TagToAdd = music;
+
+        Assert.Null(row.TagToAdd);
+        Assert.Equal("音", Assert.Single(row.Tags).Name);
+        Assert.DoesNotContain(music, row.AvailableTags);
+        Assert.Equal(new[] { "【音】指揮者" }, vm.BuildTranslations()[0].Forms);
+        Assert.True(vm.HasChanges);
+
+        row.RemoveTag(row.Tags[0]);
+        Assert.Contains(music, row.AvailableTags);
+        Assert.False(vm.HasChanges);
+    }
+
+    [Fact]
+    public void TagOnlyRow_IsSavedAndStillNeedsAPartOfSpeech()
+    {
+        var vm = EditorWithLegend();
+        var row = vm.Translations[0];
+        row.TagToAdd = row.AvailableTags[0];
+
+        Assert.False(vm.Validate());
+        row.Title = "名詞";
+        Assert.True(vm.Validate());
+        Assert.Equal(new[] { "【音】" }, Assert.Single(vm.BuildTranslations()).Forms);
+    }
+
+    [Fact]
+    public void NoLegendTags_HidesTheTagDropDown()
+    {
+        Assert.False(Editor().Translations[0].CanAddTags);
+        Assert.True(EditorWithLegend().Translations[0].CanAddTags);
+    }
 }

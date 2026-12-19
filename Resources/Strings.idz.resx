@@ -211,6 +211,9 @@
   <data name="WordEdit_DragTooltip" xml:space="preserve"><value>ドラッグで並べ替え</value></data>
   <data name="Label_PartOfSpeech" xml:space="preserve"><value>品詞</value></data>
   <data name="WordEdit_PosPlaceholder" xml:space="preserve"><value>品詞を選ぶ</value></data>
+  <data name="WordEdit_TranslationTagsLabel" xml:space="preserve"><value>タグ</value></data>
+  <data name="WordEdit_TagPlaceholder" xml:space="preserve"><value>タグを付ける</value></data>
+  <data name="WordEdit_RemoveTagName" xml:space="preserve"><value>タグ「{0}」を外す</value></data>
   <data name="Label_Content" xml:space="preserve"><value>内容</value></data>
   <data name="WordEdit_PronHint" xml:space="preserve"><value>発音記号を追加すると特殊発音タグを自動付与</value></data>
   <data name="WordEdit_RelationsHeading" xml:space="preserve"><value>関連語</value></data>

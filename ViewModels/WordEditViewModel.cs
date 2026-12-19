@@ -1,18 +1,100 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using ZasDictWin.Models;
 using ZasDictWin.Resources;
 using ZasDictWin.Services;
 
 namespace ZasDictWin.ViewModels;
 
+/// <summary>訳語行に付いたタグ 1 つ。外すボタンの Payload に行ごと渡すため、行への参照を持つ。</summary>
+public sealed record TranslationTag(TranslationRow Row, string Name);
+
+/// <summary>
+/// 訳語 1 行。辞書では「【音】【俗】指揮者, コンダクター」のように、最初の訳語の先頭にタグを並べて書く。
+/// 編集中はタグを <see cref="Tags"/> に分けて持ち、保存時に最初の訳語の先頭へ戻す。
+/// 先頭以外に書いた【】は訳語の文字として扱い、そのまま残す。
+/// </summary>
 public sealed class TranslationRow : ViewModelBase
 {
+    private static readonly Regex LeadingTags = new(@"^(?:【([^】]*)】)+");
+
+    private readonly IReadOnlyList<LegendTag> _legendTags;
     private string _title = "";
     private string _formsText = "";
+
+    public TranslationRow(IReadOnlyList<LegendTag> legendTags)
+    {
+        _legendTags = legendTags;
+        RefreshAvailableTags();
+    }
+
+    public TranslationRow(Translation source, IReadOnlyList<LegendTag> legendTags) : this(legendTags)
+    {
+        Title = source.Title;
+        var forms = source.Forms.ToList();
+        if (forms.Count > 0 && LeadingTags.Match(forms[0]) is { Success: true } m)
+        {
+            foreach (Capture c in m.Groups[1].Captures) Tags.Add(new TranslationTag(this, c.Value));
+            forms[0] = forms[0][m.Length..];
+            if (forms[0].Length == 0) forms.RemoveAt(0);
+            RefreshAvailableTags();
+        }
+        FormsText = string.Join(", ", forms);
+    }
+
     public string Title { get => _title; set => Set(ref _title, value); }
     /// <summary>「犬, 狗」のようにカンマ区切りで編集し、確定時に forms 配列へ戻す。</summary>
     public string FormsText { get => _formsText; set => Set(ref _formsText, value); }
+
+    /// <summary>付けた順。保存時もこの順で【】を並べる。</summary>
+    public ObservableCollection<TranslationTag> Tags { get; } = new();
+
+    /// <summary>凡例のタグのうち、この行にまだ付けていないもの。</summary>
+    public ObservableCollection<LegendTag> AvailableTags { get; } = new();
+
+    /// <summary>凡例にタグの一覧が無い辞書では追加のプルダウンを出さない。</summary>
+    public bool CanAddTags => _legendTags.Count > 0;
+
+    /// <summary>プルダウンで選んだタグを付ける。付けたらプルダウンは空に戻す（同じ欄で続けて選べるように）。</summary>
+    public LegendTag? TagToAdd
+    {
+        get => null;
+        set
+        {
+            if (value is not null && Tags.All(t => t.Name != value.Name))
+            {
+                Tags.Add(new TranslationTag(this, value.Name));
+                RefreshAvailableTags();
+            }
+            Raise();
+        }
+    }
+
+    internal void RemoveTag(TranslationTag tag)
+    {
+        if (Tags.Remove(tag)) RefreshAvailableTags();
+    }
+
+    public bool IsEmpty => string.IsNullOrWhiteSpace(FormsText) && string.IsNullOrWhiteSpace(Title) && Tags.Count == 0;
+
+    internal Translation Build(Func<string, List<string>> split)
+    {
+        var forms = split(FormsText);
+        var prefix = string.Concat(Tags.Select(t => $"【{t.Name}】"));
+        if (prefix.Length > 0)
+        {
+            if (forms.Count == 0) forms.Add(prefix);
+            else forms[0] = prefix + forms[0];
+        }
+        return new Translation { Title = Title.Trim(), Forms = forms };
+    }
+
+    private void RefreshAvailableTags()
+    {
+        AvailableTags.Clear();
+        foreach (var t in _legendTags.Where(t => Tags.All(x => x.Name != t.Name))) AvailableTags.Add(t);
+    }
 }
 
 public sealed class ContentRow : ViewModelBase
@@ -49,6 +131,7 @@ public sealed class WordEditViewModel : OverlayViewModel
     private readonly ObservableCollection<Word> _allWords;
     private readonly RelationService _relations;
     private readonly SearchService _search;
+    private readonly IReadOnlyList<LegendTag> _legendTags;
 
     private string _form = "";
     private string _relationQuery = "";
@@ -61,8 +144,11 @@ public sealed class WordEditViewModel : OverlayViewModel
     private readonly string _initialSnapshot;
 
     public WordEditViewModel(Word? source, ObservableCollection<Word> allWords, RelationService relations,
-                             SearchService search, string initialForm = "")
+                             SearchService search, string initialForm = "", LegendVocabulary? legend = null)
     {
+        legend ??= LegendVocabulary.Empty;
+        _legendTags = legend.TranslationTags;
+        PosTitles = legend.PartsOfSpeech.Count > 0 ? legend.PartsOfSpeech : Choices.Current.Pos;
         _allWords = allWords;
         _relations = relations;
         _search = search;
@@ -75,7 +161,7 @@ public sealed class WordEditViewModel : OverlayViewModel
             Form = source.Form;
             TagsText = string.Join(", ", source.Tags);
             foreach (var t in source.Translations)
-                Translations.Add(new TranslationRow { Title = t.Title, FormsText = string.Join(", ", t.Forms) });
+                Translations.Add(new TranslationRow(t, _legendTags));
             // 語法→文化→用例→語源→（その他の既存タイトル）の順で初期表示する
             foreach (var c in source.Contents.OrderBy(c => ContentRank(c.Title)))
                 Contents.Add(new ContentRow { Title = c.Title, Text = c.Text });
@@ -87,7 +173,7 @@ public sealed class WordEditViewModel : OverlayViewModel
         else
         {
             Form = initialForm.Trim();
-            Translations.Add(new TranslationRow());
+            Translations.Add(new TranslationRow(_legendTags));
         }
 
         RelationTitles = new ObservableCollection<string>(relations.Titles);
@@ -111,13 +197,11 @@ public sealed class WordEditViewModel : OverlayViewModel
         set => Set(ref _validationMessage, value);
     }
 
-    /// <summary>訳語は品詞の選択が必須。何らかの内容がある行（訳語または品詞が入力済み）に、
+    /// <summary>訳語は品詞の選択が必須。何らかの内容がある行（訳語・品詞・タグのどれかが入力済み）に、
     /// 選択肢にある品詞が選ばれていない場合は保存を止める。完全に空の行は無視して保存する。</summary>
     internal bool Validate()
     {
-        var missing = Translations.Any(t =>
-            (!string.IsNullOrWhiteSpace(t.FormsText) || !string.IsNullOrWhiteSpace(t.Title)) &&
-            !PosTitles.Contains(t.Title.Trim()));
+        var missing = Translations.Any(t => !t.IsEmpty && !PosTitles.Contains(t.Title.Trim()));
         ValidationMessage = missing
             ? Strings.WordEdit_ValidationPos
             : "";
@@ -145,8 +229,8 @@ public sealed class WordEditViewModel : OverlayViewModel
     public ObservableCollection<VariationRow> Variations { get; } = new();
     public ObservableCollection<RelationRow> Relations { get; } = new();
 
-    /// <summary>訳語の品詞プルダウンに並べる語彙（choices.json の Pos）。</summary>
-    public IReadOnlyList<string> PosTitles { get; } = Choices.Current.Pos;
+    /// <summary>訳語の品詞プルダウンに並べる語彙。凡例に品詞が無ければ choices.json の Pos。</summary>
+    public IReadOnlyList<string> PosTitles { get; }
 
     /// <summary>まだ追加していない内容欄の種類。追加済みの種類はここから消える。</summary>
     public ObservableCollection<string> AvailableContentTypes { get; } = new();
@@ -174,7 +258,7 @@ public sealed class WordEditViewModel : OverlayViewModel
 
     // ---- 書きかけの行の増減（辞書へは保存まで書かない）-----------------------
 
-    internal void AddTranslationRow() => Translations.Add(new TranslationRow());
+    internal void AddTranslationRow() => Translations.Add(new TranslationRow(_legendTags));
 
     internal void RemoveTranslationRow(TranslationRow row) => Translations.Remove(row);
 
@@ -239,12 +323,8 @@ public sealed class WordEditViewModel : OverlayViewModel
     }
 
     public List<Translation> BuildTranslations() => Translations
-        .Where(t => !string.IsNullOrWhiteSpace(t.FormsText) || !string.IsNullOrWhiteSpace(t.Title))
-        .Select(t => new Translation
-        {
-            Title = t.Title.Trim(),
-            Forms = SplitList(t.FormsText)
-        }).ToList();
+        .Where(t => !t.IsEmpty)
+        .Select(t => t.Build(SplitList)).ToList();
 
     public List<string> BuildTags()
     {

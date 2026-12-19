@@ -59,7 +59,7 @@ public enum IntentKind
     SettingsModeSelected, SettingsThemeSelected, SettingsHighContrastSelected, SettingsReciprocalResetRequested,
 
     // ---- 編集フォームの行（書きかけの入れ物を触るだけ。辞書へは保存まで書かない）----
-    TranslationRowAddRequested, TranslationRowRemoveRequested,
+    TranslationRowAddRequested, TranslationRowRemoveRequested, TranslationTagRemoveRequested,
     ContentRowAddRequested, ContentRowRemoveRequested,
     VariationRowAddRequested, VariationRowRemoveRequested,
     RelationRowAddRequested, RelationRowRemoveRequested,
