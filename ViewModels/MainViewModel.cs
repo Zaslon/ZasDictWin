@@ -133,7 +133,7 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>単語数ウィンドウに出す総語数。絞り込みには連動させない（配信で見せるのは辞書の規模）。</summary>
     public string WordCountLabel => string.Format(Strings.Main_WordCountLabel, _document?.Words.Count ?? 0);
 
-    /// <summary>AssemblyVersion（csproj の ApplyVersionPatch が組み立てる）をそのまま表示する。</summary>
+    /// <summary>AssemblyVersion（csproj の Version から導出される）をそのまま表示する。</summary>
     public string VersionLabel => string.Format(Strings.Main_VersionLabel, System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?");
 
     public bool IsGitHubMode => Settings.Mode == EditMode.GitHub;

@@ -36,20 +36,9 @@
          対応言語を増やしてもここは触らなくてよい。 -->
     <SatelliteResourceLanguages>ja;en</SatelliteResourceLanguages>
 
-    <!-- バージョンの末尾（パッチ番号）は VersionPatchFile に永続化する。ファイルの中身は
-         「最後に配布した番号」ではなく「次のビルドが名乗る番号」。
-         Major.Minor はここで直接編集する。 -->
-    <VersionMajor>1</VersionMajor>
-    <VersionMinor>3</VersionMinor>
-    <VersionPatchFile>$(MSBuildProjectDirectory)\version.patch.txt</VersionPatchFile>
-
-    <!-- 番号を進めるのは人手のビルドだけにする。AI エージェント (Claude Code など) や CI が
-         動作確認のために繰り返しビルドすると番号が無駄に飛ぶため、それらのシェルにだけ注入される
-         環境変数を見て除外する。CLAUDECODE / AI_AGENT は利用者自身のターミナルには存在しないので、
-         人手のビルドと区別できる。
-         明示的に制御したいときは -p:BumpVersion=true / -p:BumpVersion=false を渡す。 -->
-    <BumpVersion Condition="'$(BumpVersion)' == '' And ('$(CLAUDECODE)' != '' Or '$(AI_AGENT)' != '' Or '$(CI)' != '')">false</BumpVersion>
-    <BumpVersion Condition="'$(BumpVersion)' == ''">true</BumpVersion>
+    <!-- 上げ方の規則は CLAUDE.md の「バージョニング」を参照。AssemblyVersion / FileVersion は
+         ここから SDK が導出する。 -->
+    <Version>1.3.28</Version>
 
     <!-- テストプロジェクトはこのフォルダの下にあるので、既定の glob で本体に取り込まれないよう外す。 -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**</DefaultItemExcludes>
@@ -90,35 +79,6 @@
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
                              Condition="'%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
     </ItemGroup>
-  </Target>
-
-  <!-- IDE のデザインタイムビルドでは走らせない（IntelliSense のたびに末尾が増えてしまうため）。
-       BuildingProject はコンパイルを伴う実ビルドでのみ true になる。
-       WPF は XAML コンパイルのため本体とは別に "_wpftmp" という一時プロジェクトでもこのファイルを
-       ビルドし直す（本体より先に走る）。ここでも条件に一致してしまい 1 回のビルドで 2 回加算されるため、
-       一時プロジェクトでは走らせない。
-       GetAssemblyVersion より前に Version を確定させる必要がある。GenerateAssemblyInfo を
-       BeforeTargets に指定しても、その DependsOnTargets（CoreGenerateAssemblyInfo 経由で
-       GetAssemblyVersion）は先に走ってしまい間に合わない。 -->
-  <Target Name="ApplyVersionPatch" BeforeTargets="BeforeBuild;GetAssemblyVersion"
-          Condition="'$(BuildingProject)' == 'true' And '$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectName.Contains('_wpftmp'))">
-    <ReadLinesFromFile File="$(VersionPatchFile)" Condition="Exists('$(VersionPatchFile)')">
-      <Output TaskParameter="Lines" ItemName="_VersionPatchLine" />
-    </ReadLinesFromFile>
-    <PropertyGroup>
-      <VersionPatch>@(_VersionPatchLine)</VersionPatch>
-      <VersionPatch Condition="'$(VersionPatch)' == ''">0</VersionPatch>
-    </PropertyGroup>
-    <!-- 進めないビルドでも Version の組み立ては行う。今回名乗った番号を使い切ったものとして
-         書き戻すので、進めるビルドの次は必ず新しい番号になる。 -->
-    <WriteLinesToFile Condition="'$(BumpVersion)' == 'true'"
-                      File="$(VersionPatchFile)" Lines="$([MSBuild]::Add($(VersionPatch), 1))" Overwrite="true" />
-    <PropertyGroup>
-      <Version>$(VersionMajor).$(VersionMinor).$(VersionPatch)</Version>
-      <AssemblyVersion>$(Version)</AssemblyVersion>
-      <FileVersion>$(Version)</FileVersion>
-      <InformationalVersion>$(Version)</InformationalVersion>
-    </PropertyGroup>
   </Target>
 
   <!-- リリース後の後片付け。dotnet clean は最後のビルドが記録したファイルしか消さず publish\ が
