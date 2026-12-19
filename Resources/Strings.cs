@@ -267,7 +267,7 @@ public static class Strings
     public static string Label_PartOfSpeech => Get();
     public static string WordEdit_PosPlaceholder => Get();
     public static string WordEdit_TranslationTagsLabel => Get();
-    public static string WordEdit_TagPlaceholder => Get();
+    public static string WordEdit_AddTagButton => Get();
     public static string WordEdit_RemoveTagName => Get();
     public static string Label_Content => Get();
     public static string WordEdit_PronHint => Get();

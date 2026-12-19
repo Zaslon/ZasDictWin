@@ -235,7 +235,7 @@
   <data name="Label_PartOfSpeech" xml:space="preserve"><value>Part of Speech</value></data>
   <data name="WordEdit_PosPlaceholder" xml:space="preserve"><value>Choose a part of speech</value></data>
   <data name="WordEdit_TranslationTagsLabel" xml:space="preserve"><value>Tags</value></data>
-  <data name="WordEdit_TagPlaceholder" xml:space="preserve"><value>Add a tag</value></data>
+  <data name="WordEdit_AddTagButton" xml:space="preserve"><value>＋ Tag</value></data>
   <data name="WordEdit_RemoveTagName" xml:space="preserve"><value>Remove the tag "{0}"</value></data>
   <data name="Label_Content" xml:space="preserve"><value>Content</value></data>
   <data name="WordEdit_PronHint" xml:space="preserve"><value>Adding a pronunciation automatically adds the special-pronunciation tag</value></data>

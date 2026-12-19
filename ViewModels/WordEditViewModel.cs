@@ -47,7 +47,7 @@ public sealed class TranslationRow : ViewModelBase
     /// <summary>「犬, 狗」のようにカンマ区切りで編集し、確定時に forms 配列へ戻す。</summary>
     public string FormsText { get => _formsText; set => Set(ref _formsText, value); }
 
-    /// <summary>付けた順。保存時もこの順で【】を並べる。</summary>
+    /// <summary>画面に並べた順（掴んで並べ替えられる）。保存時もこの順で【】を並べる。</summary>
     public ObservableCollection<TranslationTag> Tags { get; } = new();
 
     /// <summary>選択肢のタグのうち、この行にまだ付けていないもの。</summary>

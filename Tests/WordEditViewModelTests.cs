@@ -260,6 +260,18 @@ public class WordEditViewModelTests
     }
 
     [Fact]
+    public void ReorderedTags_AreSavedInTheNewOrder()
+    {
+        var vm = EditorWithChoices(Tagged("【俗】【音】愛人"));
+        var row = vm.Translations[0];
+
+        row.Tags.Move(1, 0);
+
+        Assert.Equal(new[] { "【音】【俗】愛人" }, vm.BuildTranslations()[0].Forms);
+        Assert.True(vm.HasChanges);
+    }
+
+    [Fact]
     public void TagOnlyRow_IsSavedAndStillNeedsAPartOfSpeech()
     {
         var vm = EditorWithChoices();

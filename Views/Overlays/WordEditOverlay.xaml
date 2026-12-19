@@ -83,12 +83,15 @@
                                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                                                         </ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
+                                                            <!-- 塗りのチップ（tokens.md radius-chip、塗りの上は白）。チップ全体がつまみで、掴んで左右へ運ぶと並びが変わる。
+                                                                 Background を塗ってあるので透明な部分でもマウスを拾える。 -->
                                                             <DataTemplate DataType="{x:Type vm:TranslationTag}">
-                                                                <v:SquircleBorder Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Divider}"
-                                                                        BorderThickness="1" CornerRadius="6" Padding="{v:Space '10,0,2,0'}" Margin="{v:Space '0,0,6,6'}">
+                                                                <v:SquircleBorder Background="{DynamicResource AccentFill}" CornerRadius="6" Padding="{v:Space '10,0,2,0'}" Margin="{v:Space '0,0,6,6'}"
+                                                                        v:RowDrag.IsGrip="True" ToolTip="{x:Static res:Strings.WordEdit_DragTooltip}">
                                                                     <StackPanel Orientation="Horizontal">
-                                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontFamily="{x:Static res:Strings.ContentFont}" />
-                                                                        <Button Content="{StaticResource Icon_close}" Style="{StaticResource GhostButton}" Margin="{v:Space '4,0,0,0'}" Padding="{v:Space '4,0'}"
+                                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontFamily="{x:Static res:Strings.ContentFont}"
+                                                                                   Foreground="{DynamicResource OnFill}" FontWeight="SemiBold" />
+                                                                        <Button Content="{StaticResource Icon_close}" Style="{StaticResource ChipButton}" Margin="{v:Space '4,0,0,0'}" Padding="{v:Space '4,0'}"
                                                                                 MinWidth="28" MinHeight="28"
                                                                                 AutomationProperties.Name="{Binding Name, StringFormat={x:Static res:Strings.WordEdit_RemoveTagName}}"
                                                                                 r:IntentTrigger.OnClick="TranslationTagRemoveRequested"
@@ -98,9 +101,8 @@
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <!-- 選ぶと VM がタグを付けて選択を空に戻すので、この欄はいつも「付ける」入口のまま。 -->
-                                                    <v:DropDown Width="180" Margin="{v:Space '0,0,0,6'}" VerticalAlignment="Top"
-                                                                Placeholder="{x:Static res:Strings.WordEdit_TagPlaceholder}"
+                                                    <v:DropDown Style="{StaticResource AddDropDown}" Margin="{v:Space '0,0,0,6'}" VerticalAlignment="Top"
+                                                                Placeholder="{x:Static res:Strings.WordEdit_AddTagButton}"
                                                                 ItemsSource="{Binding AvailableTags}" DisplayMemberPath="Label"
                                                                 SelectedItem="{Binding TagToAdd}"
                                                                 Visibility="{Binding CanAddTags, Converter={StaticResource BoolVis}}" />

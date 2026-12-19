@@ -24,6 +24,9 @@ public static class RowDrag
 
     public static bool GetIsGrip(DependencyObject o) => (bool)o.GetValue(IsGripProperty);
 
+    /// <summary>掴んでいる行の項目。マウスを捕まえられるのは同時にひとつなので、掴みもひとつに限られる。</summary>
+    private static object? _dragged;
+
     /// <summary>
     /// 行を <paramref name="from"/> から <paramref name="to"/> へ運ぶ。並べ替えは Move（持っていれば）で行う。
     /// 取り除いて差し込み直すと行そのものが作り直され、掴んだままの行の入力状態
@@ -67,6 +70,7 @@ public static class RowDrag
 
         var index = source.IndexOf(grip.DataContext);
         if (index < 0) return;
+        _dragged = grip.DataContext;
 
         // 並べ替えの対象（一覧そのもの）は Payload で預ける。行の実体は View にしか無い。
         var args = new UiIntentEventArgs(IntentKind.RowGripPressed, list) { ScreenPoint = PointerCapture.ScreenOf(grip, e) };
@@ -85,7 +89,7 @@ public static class RowDrag
         if (sender is not ItemsControl list || e.LeftButton != MouseButtonState.Pressed) return;
         var at = e.GetPosition(list);
         var args = new UiIntentEventArgs(IntentKind.PointerMoved) { ScreenPoint = PointerCapture.ScreenOf(list, e) };
-        args.Context.RowIndex = IndexAt(list, at.Y);
+        args.Context.RowIndex = IndexAt(list, at);
         args.Context.LeafLocalPoint = at;
         list.RaiseIntent(args);
     }
@@ -110,24 +114,32 @@ public static class RowDrag
         list.MouseMove -= OnListMouseMove;
         list.MouseLeftButtonUp -= OnListMouseUp;
         list.LostMouseCapture -= OnListLostCapture;
+        _dragged = null;
     }
 
     /// <summary>
-    /// 一覧の中で <paramref name="y"/>（一覧を基準にした縦位置）が指す行の番号。
-    /// 行の高さは揃っていないので、上から順に中心線を跨いだかどうかで決める。
+    /// <paramref name="at"/>（一覧を基準にした位置）で離したときの、運んでいる行の行き先の番号。
+    /// 運んでいる行を除き、中心を越えた行の数を数える。運んでいる行も数えると、幅や高さの違う行と
+    /// 入れ替わった直後に、同じ位置のまま元の並びへ跳ね返る。
     /// </summary>
-    private static int IndexAt(ItemsControl list, double y)
+    private static int IndexAt(ItemsControl list, Point at)
     {
-        var count = list.Items.Count;
-        for (var i = 0; i < count; i++)
+        var slot = 0;
+        for (var i = 0; i < list.Items.Count; i++)
         {
-            if (list.ItemContainerGenerator.ContainerFromIndex(i) is not FrameworkElement row) continue;
-            if (!row.IsVisible) continue;
-            var top = row.TransformToAncestor(list).Transform(new Point(0, 0)).Y;
-            if (y < top + row.ActualHeight / 2) return i;
+            if (Equals(list.Items[i], _dragged)) continue;
+            if (list.ItemContainerGenerator.ContainerFromIndex(i) is not FrameworkElement row || !row.IsVisible) continue;
+            var box = row.TransformToAncestor(list).TransformBounds(new Rect(row.RenderSize));
+            if (IsPast(row, box, at)) slot++;
         }
-        return count - 1;
+        return slot;
     }
+
+    /// <summary>折り返して横に並ぶ一覧（訳語のタグ）は読む順で比べ、縦に積む一覧は縦位置だけで比べる。</summary>
+    private static bool IsPast(FrameworkElement row, Rect box, Point at)
+        => VisualTreeHelper.GetParent(row) is WrapPanel
+            ? at.Y >= box.Bottom || (at.Y >= box.Top && at.X > box.Left + box.Width / 2)
+            : at.Y > box.Top + box.Height / 2;
 
     private static ItemsControl? Ancestor(DependencyObject o)
     {

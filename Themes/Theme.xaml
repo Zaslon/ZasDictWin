@@ -1359,6 +1359,52 @@
         </Setter>
     </Style>
 
+    <!-- 選ぶと VM が項目を付けて選択を空に戻すプルダウン（訳語のタグ）。いつも追加の入口なので、
+         閉じた形は入力欄ではなく「＋ 発音記号」等と同じテキストのボタン（GhostButton）に見せ、Placeholder を見出しにする。 -->
+    <Style x:Key="AddDropDown" TargetType="{x:Type v:DropDown}" BasedOn="{StaticResource {x:Type v:DropDown}}">
+        <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="{v:Space '9,5'}" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type v:DropDown}">
+                    <v:SquircleBorder x:Name="bd" CornerRadius="8" Background="{TemplateBinding Background}">
+                        <TextBlock v:LocalizedText.Text="{Binding Placeholder, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Margin="{TemplateBinding Padding}" VerticalAlignment="Center" TextWrapping="NoWrap" />
+                    </v:SquircleBorder>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource RowHover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ButtonTextHover}" />
+                        </Trigger>
+                        <Trigger Property="IsOpen" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource RowHover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource GhostTextActive}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 塗りのチップ（訳語のタグ）の中の外すボタン。GhostButton の文字色とホバーの面は地の上の色で、
+         塗りの上では読めないため、塗りの上の白と塗りの濃淡で示す（tokens.md「塗りの上の文字と印は white」）。 -->
+    <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentFillHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentFillActive}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnFill}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- 開いた一覧の器。影を使わない方針なので、下地（Panel）より一段明るい面と、Line より明るい枠で
          せり出して見せる。枠をアクセント色にすると、中の選択行（AccentDim）と色がぶつかる。 -->
     <Style x:Key="DropDownPanel" TargetType="v:SquircleBorder">
