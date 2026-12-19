@@ -1048,6 +1048,16 @@ public sealed partial class AppMediator
 
     private void ApplySettingsForm(SettingsViewModel form, Guid? hostId)
     {
+        // 読めない選択肢があれば、ほかの項目も含めて何も反映せずに止める（一部だけ反映されると、何が効いたか分からない）。
+        var choices = EditChoices.Parse(form.PosChoicesText, form.TagChoicesText, out var badLine);
+        if (choices is null)
+        {
+            form.ChoicesStatus = string.Format(Strings.Settings_TagChoiceInvalid, badLine);
+            form.IsDictionaryTabSelected = true;
+            return;
+        }
+        form.ChoicesStatus = "";
+
         // トークンも［適用］でまとめて反映する。保存できなければ、入力を残したまま画面を閉じずに止める。
         if (form.DeleteGitHubToken) _services.DeleteGitHubToken();
         if (form.CanSaveGitHubToken)
@@ -1105,7 +1115,7 @@ public sealed partial class AppMediator
         s.BrowserVisible = form.BrowserVisible;
         s.BrowserStartUrl = string.IsNullOrWhiteSpace(form.BrowserStartUrl) ? "" : form.BrowserStartUrl.Trim();
 
-        // 句読点と無視パターンは設定ではなく辞書データ（zpdicOnline）の持ち物。変えたときだけ書き込み、
+        // 句読点と無視パターン（zpdicOnline）、単語エディタの選択肢（zasDict）は設定ではなく辞書データの持ち物。変えたときだけ書き込み、
         // 未保存として扱う（書き込んだまま未保存にしないと、終了時に確認なしで失われる）。
         // 変えていなければ触らない。書き直すだけで、無かったキーや配列の区切り方が変わって差分が出るため。
         // 比べる段では zpdicOnline を作らずに読む（ZpdicOnline は無ければ空の入れ物を足すので、それだけで差分になる）。
@@ -1117,7 +1127,8 @@ public sealed partial class AppMediator
             var oldIgnored = z?["ignoredPattern"]?.GetValue<string>() ?? "";
             var punctuationsChanged = form.Punctuations != oldPunctuations;
             var ignoredChanged = form.IgnoredPattern != oldIgnored;
-            docChanged = punctuationsChanged || ignoredChanged;
+            var choicesChanged = !choices.SameAs(EditChoices.Read(doc.Root));
+            docChanged = punctuationsChanged || ignoredChanged || choicesChanged;
             if (docChanged)
             {
                 Undoable(() => Strings.Undo_EditDictionarySettings, () =>
@@ -1125,6 +1136,7 @@ public sealed partial class AppMediator
                     if (punctuationsChanged)
                         doc.ZpdicOnline["punctuations"] = new JsonArray(form.Punctuations.Select(c => (JsonNode)JsonValue.Create(c.ToString())!).ToArray());
                     if (ignoredChanged) doc.ZpdicOnline["ignoredPattern"] = form.IgnoredPattern;
+                    if (choicesChanged) choices.WriteTo(doc.Root);
                 });
             }
         }

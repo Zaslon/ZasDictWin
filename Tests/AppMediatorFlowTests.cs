@@ -437,11 +437,14 @@ public class AppMediatorFlowTests
     }
 
     [Fact]
-    public void WordEditor_ReadsPickListsFromTheMarkdownLegend()
+    public void WordEditor_ReadsPickListsFromTheDictionary()
     {
         var h = new MediatorHarness();
-        var legend = "## 品詞\n### 名詞\n### 接中辞\n## 訳語\n| タグ | 意味 |\n| --- | --- |\n| 音 | 音楽 |\n";
-        var doc = new OtmDocument(new JsonObject { ["legend"] = legend },
+        // 凡例の見出しや表は選択肢にしない。
+        var legend = "## 品詞\n### 疑問詞\n## 訳語\n| タグ | 意味 |\n| --- | --- |\n| 俗 | 俗語 |\n";
+        var root = JsonNode.Parse("""{"zasDict": {"partsOfSpeech": ["名詞", "接中辞"], "translationTags": [{"name": "音", "meaning": "音楽"}]}}""")!.AsObject();
+        root["legend"] = legend;
+        var doc = new OtmDocument(root,
             new[] { MediatorHarness.NewWord(1, "ab", "【音】指揮者") }, "d.json");
         h.Services.Docs["d.json"] = doc;
         h.Services.NextOpenPath = "d.json";
@@ -451,6 +454,7 @@ public class AppMediatorFlowTests
         var editor = h.Open<WordEditViewModel>()!;
         Assert.Equal(new[] { "名詞", "接中辞" }, editor.PosTitles);
         var row = editor.Translations[0];
+        Assert.Empty(row.AvailableTags);   // 音は付いている。凡例の「俗」は出ない
         Assert.Equal("指揮者", row.FormsText);
 
         h.Send(IntentKind.TranslationTagRemoveRequested, row.Tags[0]);
@@ -1100,6 +1104,7 @@ public class AppMediatorFlowTests
         Assert.Equal(DocPhase.Clean, h.M.Doc);
         Assert.Null(doc.ZpdicOnline["ignoredPattern"]);   // 無かったキーを書き足さない
         Assert.Null(doc.ZpdicOnline["punctuations"]);
+        Assert.Null(doc.Root[EditChoices.Key]);
     }
 
     [Fact]
@@ -1114,6 +1119,61 @@ public class AppMediatorFlowTests
 
         Assert.Equal(new[] { "d.json" }, h.Services.SavedPaths);
         Assert.Equal(DocPhase.Clean, h.M.Doc);
+    }
+
+    [Fact]
+    public void Settings_EditChoicesAreWrittenToTheDictionaryAndOfferedInTheEditor()
+    {
+        var h = new MediatorHarness();
+        var doc = h.OpenDictionary(W(1, "a"));
+        var form = OpenSettings(h);
+        Assert.Equal(("", ""), (form.PosChoicesText, form.TagChoicesText));
+        form.PosChoicesText = "名詞\r\n疑問名詞\r\n\r\n名詞";
+        form.TagChoicesText = "音=音楽\r\n挨拶";
+
+        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
+
+        Assert.Equal(DocPhase.Dirty, h.M.Doc);
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse("""{"partsOfSpeech":["名詞","疑問名詞"],"translationTags":[{"name":"音","meaning":"音楽"},{"name":"挨拶","meaning":""}]}"""),
+            doc.Root[EditChoices.Key]));
+        h.Send(IntentKind.NewWordRequested);
+        var editor = h.Open<WordEditViewModel>()!;
+        Assert.Equal(new[] { "名詞", "疑問名詞" }, editor.PosTitles);
+        Assert.Equal(new[] { "音 — 音楽", "挨拶" }, editor.Translations[0].AvailableTags.Select(t => t.Label));
+    }
+
+    [Fact]
+    public void Settings_ClearingEditChoices_RemovesTheKey()
+    {
+        var h = new MediatorHarness();
+        var doc = h.OpenDictionary(W(1, "a"));
+        new EditChoices(new[] { "名詞" }, Array.Empty<TagChoice>()).WriteTo(doc.Root);
+        var form = OpenSettings(h);
+        Assert.Equal("名詞", form.PosChoicesText);
+        form.PosChoicesText = "";
+
+        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
+
+        Assert.Null(doc.Root[EditChoices.Key]);
+    }
+
+    [Fact]
+    public void Settings_UnreadableTagChoice_StopsTheWholeApply()
+    {
+        var h = new MediatorHarness();
+        var doc = h.OpenDictionary(W(1, "a"));
+        var form = OpenSettings(h);
+        form.IgnoredPattern = "x";
+        form.TagChoicesText = "【音】=音楽";
+
+        h.Send(IntentKind.SettingsApplyRequested, from: h.AddHost(HostRole.Settings));
+
+        Assert.Equal(string.Format(Strings.Settings_TagChoiceInvalid, "【音】=音楽"), form.ChoicesStatus);
+        Assert.True(form.IsDictionaryTabSelected);
+        Assert.Equal(DocPhase.Clean, h.M.Doc);
+        Assert.Null(doc.ZpdicOnline["ignoredPattern"]);
+        Assert.Null(doc.Root[EditChoices.Key]);
     }
 
     private static StubHost OpenSettingsHost(MediatorHarness h)

@@ -307,6 +307,12 @@
   <data name="Settings_PunctuationsNote" xml:space="preserve"><value> (characters ignored when sorting)</value></data>
   <data name="Settings_IgnoredPatternNote" xml:space="preserve"><value> (a regular expression for the part to ignore when searching)</value></data>
   <data name="Settings_DictDependentNote" xml:space="preserve"><value>Both of these are written to the dictionary file's zpdicOnline.</value></data>
+  <data name="Settings_PosChoicesLabel" xml:space="preserve"><value>Part-of-Speech Choices</value></data>
+  <data name="Settings_PosChoicesNote" xml:space="preserve"><value> (one per line; empty uses the default list)</value></data>
+  <data name="Settings_TagChoicesLabel" xml:space="preserve"><value>Translation Tag Choices</value></data>
+  <data name="Settings_TagChoicesNote" xml:space="preserve"><value> (one per line: name=meaning; meaning is optional)</value></data>
+  <data name="Settings_EditChoicesNote" xml:space="preserve"><value>Both of these are written to the dictionary file's zasDict and offered in the word editor's drop-downs.</value></data>
+  <data name="Settings_TagChoiceInvalid" xml:space="preserve"><value>A tag name is empty or contains 【】: {0}</value></data>
   <data name="Settings_BackgroundColorLabel" xml:space="preserve"><value>Background Color</value></data>
   <data name="Settings_BackgroundColorNote" xml:space="preserve"><value> (e.g. #00B140 for chroma key; Transparent to see through)</value></data>
   <data name="Settings_NotTopmostCheckbox" xml:space="preserve"><value>Don't keep on top</value></data>

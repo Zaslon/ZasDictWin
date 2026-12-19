@@ -314,6 +314,12 @@ public static class Strings
     public static string Settings_PunctuationsNote => Get();
     public static string Settings_IgnoredPatternNote => Get();
     public static string Settings_DictDependentNote => Get();
+    public static string Settings_PosChoicesLabel => Get();
+    public static string Settings_PosChoicesNote => Get();
+    public static string Settings_TagChoicesLabel => Get();
+    public static string Settings_TagChoicesNote => Get();
+    public static string Settings_EditChoicesNote => Get();
+    public static string Settings_TagChoiceInvalid => Get();
     public static string Settings_BackgroundColorLabel => Get();
     public static string Settings_BackgroundColorNote => Get();
     public static string Settings_NotTopmostCheckbox => Get();

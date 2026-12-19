@@ -249,13 +249,13 @@ public sealed partial class AppMediator
     private void NewWord()
     {
         if (_doc is null) return;
-        ShowOverlay(new WordEditViewModel(null, _doc.Words, _relations, _search, _state.Query, ReadLegendVocabulary()));
+        ShowOverlay(new WordEditViewModel(null, _doc.Words, _relations, _search, _state.Query, ReadEditChoices()));
     }
 
     private void EditWord(Word? w)
     {
         if (_doc is null || w is null) return;
-        ShowOverlay(new WordEditViewModel(w, _doc.Words, _relations, _search, legend: ReadLegendVocabulary()));
+        ShowOverlay(new WordEditViewModel(w, _doc.Words, _relations, _search, choices: ReadEditChoices()));
     }
 
     /// <summary>一覧から単語を指して編集を開く。「同じ画面は 1 枚まで」の縛りはそのままに、
@@ -557,10 +557,6 @@ public sealed partial class AppMediator
         _ => false,
     };
 
-    /// <summary>JSON で書かれた凡例からは読まない（見出しや表の形が決まっていない）。</summary>
-    private LegendVocabulary ReadLegendVocabulary() =>
-        LegendIsMarkdown ? LegendVocabulary.Parse(LegendEditSource()) : LegendVocabulary.Empty;
-
     /// <summary>編集欄に出す中身。表示と違い、legend が無いときに zpdicOnline へは落とさない。</summary>
     private string LegendEditSource() => _doc?.Legend switch
     {
@@ -568,6 +564,8 @@ public sealed partial class AppMediator
         JsonValue lv when lv.TryGetValue<string>(out var ls) => ls,
         var other => OtmJsonIo.PrettyPrint(other),
     };
+
+    private EditChoices ReadEditChoices() => _doc is null ? EditChoices.Empty : EditChoices.Read(_doc.Root);
 
     private void CommitLegend(LegendViewModel vm)
     {

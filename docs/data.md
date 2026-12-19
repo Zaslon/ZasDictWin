@@ -6,7 +6,7 @@ OTM-JSON を読み書きする（`Services/OtmJsonIo.cs`。保存は一時ファ
 
 - 単語・例文ごとに元の JSON を保持し、編集した項目だけ書き戻す。`zpdicOnline`、`snoj`、`legend` など
   アプリが扱わないフィールドは素通しする
-- 辞書依存の設定（`punctuations`・`ignoredPattern`）は辞書の `zpdicOnline` に書き戻す
+- 辞書依存の設定（`punctuations`・`ignoredPattern`）は辞書の `zpdicOnline` に、単語エディタの品詞とタグの選択肢は辞書の `zasDict` に書き戻す
 - 並び順の既定は `eaoiuhkstcnrmpfgzdbv- `。設定で変えられる
 
 ### 例文
@@ -49,7 +49,7 @@ Heksa フォント（`Fazik-regular.ttf`）はリポジトリに含めない。�
 
 | キー | 中身 |
 | --- | --- |
-| `Pos` | 品詞。訳語ごとに 1 つ選ぶ（保存時の必須項目）。辞書の凡例に品詞の見出しがあればそちらが優先 |
+| `Pos` | 品詞。訳語ごとに 1 つ選ぶ（保存時の必須項目）。辞書の `zasDict` に品詞の一覧があればそちらが優先 |
 | `ContentTypes` | 内容欄の種類。書いた順に追加ボタンが並び、各項目は 1 つまで |
 | `Relations` | 関係名と対照になる関係名。設定 → 一般 からも編集できる |
 | `ExampleCatalogs` | 例文の出典。`Api` が ZpDIC Online に渡す名前、`Label` が表示名 |

@@ -283,6 +283,12 @@
   <data name="Settings_PunctuationsNote" xml:space="preserve"><value>（並べ替えで無視する文字）</value></data>
   <data name="Settings_IgnoredPatternNote" xml:space="preserve"><value>（検索の際に無視する部分を表す正規表現）</value></data>
   <data name="Settings_DictDependentNote" xml:space="preserve"><value>この 2 つは辞書ファイルの zpdicOnline に書き込まれます。</value></data>
+  <data name="Settings_PosChoicesLabel" xml:space="preserve"><value>品詞の選択肢</value></data>
+  <data name="Settings_PosChoicesNote" xml:space="preserve"><value>（1行に1つ。空なら既定の品詞一覧）</value></data>
+  <data name="Settings_TagChoicesLabel" xml:space="preserve"><value>訳語タグの選択肢</value></data>
+  <data name="Settings_TagChoicesNote" xml:space="preserve"><value>（1行に 名前=意味。意味は省略可）</value></data>
+  <data name="Settings_EditChoicesNote" xml:space="preserve"><value>この 2 つは辞書ファイルの zasDict に書き込まれ、単語エディタのプルダウンに出ます。</value></data>
+  <data name="Settings_TagChoiceInvalid" xml:space="preserve"><value>タグの名前が空か、【】を含んでいます: {0}</value></data>
   <data name="Settings_BackgroundColorLabel" xml:space="preserve"><value>背景色</value></data>
   <data name="Settings_BackgroundColorNote" xml:space="preserve"><value>（クロマキーなら #00B140 など。透過するなら Transparent）</value></data>
   <data name="Settings_NotTopmostCheckbox" xml:space="preserve"><value>常に手前には表示しない</value></data>

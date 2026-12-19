@@ -19,17 +19,17 @@ public sealed class TranslationRow : ViewModelBase
 {
     private static readonly Regex LeadingTags = new(@"^(?:【([^】]*)】)+");
 
-    private readonly IReadOnlyList<LegendTag> _legendTags;
+    private readonly IReadOnlyList<TagChoice> _tagChoices;
     private string _title = "";
     private string _formsText = "";
 
-    public TranslationRow(IReadOnlyList<LegendTag> legendTags)
+    public TranslationRow(IReadOnlyList<TagChoice> tagChoices)
     {
-        _legendTags = legendTags;
+        _tagChoices = tagChoices;
         RefreshAvailableTags();
     }
 
-    public TranslationRow(Translation source, IReadOnlyList<LegendTag> legendTags) : this(legendTags)
+    public TranslationRow(Translation source, IReadOnlyList<TagChoice> tagChoices) : this(tagChoices)
     {
         Title = source.Title;
         var forms = source.Forms.ToList();
@@ -50,14 +50,14 @@ public sealed class TranslationRow : ViewModelBase
     /// <summary>付けた順。保存時もこの順で【】を並べる。</summary>
     public ObservableCollection<TranslationTag> Tags { get; } = new();
 
-    /// <summary>凡例のタグのうち、この行にまだ付けていないもの。</summary>
-    public ObservableCollection<LegendTag> AvailableTags { get; } = new();
+    /// <summary>選択肢のタグのうち、この行にまだ付けていないもの。</summary>
+    public ObservableCollection<TagChoice> AvailableTags { get; } = new();
 
-    /// <summary>凡例にタグの一覧が無い辞書では追加のプルダウンを出さない。</summary>
-    public bool CanAddTags => _legendTags.Count > 0;
+    /// <summary>タグの一覧が無い辞書では追加のプルダウンを出さない。</summary>
+    public bool CanAddTags => _tagChoices.Count > 0;
 
     /// <summary>プルダウンで選んだタグを付ける。付けたらプルダウンは空に戻す（同じ欄で続けて選べるように）。</summary>
-    public LegendTag? TagToAdd
+    public TagChoice? TagToAdd
     {
         get => null;
         set
@@ -93,7 +93,7 @@ public sealed class TranslationRow : ViewModelBase
     private void RefreshAvailableTags()
     {
         AvailableTags.Clear();
-        foreach (var t in _legendTags.Where(t => Tags.All(x => x.Name != t.Name))) AvailableTags.Add(t);
+        foreach (var t in _tagChoices.Where(t => Tags.All(x => x.Name != t.Name))) AvailableTags.Add(t);
     }
 }
 
@@ -131,7 +131,7 @@ public sealed class WordEditViewModel : OverlayViewModel
     private readonly ObservableCollection<Word> _allWords;
     private readonly RelationService _relations;
     private readonly SearchService _search;
-    private readonly IReadOnlyList<LegendTag> _legendTags;
+    private readonly IReadOnlyList<TagChoice> _tagChoices;
 
     private string _form = "";
     private string _relationQuery = "";
@@ -144,11 +144,11 @@ public sealed class WordEditViewModel : OverlayViewModel
     private readonly string _initialSnapshot;
 
     public WordEditViewModel(Word? source, ObservableCollection<Word> allWords, RelationService relations,
-                             SearchService search, string initialForm = "", LegendVocabulary? legend = null)
+                             SearchService search, string initialForm = "", EditChoices? choices = null)
     {
-        legend ??= LegendVocabulary.Empty;
-        _legendTags = legend.TranslationTags;
-        PosTitles = legend.PartsOfSpeech.Count > 0 ? legend.PartsOfSpeech : Choices.Current.Pos;
+        choices ??= EditChoices.Empty;
+        _tagChoices = choices.TranslationTags;
+        PosTitles = choices.PartsOfSpeech.Count > 0 ? choices.PartsOfSpeech : Choices.Current.Pos;
         _allWords = allWords;
         _relations = relations;
         _search = search;
@@ -161,7 +161,7 @@ public sealed class WordEditViewModel : OverlayViewModel
             Form = source.Form;
             TagsText = string.Join(", ", source.Tags);
             foreach (var t in source.Translations)
-                Translations.Add(new TranslationRow(t, _legendTags));
+                Translations.Add(new TranslationRow(t, _tagChoices));
             // 語法→文化→用例→語源→（その他の既存タイトル）の順で初期表示する
             foreach (var c in source.Contents.OrderBy(c => ContentRank(c.Title)))
                 Contents.Add(new ContentRow { Title = c.Title, Text = c.Text });
@@ -173,7 +173,7 @@ public sealed class WordEditViewModel : OverlayViewModel
         else
         {
             Form = initialForm.Trim();
-            Translations.Add(new TranslationRow(_legendTags));
+            Translations.Add(new TranslationRow(_tagChoices));
         }
 
         RelationTitles = new ObservableCollection<string>(relations.Titles);
@@ -258,7 +258,7 @@ public sealed class WordEditViewModel : OverlayViewModel
 
     // ---- 書きかけの行の増減（辞書へは保存まで書かない）-----------------------
 
-    internal void AddTranslationRow() => Translations.Add(new TranslationRow(_legendTags));
+    internal void AddTranslationRow() => Translations.Add(new TranslationRow(_tagChoices));
 
     internal void RemoveTranslationRow(TranslationRow row) => Translations.Remove(row);
 
