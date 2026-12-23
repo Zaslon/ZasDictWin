@@ -216,5 +216,9 @@ UI 要素は配信に映らない。これを避けるため次の構成を取�
 - 書き込みは Git Data API（ref → commit → tree → commit → ref 更新）。辞書 JSON と更新履歴 CSV を 1 本のツリーに
   積んで 1 回でコミットするので、片方だけ更新した中途半端なコミットにならない。ZasDictAndroid の
   `GitHubApiClient.commitFiles` と同じ組み立て方
-- 基点は毎回ブランチ先端なので、ファイルの sha を覚えておく必要はない。他所が先に進めていた場合は
-  ref の fast-forward 更新が失敗して安全に弾かれる
+- 書き込む前に、ブランチ先端での各ファイルの blob の sha を Contents API で取り、最後に同期した版の sha と違えば止める。
+  全文で置き換えるので、止めないと他の端末の変更が黙って消える。確かめた後に先を越された場合は、ref の fast-forward 更新が失敗して弾かれる
+- 最後に同期した版（JSON・CSV の全文と sha）は `%APPDATA%\ZasDictWin\github\base\` に置く。
+  リポジトリ・ブランチ・パスとローカルのファイルの組ごとに 1 つ。読み込みとコミットのたびに書き換える
+- 統合は `DictionaryMerge`（辞書。3 方向）と `ChangelogMerge`（更新履歴）で行う。端末によって結果が変わらないよう、
+  ZasDictAndroid の `DictionaryMerge.kt`・`ChangelogMerge.kt` と同じ規則に保つ。片方を変えたらもう片方とテストも揃える
