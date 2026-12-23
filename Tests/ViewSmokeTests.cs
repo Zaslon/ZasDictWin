@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using ZasDictWin.Resources;
 using ZasDictWin.Root;
 using ZasDictWin.Services;
 using ZasDictWin.ViewModels;
@@ -100,6 +101,43 @@ public class ViewSmokeTests
         });
         Assert.Equal(bar.ActualWidth, bounds.Max(r => r.Right), 0.5);
     }
+
+    private static MergeViewModel MergeWithEveryKindOfConflict()
+    {
+        static System.Text.Json.Nodes.JsonObject D(string json) => OtmJsonIo.ParseRoot(json);
+        static string W(int id, string form, string text) =>
+            $$"""{"entry":{"id":{{id}},"form":"{{form}}"},"translations":[{"title":"名詞","forms":["{{text}}"]}]}""";
+        return new MergeViewModel(new DictionaryMerge(
+            D($$"""{"words":[{{W(1, "sora", "空")}},{{W(2, "umi", "海")}}],"legend":"b"}"""),
+            D($$"""{"words":[{{W(1, "sora", "天")}},{{W(3, "yama", "山")}}],"legend":"L","examples":[{"id":1,"sentence":"x"}]}"""),
+            D($$"""{"words":[{{W(1, "sora", "青空")}},{{W(2, "umi", "海洋")}},{{W(3, "kawa", "川")}}],"legend":"R","examples":[{"id":1,"sentence":"y"}]}""")), "上書き先: d.json");
+    }
+
+    [Fact]
+    public void MergeOverlay_BuildsAndEnablesApplyWhenResolved() => AppThread.Run(() =>
+    {
+        var vm = MergeWithEveryKindOfConflict();
+        Assert.Equal(new[] { "sora", "umi", "yama / kawa", "x / y", "legend" }, vm.Rows.Select(r => r.Heading));
+        Assert.Contains("［名詞］青空", vm.Rows[0].RemoteText);
+        Assert.Equal(Strings.Merge_ReasonLocalMissing, vm.Rows[1].Reason);
+        Assert.Equal(new[] { true, false, true, true, false }, vm.Rows.Select(r => r.CanKeepBoth));
+
+        var view = Build(() => new MergeOverlay { DataContext = vm }, 900, 700);
+        var apply = Descendants<Button>(view).Single(b => Equals(IntentTrigger.GetOnClick(b), IntentKind.MergeConfirmed));
+        Assert.False(apply.IsEnabled);
+
+        // 画面のラジオボタンから選べて、外れた側の書き込みで選択が消えない。
+        var radios = Descendants<RadioButton>(view).Take(3).ToList();
+        Assert.True(radios[0].IsTabStop);   // 未選択でもキーボードで入れる
+        radios[0].IsChecked = true;
+        radios[1].IsChecked = true;
+        Assert.Equal(MergeChoice.Remote, vm.Rows[0].Conflict.Choice);
+        Assert.False(radios[0].IsTabStop);
+
+        vm.SelectAll(MergeChoice.Local);
+        Assert.True(radios[0].IsChecked);
+        Assert.True(apply.IsEnabled);
+    });
 
     [Fact]
     public void SettingsWindow_BuildsAndLaysOut() => AppThread.Run(() =>

@@ -350,7 +350,7 @@
   <data name="GitHub_ConfigMissingToken" xml:space="preserve"><value>設定 → GitHub でアクセストークンを保存してください。</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>GitHubの内容を確認中…</value></data>
   <data name="GitHub_LoadFailedStatus" xml:space="preserve"><value>GitHubからの読み込みに失敗しました: {0}</value></data>
-  <data name="GitHub_NoDiff" xml:space="preserve"><value>ローカルとリモートに差がありません。</value></data>
+  <data name="GitHub_NoDiff" xml:space="preserve"><value>ローカルとGitHubに差がありません。</value></data>
   <data name="GitHub_LoadConfirmTitle" xml:space="preserve"><value>GitHubから読み込む</value></data>
   <data name="GitHub_LoadConfirmQuestion" xml:space="preserve"><value>ローカルの変更を破棄して、GitHubから読み込みますか？</value></data>
   <data name="GitHub_LoadConfirmTarget" xml:space="preserve"><value>上書き先: {0}</value></data>
@@ -384,12 +384,46 @@
   <data name="GitHub_TreeParseFailed" xml:space="preserve"><value>ツリーの応答を解釈できませんでした。</value></data>
   <data name="GitHub_CommitCreateFailed" xml:space="preserve"><value>コミットの作成に失敗しました: {0}</value></data>
   <data name="GitHub_CommitParseFailed" xml:space="preserve"><value>コミットの応答を解釈できませんでした。</value></data>
-  <data name="GitHub_RemoteUpdatedConflict" xml:space="preserve"><value>リモートが更新されています。GitHubから読み込み直してからコミットしてください。</value></data>
+  <data name="GitHub_RemoteUpdatedConflict" xml:space="preserve"><value>GitHubの辞書が更新されています。GitHubから読み込んで変更を統合してから、もう一度コミットしてください。</value></data>
   <data name="GitHub_BranchUpdateFailed" xml:space="preserve"><value>ブランチの更新に失敗しました: {0}</value></data>
   <data name="GitHub_CommitOk" xml:space="preserve"><value>コミット成功</value></data>
   <data name="GitHub_Http401" xml:space="preserve"><value>HTTP 401: トークンが正しくありません。入力し直してください。</value></data>
   <data name="GitHub_Http403" xml:space="preserve"><value>HTTP 403: 権限が不足しているか、呼び出し回数の上限に達しています。</value></data>
   <data name="GitHub_HttpGeneric" xml:space="preserve"><value>HTTP {0}: 通信に失敗しました。</value></data>
+  <data name="GitHub_NoIncoming" xml:space="preserve"><value>GitHubに新しい変更はありません。ローカルの変更はまだコミットされていません。</value></data>
+  <data name="GitHub_LoadEditorOpenMessage" xml:space="preserve"><value>編集画面が開いているため、読み込みを中止しました。編集画面を閉じてから、もう一度読み込んでください。</value></data>
+  <data name="GitHub_LoadBlockedTitle" xml:space="preserve"><value>GitHubから読み込めませんでした</value></data>
+  <data name="Merge_DiscardTitle" xml:space="preserve"><value>統合をやめる</value></data>
+  <data name="Merge_DiscardMessage" xml:space="preserve"><value>競合の解消で選んだ内容は破棄されます。辞書は変更されません。</value></data>
+  <data name="Merge_Resume" xml:space="preserve"><value>選択を続ける</value></data>
+  <data name="Merge_Discard" xml:space="preserve"><value>破棄して閉じる</value></data>
+  <data name="GitHub_MergeConfirmQuestion" xml:space="preserve"><value>GitHubの変更をローカルの辞書に取り込みますか？ローカルの変更は残ります。</value></data>
+  <data name="GitHub_MergeIncoming" xml:space="preserve"><value>取り込む変更: 追加 {0}・変更 {1}・削除 {2}</value></data>
+  <data name="GitHub_MergeOutgoing" xml:space="preserve"><value>まだコミットしていないローカルの変更: 追加 {0}・変更 {1}・削除 {2}</value></data>
+  <data name="Merge_Title" xml:space="preserve"><value>競合の解消</value></data>
+  <data name="Merge_Description" xml:space="preserve"><value>ローカルとGitHubで食い違っている項目です。残す側を選んでください。ここに無い変更は自動で統合されます。</value></data>
+  <data name="Merge_Remaining" xml:space="preserve"><value>未選択: {0} / {1}</value></data>
+  <data name="Merge_AllLocal" xml:space="preserve"><value>すべてローカルにする</value></data>
+  <data name="Merge_AllRemote" xml:space="preserve"><value>すべてGitHubにする</value></data>
+  <data name="Merge_Local" xml:space="preserve"><value>ローカル</value></data>
+  <data name="Merge_Remote" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Merge_Both" xml:space="preserve"><value>両方残す</value></data>
+  <data name="Merge_Apply" xml:space="preserve"><value>統合する</value></data>
+  <data name="Merge_KindWord" xml:space="preserve"><value>単語</value></data>
+  <data name="Merge_KindExample" xml:space="preserve"><value>例文</value></data>
+  <data name="Merge_KindSetting" xml:space="preserve"><value>辞書の設定</value></data>
+  <data name="Merge_ReasonIdCollision" xml:space="preserve"><value>同じID（{0}）に別の項目があります。両方残すと、ローカル側のIDを振り直し、関連語と例文の参照も付け替えます。</value></data>
+  <data name="Merge_ReasonBothChanged" xml:space="preserve"><value>両方で変更されています。</value></data>
+  <data name="Merge_ReasonLocalMissing" xml:space="preserve"><value>ローカルでは削除され、GitHubでは変更されています。</value></data>
+  <data name="Merge_ReasonRemoteMissing" xml:space="preserve"><value>GitHubでは削除され、ローカルでは変更されています。</value></data>
+  <data name="Merge_ReasonRemoteUnknown" xml:space="preserve"><value>GitHubにありません。ローカルでの追加か、GitHubでの削除です。</value></data>
+  <data name="Merge_Missing" xml:space="preserve"><value>（なし）</value></data>
+  <data name="Merge_FieldForm" xml:space="preserve"><value>見出し語</value></data>
+  <data name="Merge_FieldRelations" xml:space="preserve"><value>関連語</value></data>
+  <data name="Merge_FieldSentence" xml:space="preserve"><value>例文</value></data>
+  <data name="Merge_FieldSupplement" xml:space="preserve"><value>補足</value></data>
+  <data name="Merge_FieldOffer" xml:space="preserve"><value>出典</value></data>
+  <data name="Merge_FieldWords" xml:space="preserve"><value>単語</value></data>
 
   <!-- Main / dictionary -->
   <data name="Main_OpenDictionaryPrompt" xml:space="preserve"><value>辞書を開いてください。</value></data>

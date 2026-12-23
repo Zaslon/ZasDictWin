@@ -89,6 +89,10 @@ internal sealed class StubServices : IAppServices
         return Task.FromResult(CommitResult);
     }
 
+    public Dictionary<string, GitHubBase> Bases { get; } = new();
+    public GitHubBase? ReadGitHubBase(GitHubTarget target, string localPath) => Bases.GetValueOrDefault(localPath);
+    public void WriteGitHubBase(GitHubTarget target, string localPath, GitHubBase synced) => Bases[localPath] = synced;
+
     public void DeleteGitHubToken()
     {
         TokenDeleted = true;
