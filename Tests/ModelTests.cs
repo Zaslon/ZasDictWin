@@ -47,6 +47,10 @@ public class ModelTests
         => Assert.Equal("［名詞］船, 艦  ふね", Word.FromJson(WordJson()).TranslationSummary);
 
     [Fact]
+    public void Word_TranslationLines_HoldsOneLinePerTranslation()
+        => Assert.Equal(new[] { "［名詞］船, 艦", "ふね" }, Word.FromJson(WordJson()).TranslationLines);
+
+    [Fact]
     public void Word_WriteBack_KeepsUnknownKeys()
     {
         var w = Word.FromJson(WordJson());

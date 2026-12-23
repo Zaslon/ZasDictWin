@@ -134,6 +134,20 @@ public class ViewSmokeTests
         Assert.All(radios.Where(r => r.IsTabStop), r => Assert.True(r.IsChecked));
     });
 
+    [Fact]
+    public void SearchPanel_RowShowsEveryTranslationOnItsOwnLine() => AppThread.Run(() =>
+    {
+        var h = new MediatorHarness();
+        var word = MediatorHarness.NewWord(1, "a", "犬");
+        word.Translations.Add(new Models.Translation { Title = "動詞", Forms = new List<string> { "吠える" } });
+        h.OpenDictionary(word);
+        var panel = Build(() => new SearchPanel { DataContext = h.State }, 360, 700);
+
+        var lines = Descendants<TextBlock>(panel).Where(t => word.TranslationLines.Contains(t.Text)).ToList();
+        Assert.Equal(new[] { "［名詞］犬", "［動詞］吠える" }, lines.Select(t => t.Text));
+        Assert.All(lines, t => Assert.True(t.ActualHeight > 0));
+    });
+
     // 「表示」タブは密度（2 択）・配色（3 択）・高コントラスト（2 択）。配色と高コントラストは設定の値を映し、
     // グループの中で Tab が止まるのは選択中の 1 つだけ。
     [Fact]

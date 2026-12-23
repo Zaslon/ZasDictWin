@@ -57,18 +57,15 @@ public sealed class Word : INotifyPropertyChanged
 
     public string DisplayForm => HomonymIndex <= 1 ? Form : $"{Form} ({HomonymIndex})";
 
-    public string TranslationSummary
-    {
-        get
-        {
-            var parts = Translations
-                .Where(t => t.Forms.Count > 0)
-                .Select(t => string.IsNullOrEmpty(t.Title)
-                    ? t.FormSummary
-                    : $"［{t.Title}］{t.FormSummary}");
-            return string.Join("  ", parts);
-        }
-    }
+    /// <summary>訳語 1 つを 1 行とした表示。単語一覧はこれを縦に並べる。</summary>
+    public IReadOnlyList<string> TranslationLines => Translations
+        .Where(t => t.Forms.Count > 0)
+        .Select(t => string.IsNullOrEmpty(t.Title)
+            ? t.FormSummary
+            : $"［{t.Title}］{t.FormSummary}")
+        .ToList();
+
+    public string TranslationSummary => string.Join("  ", TranslationLines);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
