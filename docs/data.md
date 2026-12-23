@@ -35,6 +35,7 @@ OTM-JSON を読み書きする（`Services/OtmJsonIo.cs`。保存は一時ファ
 | `choices.json` | 編集画面のプルダウンの選択肢（下記） |
 | `zpdic_api_key` | ZpDIC Online の API キー |
 | `github_token` | GitHub の Personal Access Token（Contents の読み書き権限） |
+| `github\base\` | 最後に GitHub と同期した辞書と更新履歴の控え。読み込むときに、どちらの側の変更かを見分ける基準にする。接続先とローカルのファイルの組ごとに 1 つ。消すと、次の読み込みでは控え無しで比べる |
 | `error.log` | 障害ログ（下記） |
 | `WebView2\` | ブラウザのユーザーデータ |
 
