@@ -421,7 +421,12 @@ public static class Strings
     public static string GitHub_Http403 => Get();
     public static string GitHub_HttpGeneric => Get();
     public static string GitHub_NoIncoming => Get();
-    public static string GitHub_LoadEditorOpenStatus => Get();
+    public static string GitHub_LoadEditorOpenMessage => Get();
+    public static string GitHub_LoadBlockedTitle => Get();
+    public static string Merge_DiscardTitle => Get();
+    public static string Merge_DiscardMessage => Get();
+    public static string Merge_Resume => Get();
+    public static string Merge_Discard => Get();
     public static string GitHub_MergeConfirmQuestion => Get();
     public static string GitHub_MergeIncoming => Get();
     public static string GitHub_MergeOutgoing => Get();

@@ -110,7 +110,7 @@ public class ViewSmokeTests
         return new MergeViewModel(new DictionaryMerge(
             D($$"""{"words":[{{W(1, "sora", "空")}},{{W(2, "umi", "海")}}],"legend":"b"}"""),
             D($$"""{"words":[{{W(1, "sora", "天")}},{{W(3, "yama", "山")}}],"legend":"L","examples":[{"id":1,"sentence":"x"}]}"""),
-            D($$"""{"words":[{{W(1, "sora", "青空")}},{{W(2, "umi", "海洋")}},{{W(3, "kawa", "川")}}],"legend":"R","examples":[{"id":1,"sentence":"y"}]}""")));
+            D($$"""{"words":[{{W(1, "sora", "青空")}},{{W(2, "umi", "海洋")}},{{W(3, "kawa", "川")}}],"legend":"R","examples":[{"id":1,"sentence":"y"}]}""")), "上書き先: d.json");
     }
 
     [Fact]

@@ -350,7 +350,7 @@
   <data name="GitHub_ConfigMissingToken" xml:space="preserve"><value>Save an access token under Settings → GitHub.</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>Checking GitHub…</value></data>
   <data name="GitHub_LoadFailedStatus" xml:space="preserve"><value>Failed to load from GitHub: {0}</value></data>
-  <data name="GitHub_NoDiff" xml:space="preserve"><value>There's no difference between local and remote.</value></data>
+  <data name="GitHub_NoDiff" xml:space="preserve"><value>There's no difference between local and GitHub.</value></data>
   <data name="GitHub_LoadConfirmTitle" xml:space="preserve"><value>Load from GitHub</value></data>
   <data name="GitHub_LoadConfirmQuestion" xml:space="preserve"><value>Discard local changes and load from GitHub?</value></data>
   <data name="GitHub_LoadConfirmTarget" xml:space="preserve"><value>Will overwrite: {0}</value></data>
@@ -384,22 +384,27 @@
   <data name="GitHub_TreeParseFailed" xml:space="preserve"><value>Couldn't parse the tree response.</value></data>
   <data name="GitHub_CommitCreateFailed" xml:space="preserve"><value>Failed to create the commit: {0}</value></data>
   <data name="GitHub_CommitParseFailed" xml:space="preserve"><value>Couldn't parse the commit response.</value></data>
-  <data name="GitHub_RemoteUpdatedConflict" xml:space="preserve"><value>The remote has been updated. Load from GitHub to merge the changes, then commit again.</value></data>
+  <data name="GitHub_RemoteUpdatedConflict" xml:space="preserve"><value>The dictionary on GitHub has been updated. Load from GitHub to merge the changes, then commit again.</value></data>
   <data name="GitHub_BranchUpdateFailed" xml:space="preserve"><value>Failed to update the branch: {0}</value></data>
   <data name="GitHub_CommitOk" xml:space="preserve"><value>Committed successfully</value></data>
   <data name="GitHub_Http401" xml:space="preserve"><value>HTTP 401: The token is incorrect. Please enter it again.</value></data>
   <data name="GitHub_Http403" xml:space="preserve"><value>HTTP 403: Insufficient permissions, or the call limit has been reached.</value></data>
   <data name="GitHub_HttpGeneric" xml:space="preserve"><value>HTTP {0}: The request failed.</value></data>
   <data name="GitHub_NoIncoming" xml:space="preserve"><value>There are no new changes on GitHub. Your local changes haven't been committed yet.</value></data>
-  <data name="GitHub_LoadEditorOpenStatus" xml:space="preserve"><value>Close the editor, then load from GitHub again.</value></data>
+  <data name="GitHub_LoadEditorOpenMessage" xml:space="preserve"><value>Loading was cancelled because an editor is open. Close the editor, then load again.</value></data>
+  <data name="GitHub_LoadBlockedTitle" xml:space="preserve"><value>Couldn't Load from GitHub</value></data>
+  <data name="Merge_DiscardTitle" xml:space="preserve"><value>Stop Merging</value></data>
+  <data name="Merge_DiscardMessage" xml:space="preserve"><value>The choices you made to resolve conflicts will be discarded. The dictionary won't be changed.</value></data>
+  <data name="Merge_Resume" xml:space="preserve"><value>Keep Choosing</value></data>
+  <data name="Merge_Discard" xml:space="preserve"><value>Discard and Close</value></data>
   <data name="GitHub_MergeConfirmQuestion" xml:space="preserve"><value>Bring the changes on GitHub into the local dictionary? Your local changes will be kept.</value></data>
   <data name="GitHub_MergeIncoming" xml:space="preserve"><value>Incoming changes: {0} added, {1} changed, {2} removed</value></data>
   <data name="GitHub_MergeOutgoing" xml:space="preserve"><value>Local changes not yet committed: {0} added, {1} changed, {2} removed</value></data>
   <data name="Merge_Title" xml:space="preserve"><value>Resolve Conflicts</value></data>
   <data name="Merge_Description" xml:space="preserve"><value>These items differ between local and GitHub. Choose which side to keep. All other changes are merged automatically.</value></data>
   <data name="Merge_Remaining" xml:space="preserve"><value>Not chosen: {0} / {1}</value></data>
-  <data name="Merge_AllLocal" xml:space="preserve"><value>All Local</value></data>
-  <data name="Merge_AllRemote" xml:space="preserve"><value>All GitHub</value></data>
+  <data name="Merge_AllLocal" xml:space="preserve"><value>Use Local for All</value></data>
+  <data name="Merge_AllRemote" xml:space="preserve"><value>Use GitHub for All</value></data>
   <data name="Merge_Local" xml:space="preserve"><value>Local</value></data>
   <data name="Merge_Remote" xml:space="preserve"><value>GitHub</value></data>
   <data name="Merge_Both" xml:space="preserve"><value>Keep Both</value></data>

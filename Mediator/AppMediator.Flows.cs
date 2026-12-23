@@ -676,7 +676,13 @@ public sealed partial class AppMediator
                 return;
             }
             // 通信の間も編集はできる。書きかけのエディタが指す単語は、読み込むと別の実体に替わってしまう。
-            if (EditorOpen) { SetFailure(Strings.GitHub_LoadEditorOpenStatus); return; }
+            if (EditorOpen)
+            {
+                SetFailure(Strings.GitHub_LoadBlockedTitle);
+                // 通信の間に開かれた別の確認があれば、その答えを待つ状態を上書きしない。
+                if (!_modal) Confirm(Strings.GitHub_LoadBlockedTitle, Strings.GitHub_LoadEditorOpenMessage, (Strings.Common_Close, false, null));
+                return;
+            }
             if (!SaveBeforeLoad()) return;
 
             CompareWithGitHub(target, json, csv);
@@ -732,7 +738,7 @@ public sealed partial class AppMediator
         if (!localExists || ReadLocalRoot(localPath) is not { } local)
         {
             // 手元に無い、または辞書として読めない（比べようが無い）ので、丸ごと置き換える。
-            ConfirmLoad(load, localExists,
+            ConfirmLoad(load,
                 new[] { localExists ? Strings.GitHub_LoadConfirmQuestion : Strings.GitHub_LoadCreateQuestion }, isDanger: true,
                 () => FinishLoad(load, json.Content, dictionarySynced: true));
             return;
@@ -742,7 +748,7 @@ public sealed partial class AppMediator
         if (merge.Conflicts.Count > 0)
         {
             _pendingMerge = load;
-            ShowModal(new MergeViewModel(merge));
+            ShowModal(new MergeViewModel(merge, LoadTargets(load)));
             return;
         }
 
@@ -763,23 +769,27 @@ public sealed partial class AppMediator
             CountsLine(Strings.GitHub_MergeIncoming, result.Incoming),
         };
         if (!result.Outgoing.IsZero) lines.Add(CountsLine(Strings.GitHub_MergeOutgoing, result.Outgoing));
-        ConfirmLoad(load, localExists, lines, isDanger: false, () => FinishMerge(load, result));
+        ConfirmLoad(load, lines, isDanger: false, () => FinishMerge(load, result));
 
         static string CountsLine(string format, MergeCounts c) => string.Format(format, c.Added, c.Changed, c.Removed);
     }
 
     /// <summary>押し間違いで手元のファイルを書き換えないよう確認を挟む。どのファイルが置き換わる（または新しく作られる）かを文面に出す。
     /// 取得済みの内容はそのまま使い、確定後にもう一度取りに行かない。</summary>
-    private void ConfirmLoad(GitHubLoad load, bool localExists, IEnumerable<string> question, bool isDanger, Action then)
+    private void ConfirmLoad(GitHubLoad load, IEnumerable<string> question, bool isDanger, Action then)
     {
-        string TargetLine(string path, bool exists)
-            => string.Format(exists ? Strings.GitHub_LoadConfirmTarget : Strings.GitHub_LoadCreateTarget, path);
-
-        var lines = question.Append(TargetLine(load.LocalPath, localExists)).ToList();
-        if (load.MergedCsv is not null) lines.Add(TargetLine(load.CsvLocalPath, _services.FileExists(load.CsvLocalPath)));
-        Confirm(Strings.GitHub_LoadConfirmTitle, string.Join(Environment.NewLine, lines),
+        Confirm(Strings.GitHub_LoadConfirmTitle, string.Join(Environment.NewLine, question.Append(LoadTargets(load))),
             (Strings.GitHub_LoadConfirmYes, isDanger, then),
             (Strings.Common_Cancel, false, null));
+    }
+
+    /// <summary>書き込むファイルを 1 行に 1 つ、上書きか作成かとともに示す。</summary>
+    private string LoadTargets(GitHubLoad load)
+    {
+        string Line(string path)
+            => string.Format(_services.FileExists(path) ? Strings.GitHub_LoadConfirmTarget : Strings.GitHub_LoadCreateTarget, path);
+
+        return load.MergedCsv is null ? Line(load.LocalPath) : Line(load.LocalPath) + Environment.NewLine + Line(load.CsvLocalPath);
     }
 
     private JsonObject? ReadLocalRoot(string localPath)
@@ -806,6 +816,23 @@ public sealed partial class AppMediator
             _services.LogError("最後に同期した版の読み込み", ex);
             return null;
         }
+    }
+
+    /// <summary>選択を破棄してよいか尋ねている間の、後ろに隠した競合の画面。</summary>
+    private MergeViewModel? _interruptedMerge;
+
+    private void ConfirmDiscardMerge(MergeViewModel vm)
+    {
+        _interruptedMerge = vm;
+        Confirm(Strings.Merge_DiscardTitle, Strings.Merge_DiscardMessage,
+            (Strings.Merge_Discard, true, () => { _interruptedMerge = null; _pendingMerge = null; }),
+            (Strings.Merge_Resume, false, () => ResumeMerge(vm)));
+    }
+
+    private void ResumeMerge(MergeViewModel vm)
+    {
+        _interruptedMerge = null;
+        ShowModal(vm);
     }
 
     private void ConfirmMerge()

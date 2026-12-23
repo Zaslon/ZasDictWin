@@ -7,18 +7,25 @@ namespace ZasDictWin.ViewModels;
 /// <summary>GitHub から読み込むときに、手元と食い違う項目を並べて残す側を選ぶ画面。中央のモーダルとして出す。</summary>
 public sealed class MergeViewModel : OverlayViewModel
 {
-    public MergeViewModel(DictionaryMerge merge)
+    /// <param name="targets">統合の結果を書き込むファイルの説明。</param>
+    public MergeViewModel(DictionaryMerge merge, string targets)
     {
         Title = Strings.Merge_Title;
         Merge = merge;
+        Targets = targets;
         Rows = merge.Conflicts.Select(c => new MergeRowViewModel(c, OnRowChanged)).ToList();
     }
 
     public DictionaryMerge Merge { get; }
 
+    public string Targets { get; }
+
     public IReadOnlyList<MergeRowViewModel> Rows { get; }
 
     public bool IsResolved => Merge.IsResolved;
+
+    /// <summary>閉じると失われる選択があるか。</summary>
+    public bool HasSelections => Rows.Any(r => r.IsChanged);
 
     public string RemainingText => string.Format(Strings.Merge_Remaining, Rows.Count(r => r.IsUnchosen), Rows.Count);
 
@@ -37,11 +44,13 @@ public sealed class MergeViewModel : OverlayViewModel
 public sealed class MergeRowViewModel : ViewModelBase
 {
     private readonly Action _changed;
+    private readonly MergeChoice? _initial;
 
     public MergeRowViewModel(MergeConflict conflict, Action changed)
     {
         Conflict = conflict;
         _changed = changed;
+        _initial = conflict.Choice;
         Heading = conflict.Kind == MergeItemKind.Setting ? conflict.Key : string.Join(" / ",
             new[] { TitleOf(conflict.Local), TitleOf(conflict.Remote) }.Where(t => t.Length > 0).Distinct());
         KindText = conflict.Kind switch
@@ -72,6 +81,7 @@ public sealed class MergeRowViewModel : ViewModelBase
     public string RemoteText { get; }
     public bool CanKeepBoth => Conflict.CanKeepBoth;
 
+    public bool IsChanged => Conflict.Choice != _initial;
     public bool IsUnchosen => Conflict.Choice is null;
 
     // ラジオボタンは選ばれたときも外れたときも書き込んでくる。外れた側の false は無視する。

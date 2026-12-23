@@ -9,10 +9,13 @@
     <v:SquircleBorder Style="{StaticResource Card}" MaxWidth="860" Margin="{v:Space '40,28'}"
             VerticalAlignment="Center" HorizontalAlignment="Center" Padding="{v:Space 24}">
         <DockPanel>
-            <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold"
+            <TextBlock x:Name="Heading" DockPanel.Dock="Top" v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold"
+                       Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{x:Null}"
+                       AutomationProperties.HeadingLevel="Level1"
                        FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
             <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{x:Static res:Strings.Merge_Description}" TextWrapping="Wrap"
                        Foreground="{DynamicResource Muted}" Margin="{v:Space '0,8,0,0'}" />
+            <v:SelectableText DockPanel.Dock="Top" Text="{Binding Targets, Mode=OneWay}" Foreground="{DynamicResource Muted}" Margin="{v:Space '0,4,0,0'}" />
 
             <WrapPanel DockPanel.Dock="Top" Margin="{v:Space '0,14,0,10'}">
                 <Button v:LocalizedText.Content="{x:Static res:Strings.Merge_AllLocal}" r:IntentTrigger.OnClick="MergeSelectAllRequested" r:IntentTrigger.Payload="Local" />

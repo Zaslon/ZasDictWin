@@ -308,7 +308,7 @@
   <data name="GitHub_ConfigMissingToken" xml:space="preserve"><value>設定 → [en]GitHub[/en] でアクセストークンを保存してください。</value></data>
   <data name="GitHub_Checking" xml:space="preserve"><value>[en]GitHub[/en]の内容を確認中…</value></data>
   <data name="GitHub_LoadFailedStatus" xml:space="preserve"><value>[en]GitHub[/en]からの読み込みに失敗しました: [en]{0}[/en]</value></data>
-  <data name="GitHub_NoDiff" xml:space="preserve"><value>ローカルとリモートに差がありません。</value></data>
+  <data name="GitHub_NoDiff" xml:space="preserve"><value>ローカルとGitHubに差がありません。</value></data>
   <data name="GitHub_LoadConfirmTitle" xml:space="preserve"><value>[en]GitHub[/en]から読み込む</value></data>
   <data name="GitHub_LoadConfirmQuestion" xml:space="preserve"><value>ローカルの変更を破棄して、GitHubから読み込みますか？</value></data>
   <data name="GitHub_LoadConfirmTarget" xml:space="preserve"><value>上書き先: [en]{0}[/en]</value></data>
@@ -342,7 +342,7 @@
   <data name="GitHub_TreeParseFailed" xml:space="preserve"><value>ツリーの応答を解釈できませんでした。</value></data>
   <data name="GitHub_CommitCreateFailed" xml:space="preserve"><value>コミットの作成に失敗しました: [en]{0}[/en]</value></data>
   <data name="GitHub_CommitParseFailed" xml:space="preserve"><value>コミットの応答を解釈できませんでした。</value></data>
-  <data name="GitHub_RemoteUpdatedConflict" xml:space="preserve"><value>リモートが更新されています。GitHubから読み込み直してからコミットしてください。</value></data>
+  <data name="GitHub_RemoteUpdatedConflict" xml:space="preserve"><value>GitHubの辞書が更新されています。GitHubから読み込んで変更を統合してから、もう一度コミットしてください。</value></data>
   <data name="GitHub_BranchUpdateFailed" xml:space="preserve"><value>ブランチの更新に失敗しました: [en]{0}[/en]</value></data>
   <data name="GitHub_CommitOk" xml:space="preserve"><value>コミット成功</value></data>
   <data name="GitHub_Http401" xml:space="preserve"><value>HTTP 401: トークンが正しくありません。入力し直してください。</value></data>

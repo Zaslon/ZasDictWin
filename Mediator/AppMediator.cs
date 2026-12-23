@@ -437,7 +437,7 @@ public sealed partial class AppMediator
                 Choose(payload as int? ?? -1);
                 break;
             case IntentKind.ModalDismissRequested:
-                if (_modal) DismissModal();
+                if (_modal) CancelModal();
                 break;
 
             case IntentKind.SettingsRequested:
@@ -660,7 +660,7 @@ public sealed partial class AppMediator
                 StepDrag(intent);
                 break;
             case EscRouter.EscTarget.DismissModal:
-                DismissModal();
+                CancelModal();
                 break;
             case EscRouter.EscTarget.CloseActiveTabInShell:
                 if (ActiveOverlay is { } active) RequestCloseOverlay(active, () => CloseOverlay(active));
@@ -717,6 +717,14 @@ public sealed partial class AppMediator
         _modal = true;
         form.Confirm = new ChoiceViewModel(new ConfirmSpec(title, message,
             choices.Select(c => new ConfirmChoice(c.Label, c.IsDanger)).ToList()));
+    }
+
+    /// <summary>何も選ばずに閉じる操作（Esc・キャンセル）。</summary>
+    private void CancelModal()
+    {
+        if (_interruptedMerge is { } merge) ResumeMerge(merge);
+        else if (_state.ModalOverlay is MergeViewModel { HasSelections: true } vm) ConfirmDiscardMerge(vm);
+        else DismissModal();
     }
 
     private void DismissModal()

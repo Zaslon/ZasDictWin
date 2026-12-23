@@ -976,6 +976,48 @@ public class AppMediatorFlowTests
     }
 
     [Fact]
+    public void GitHubLoad_ConflictCancelledAfterChoosing_ConfirmsBeforeDiscarding()
+    {
+        var h = GitHubWithBase(Json(W(1, "a", "R")), Json(W(1, "a")), W(1, "a", "L"));
+        h.Send(IntentKind.GitHubLoadRequested);
+        var vm = Assert.IsType<MergeViewModel>(h.State.ModalOverlay);
+        Assert.Contains("d.json", vm.Targets);
+        h.Send(IntentKind.MergeSelectAllRequested, "Remote");
+
+        h.Send(IntentKind.CancelRequested);
+        Assert.Equal(Strings.Merge_DiscardTitle, h.Confirm!.Title);
+        h.Send(IntentKind.CancelRequested);   // Esc は「選択を続ける」と同じ
+        Assert.Same(vm, h.State.ModalOverlay);
+        Assert.True(vm.Rows[0].IsRemote);
+
+        h.Send(IntentKind.ModalDismissRequested);
+        h.Send(IntentKind.ConfirmChoiceSelected, 1);
+        Assert.Same(vm, h.State.ModalOverlay);
+
+        h.Send(IntentKind.ModalDismissRequested);
+        h.Send(IntentKind.ConfirmChoiceSelected, 0);
+        Assert.Equal(ShellPhase.Normal, h.M.Shell);
+        Assert.False(h.Services.Files.ContainsKey("d.json"));
+    }
+
+    [Fact]
+    public void GitHubLoad_EditorOpenedWhileFetching_ExplainsInADialog()
+    {
+        MediatorHarness h = null!;
+        h = GitHub(s => s.GetFile = _ =>
+        {
+            h.Send(IntentKind.NewWordRequested);
+            return new GitHubFileResult(true, "", Json(W(1, "a", "R")));
+        });
+        h.OpenDictionary(W(1, "a"));
+        h.Send(IntentKind.GitHubLoadRequested);
+
+        Assert.Equal(Strings.GitHub_LoadBlockedTitle, h.Confirm!.Title);
+        Assert.Equal(StatusSemantic.Error, h.State.StatusSemantic);
+        Assert.False(h.Services.Files.ContainsKey("d.json"));
+    }
+
+    [Fact]
     public void GitHubLoad_BrokenRemote_LeavesLocalAlone()
     {
         var h = GitHubWithBase("<<<<<<< HEAD", null, W(1, "a"));
