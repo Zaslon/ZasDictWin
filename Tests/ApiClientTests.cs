@@ -162,17 +162,17 @@ public class GitHubApiTests
         var result = await GitHubApi.CommitFilesAsync("o", "r", "feat/x", "tok", TwoFiles, "msg");
 
         Assert.True(result.Ok);
-        Assert.Equal(new[] { "GET", "GET", "POST", "POST", "PATCH" }, http.Requests.Select(q => q.Method.Method));
+        Assert.Equal(new[] { "GET", "GET", "GET", "GET", "POST", "POST", "PATCH" }, http.Requests.Select(q => q.Method.Method));
         // 参照の取得は git/ref（単数）、更新は git/refs（複数）。
         Assert.EndsWith("/repos/o/r/git/ref/heads/feat/x", http.Requests[0].Url);
-        Assert.EndsWith("/repos/o/r/git/refs/heads/feat/x", http.Requests[4].Url);
+        Assert.EndsWith("/repos/o/r/git/refs/heads/feat/x", http.Requests[6].Url);
 
-        var tree = JsonNode.Parse(http.Requests[2].Body!)!;
+        var tree = JsonNode.Parse(http.Requests[4].Body!)!;
         Assert.Equal("t1", tree["base_tree"]!.GetValue<string>());
         Assert.Equal(new[] { "d.json", "log.csv" }, tree["tree"]!.AsArray().Select(e => e!["path"]!.GetValue<string>()));
-        var commit = JsonNode.Parse(http.Requests[3].Body!)!;
+        var commit = JsonNode.Parse(http.Requests[5].Body!)!;
         Assert.Equal(("msg", "t2", "c1"), (commit["message"]!.GetValue<string>(), commit["tree"]!.GetValue<string>(), commit["parents"]![0]!.GetValue<string>()));
-        Assert.Equal("c2", JsonNode.Parse(http.Requests[4].Body!)!["sha"]!.GetValue<string>());
+        Assert.Equal("c2", JsonNode.Parse(http.Requests[6].Body!)!["sha"]!.GetValue<string>());
     }
 
     [Theory]
@@ -186,6 +186,26 @@ public class GitHubApiTests
 
         Assert.True(result.Conflict);
         Assert.Equal(Strings.GitHub_RemoteUpdatedConflict, result.Message);
+    }
+
+    // 最後に同期した版から書き換わっていたら、他の端末の変更を消さないよう何も書き込まずに止める。
+    [Theory]
+    [InlineData("s1", "s1", true)]
+    [InlineData("s1", "s2", false)]
+    [InlineData(null, "s2", false)]   // 一度も同期していないのに GitHub にファイルがある
+    [InlineData("s1", null, true)]    // GitHub には無い
+    [InlineData("s1", "9e26dfeeb6e641a33dae4961196235bdb965b21b", true)]   // 送る内容と同じ（"{}"）
+    public async Task Commit_StopsWhenTheFileChangedSinceTheLastSync(string? baseSha, string? remoteSha, bool ok)
+    {
+        using var http = FakeHttp.Install(r => remoteSha is not null && r.RequestUri!.AbsolutePath.EndsWith("/contents/d.json")
+            ? FakeHttp.Json($$"""{ "sha": "{{remoteSha}}" }""")
+            : CommitFlow(r));
+
+        var result = await GitHubApi.CommitFilesAsync("o", "r", "main", "tok", new[] { new GitHubFileChange("d.json", "{}", baseSha) }, "m");
+
+        Assert.Equal((ok, !ok), (result.Ok, result.Conflict));
+        Assert.EndsWith("/contents/d.json?ref=c1", http.Requests[1].Url);
+        if (!ok) Assert.DoesNotContain(http.Requests, q => q.Method != HttpMethod.Get);
     }
 
     [Fact]
@@ -219,7 +239,7 @@ public class GitHubApiTests
         var result = await GitHubApi.CommitFilesAsync("o", "r", "main", "tok", TwoFiles, "m");
 
         Assert.Equal(Strings.GitHub_TreeParseFailed, result.Message);
-        Assert.Equal(3, http.Requests.Count);
+        Assert.Equal(5, http.Requests.Count);
     }
 
     [Fact]

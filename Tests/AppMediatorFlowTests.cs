@@ -12,7 +12,7 @@ namespace ZasDictWin.Tests;
 /// <summary>AppMediatorTests が扱っていない流れ（新規辞書・複製・削除・例文・更新履歴・GitHub の失敗・設定・窓）。</summary>
 public class AppMediatorFlowTests
 {
-    private static Word W(int id, string form) => MediatorHarness.NewWord(id, form);
+    private static Word W(int id, string form, string translation = "t") => MediatorHarness.NewWord(id, form, translation);
 
     private static OtmDocument OpenWithExamples(MediatorHarness h, Word[] words, params Example[] examples)
     {
@@ -785,8 +785,8 @@ public class AppMediatorFlowTests
         Assert.Contains(string.Format(Strings.GitHub_LoadConfirmTarget, "gh_changelog.csv"), h.Confirm!.Message);
 
         h.Send(IntentKind.ConfirmChoiceSelected, 0);
-        Assert.Equal("new", h.Services.Files["gh_changelog.csv"]);
-        Assert.True(h.State.IsGitHubSynced);
+        Assert.Equal("new\nold\n", h.Services.Files["gh_changelog.csv"]);   // 手元だけの履歴は残す
+        Assert.False(h.State.IsGitHubSynced);
     }
 
     [Fact]
@@ -882,6 +882,135 @@ public class AppMediatorFlowTests
 
         Assert.Equal("csv", h.Services.Files["linked.csv"]);
         Assert.Equal("linked.csv", h.Services.Settings.ChangelogPath);
+    }
+
+    // ---- 統合 ----
+
+    private static string Json(params Word[] words) => OtmJsonIo.ToJson(new OtmDocument(new System.Text.Json.Nodes.JsonObject(), words, null));
+
+    private static string Forms(string json)
+        => string.Join(" ", OtmJsonIo.Parse(json, null).Words.Select(w => $"{w.Id}:{w.Form}"));
+
+    private static MediatorHarness GitHubWithBase(string remote, string? baseJson, params Word[] local)
+    {
+        var h = GitHub(s =>
+        {
+            s.GetFile = _ => new GitHubFileResult(true, "", remote) { Sha = "s2" };
+            if (baseJson is not null) s.Bases["d.json"] = new GitHubBase(baseJson, "s1", null, null, null);
+        });
+        h.OpenDictionary(local);
+        return h;
+    }
+
+    [Fact]
+    public void GitHubLoad_ChangesOnBothSides_AreMergedAfterConfirm()
+    {
+        var h = GitHubWithBase(Json(W(1, "a"), W(2, "remote")), Json(W(1, "a")), W(1, "a"), W(3, "local"));
+
+        h.Send(IntentKind.GitHubLoadRequested);
+        Assert.Contains(string.Format(Strings.GitHub_MergeIncoming, 1, 0, 0), h.Confirm!.Message);
+        Assert.Contains(string.Format(Strings.GitHub_MergeOutgoing, 1, 0, 0), h.Confirm.Message);
+        h.Send(IntentKind.ConfirmChoiceSelected, 0);
+
+        Assert.Equal("1:a 2:remote 3:local", Forms(h.Services.Files["d.json"]));
+        Assert.False(h.State.IsGitHubSynced);   // 手元の変更はこれからコミットする
+        Assert.Equal("s2", h.Services.Bases["d.json"].JsonSha);
+    }
+
+    [Fact]
+    public void GitHubLoad_OnlyLocalChanges_ReportsWithoutConfirm()
+    {
+        var h = GitHubWithBase(Json(W(1, "a")), Json(W(1, "a")), W(1, "a", "u"));
+        h.Send(IntentKind.GitHubLoadRequested);
+        Assert.Null(h.Confirm);
+        Assert.Equal(Strings.GitHub_NoIncoming, h.State.Status);
+        Assert.False(h.State.IsGitHubSynced);
+        Assert.Equal("s2", h.Services.Bases["d.json"].JsonSha);   // 控えておかないと次のコミットが止まる
+    }
+
+    [Fact]
+    public void GitHubLoad_IdCollision_ListsAndKeepsBothByDefault()
+    {
+        var h = GitHubWithBase(Json(W(1, "a"), W(2, "remote")), Json(W(1, "a")), W(1, "a"), W(2, "local"));
+
+        h.Send(IntentKind.GitHubLoadRequested);
+        var vm = Assert.IsType<MergeViewModel>(h.State.ModalOverlay);
+        var row = Assert.Single(vm.Rows);
+        Assert.Equal(("local / remote", true, true), (row.Heading, row.IsBoth, vm.IsResolved));
+        Assert.False(h.Services.Files.ContainsKey("d.json"));   // 選び終えるまで書き換えない
+
+        h.Send(IntentKind.MergeConfirmed);
+
+        Assert.Equal("1:a 2:remote 3:local", Forms(h.Services.Files["d.json"]));
+        Assert.Equal(ShellPhase.Normal, h.M.Shell);
+    }
+
+    [Fact]
+    public void GitHubLoad_Conflict_CannotBeConfirmedUntilResolved()
+    {
+        var h = GitHubWithBase(Json(W(1, "a", "R")), Json(W(1, "a")), W(1, "a", "L"));
+        h.Send(IntentKind.GitHubLoadRequested);
+        var vm = Assert.IsType<MergeViewModel>(h.State.ModalOverlay);
+
+        h.Send(IntentKind.MergeConfirmed);
+        Assert.Same(vm, h.State.ModalOverlay);
+        Assert.False(vm.IsResolved);
+
+        h.Send(IntentKind.MergeSelectAllRequested, "Remote");
+        Assert.True(vm.Rows[0].IsRemote);
+        h.Send(IntentKind.MergeConfirmed);
+        Assert.Equal("R", OtmJsonIo.Parse(h.Services.Files["d.json"], null).Words[0].Translations[0].Forms[0]);
+        Assert.True(h.State.IsGitHubSynced);
+    }
+
+    [Fact]
+    public void GitHubLoad_ConflictCancelled_ChangesNothing()
+    {
+        var h = GitHubWithBase(Json(W(1, "a", "R")), Json(W(1, "a")), W(1, "a", "L"));
+        h.Send(IntentKind.GitHubLoadRequested);
+        h.Send(IntentKind.ModalDismissRequested);
+
+        Assert.Equal(ShellPhase.Normal, h.M.Shell);
+        Assert.False(h.Services.Files.ContainsKey("d.json"));
+        Assert.Equal("s1", h.Services.Bases["d.json"].JsonSha);
+    }
+
+    [Fact]
+    public void GitHubLoad_BrokenRemote_LeavesLocalAlone()
+    {
+        var h = GitHubWithBase("<<<<<<< HEAD", null, W(1, "a"));
+        h.Send(IntentKind.GitHubLoadRequested);
+        Assert.Null(h.Confirm);
+        Assert.Equal(StatusSemantic.Error, h.State.StatusSemantic);
+        Assert.False(h.Services.Files.ContainsKey("d.json"));
+    }
+
+    [Fact]
+    public void GitHubCommit_SendsTheBaseShaAndRemembersWhatWasSent()
+    {
+        var h = GitHubWithBase("{}", Json(W(1, "a")), W(1, "a"));
+        h.Services.Files["d.json"] = "{json}";
+
+        h.Send(IntentKind.GitHubCommitRequested);
+        h.Send(IntentKind.GitHubCommitConfirmed);
+
+        Assert.Equal("s1", Assert.Single(h.Services.Commits).Files[0].BaseSha);
+        Assert.Equal(("{json}", GitHubApi.BlobSha("{json}")), (h.Services.Bases["d.json"].Json, h.Services.Bases["d.json"].JsonSha));
+    }
+
+    [Fact]
+    public void GitHubCommit_RemoteChanged_OffersToLoad()
+    {
+        var h = GitHubWithBase(Json(W(1, "a"), W(2, "b")), Json(W(1, "a")), W(1, "a"));
+        h.Services.CommitResult = new GitHubCommitResult(false, "conflict") { Conflict = true };
+
+        h.Send(IntentKind.GitHubCommitRequested);
+        h.Send(IntentKind.GitHubCommitConfirmed);
+        Assert.Equal(Strings.GitHub_RemoteUpdatedConflict, h.Confirm!.Message);
+        Assert.Equal("s1", h.Services.Bases["d.json"].JsonSha);
+
+        h.Send(IntentKind.ConfirmChoiceSelected, 0);
+        Assert.Equal(Strings.GitHub_LoadConfirmTitle, h.Confirm!.Title);
     }
 
     [Fact]

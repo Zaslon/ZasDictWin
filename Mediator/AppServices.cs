@@ -1,5 +1,7 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Windows.Media;
 using Microsoft.Win32;
 using ZasDictWin.Models;
@@ -20,6 +22,10 @@ public readonly record struct GitHubTarget(
     public override string ToString()
         => $"GitHubTarget {{ Owner = {Owner}, Repo = {Repo}, Branch = {Branch}, JsonPath = {JsonPath}, ChangelogPath = {ChangelogPath} }}";
 }
+
+/// <summary>最後に同期した時点の GitHub 側の内容。手元と GitHub のどちらが変えたのかを見分ける基準にする。</summary>
+/// <param name="CsvPath">Csv を取ったリポジトリ内のパス。設定で変えられるので、違うパスの内容と比べないよう一緒に控える。</param>
+public sealed record GitHubBase(string Json, string? JsonSha, string? CsvPath, string? Csv, string? CsvSha);
 
 /// <summary>
 /// Mediator から見た外界。IO・OS ダイアログ・時計をここでまとめ、Mediator 自身は
@@ -56,6 +62,9 @@ public interface IAppServices
     Task<GitHubFileResult> GetGitHubFileAsync(GitHubTarget target, string path);
     Task<GitHubCommitResult> CommitGitHubAsync(
         GitHubTarget target, IReadOnlyList<GitHubFileChange> files, string message);
+    /// <summary>最後に同期した版。まだ無い・読めないときは null。</summary>
+    GitHubBase? ReadGitHubBase(GitHubTarget target, string localPath);
+    void WriteGitHubBase(GitHubTarget target, string localPath, GitHubBase synced);
     void DeleteGitHubToken();
     void SaveGitHubToken(string token);
     bool HasGitHubToken { get; }
@@ -203,6 +212,44 @@ public sealed class AppServices : IAppServices
 
     public Task<GitHubCommitResult> CommitGitHubAsync(GitHubTarget target, IReadOnlyList<GitHubFileChange> files, string message)
         => GitHubApi.CommitFilesAsync(target.Owner, target.Repo, target.Branch, target.Token, files.ToList(), message);
+
+    /// <summary>ローカルのファイルごとに分ける。別のファイルを開いて読み込んだとき、他のファイルの基準と比べると
+    /// 無い単語を「手元で消した」と読み違えるため。</summary>
+    private static string GitHubBasePath(GitHubTarget target, string localPath)
+    {
+        var key = string.Join('\n', target.Owner, target.Repo, target.Branch, target.JsonPath, Path.GetFullPath(localPath)).ToLowerInvariant();
+        return AppDataDir.Combine("github", "base", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..32] + ".json");
+    }
+
+    public GitHubBase? ReadGitHubBase(GitHubTarget target, string localPath)
+    {
+        var path = GitHubBasePath(target, localPath);
+        try
+        {
+            return File.Exists(path) ? JsonSerializer.Deserialize<GitHubBase>(File.ReadAllText(path)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            _log($"最後に同期した版の読み込み ({path})", ex);
+            return null;
+        }
+    }
+
+    public void WriteGitHubBase(GitHubTarget target, string localPath, GitHubBase synced)
+    {
+        var path = GitHubBasePath(target, localPath);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(synced));
+            File.Move(path + ".tmp", path, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 古い版が残っても、次のコミットが「書き換えられている」と止まって読み込み直しになるだけなので、同期自体は続ける。
+            _log($"最後に同期した版の保存 ({path})", ex);
+        }
+    }
 
     public void DeleteGitHubToken() => GitHubApi.DeleteToken();
 

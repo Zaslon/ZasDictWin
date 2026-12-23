@@ -35,6 +35,22 @@ public sealed class AppServicesTests : IDisposable
     }
 
     [Fact]
+    public void GitHubBase_IsKeptPerLocalFileAndTarget()
+    {
+        var target = new GitHubTarget("o", "r", "main", "d.json", "c.csv", "tok");
+        var a = Path.Combine(_dir, "a.json");
+        var synced = new GitHubBase("{}", "s1", "c.csv", "h\n", "s2");
+        Assert.Null(Services().ReadGitHubBase(target, a));
+
+        Services().WriteGitHubBase(target, a, synced);
+
+        Assert.Equal(synced, Services().ReadGitHubBase(target, a));
+        Assert.Null(Services().ReadGitHubBase(target, Path.Combine(_dir, "b.json")));
+        Assert.Null(Services().ReadGitHubBase(target with { Branch = "other" }, a));
+        Assert.Empty(_logged);
+    }
+
+    [Fact]
     public void Load_MissingFile_FailsWithoutThrowing()
     {
         var result = Services().Load(Path.Combine(_dir, "nope.json"));

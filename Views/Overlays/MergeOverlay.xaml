@@ -1,0 +1,94 @@
+<UserControl x:Class="ZasDictWin.Views.Overlays.MergeOverlay"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZasDictWin.ViewModels"
+             xmlns:v="clr-namespace:ZasDictWin.Views"
+             xmlns:r="clr-namespace:ZasDictWin.Root"
+             xmlns:res="clr-namespace:ZasDictWin.Resources">
+
+    <v:SquircleBorder Style="{StaticResource Card}" MaxWidth="860" Margin="{v:Space '40,28'}"
+            VerticalAlignment="Center" HorizontalAlignment="Center" Padding="{v:Space 24}">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{Binding Title}" FontWeight="SemiBold"
+                       FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h2}" />
+            <TextBlock DockPanel.Dock="Top" v:LocalizedText.Text="{x:Static res:Strings.Merge_Description}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource Muted}" Margin="{v:Space '0,8,0,0'}" />
+
+            <WrapPanel DockPanel.Dock="Top" Margin="{v:Space '0,14,0,10'}">
+                <Button v:LocalizedText.Content="{x:Static res:Strings.Merge_AllLocal}" r:IntentTrigger.OnClick="MergeSelectAllRequested" r:IntentTrigger.Payload="Local" />
+                <Button v:LocalizedText.Content="{x:Static res:Strings.Merge_AllRemote}" r:IntentTrigger.OnClick="MergeSelectAllRequested" r:IntentTrigger.Payload="Remote" />
+                <TextBlock v:LocalizedText.Text="{Binding RemainingText}" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" />
+            </WrapPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{v:Space '0,18,0,0'}">
+                <Button v:LocalizedText.Content="{x:Static res:Strings.Common_Cancel}" r:IntentTrigger.OnClick="ModalDismissRequested" />
+                <Button v:LocalizedText.Content="{x:Static res:Strings.Merge_Apply}" Style="{StaticResource PrimaryButton}" r:IntentTrigger.OnClick="MergeConfirmed"
+                        IsEnabled="{Binding IsResolved}" Margin="0" />
+            </StackPanel>
+
+            <!-- 基準の無い初回は数百件になり得るので、見えている行だけを作る。 -->
+            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                <ItemsControl.Template>
+                    <ControlTemplate TargetType="ItemsControl">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:MergeRowViewModel}">
+                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="{v:Space '0,12'}">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="{v:Space '0,0,10,0'}"
+                                               FontFamily="{x:Static res:Strings.ContentFont}" />
+                                    <TextBlock v:LocalizedText.Text="{Binding KindText}" Foreground="{DynamicResource Muted}" />
+                                </WrapPanel>
+                                <TextBlock v:LocalizedText.Text="{Binding Reason}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="{v:Space '0,2,0,0'}" />
+                                <Grid Margin="{v:Space '0,8,0,8'}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="{v:Space '0,0,8,0'}">
+                                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Merge_Local}" Style="{StaticResource Label}" />
+                                        <v:SelectableText Text="{Binding LocalText, Mode=OneWay}" FontFamily="{x:Static res:Strings.ContentFont}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="{v:Space '8,0,8,0'}">
+                                        <TextBlock v:LocalizedText.Text="{x:Static res:Strings.Merge_Remote}" Style="{StaticResource Label}" />
+                                        <v:SelectableText Text="{Binding RemoteText, Mode=OneWay}" FontFamily="{x:Static res:Strings.ContentFont}" />
+                                    </StackPanel>
+                                </Grid>
+                                <v:SquircleBorder Style="{StaticResource RadioGroupFrame}" HorizontalAlignment="Left">
+                                    <UniformGrid Rows="1" v:RadioGroup.IsGroup="True" AutomationProperties.Name="{Binding Heading}">
+                                        <!-- 未選択のうちは、Tab で止まれる選択肢がグループに無くなるので、先頭を止まる先にする。 -->
+                                        <RadioButton v:LocalizedText.Content="{x:Static res:Strings.Merge_Local}" IsChecked="{Binding IsLocal}">
+                                            <RadioButton.Style>
+                                                <Style TargetType="RadioButton" BasedOn="{StaticResource RadioGroupItem}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUnchosen}" Value="True">
+                                                            <Setter Property="IsTabStop" Value="True" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </RadioButton.Style>
+                                        </RadioButton>
+                                        <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Merge_Remote}" IsChecked="{Binding IsRemote}" />
+                                        <RadioButton Style="{StaticResource RadioGroupItem}" v:LocalizedText.Content="{x:Static res:Strings.Merge_Both}" IsChecked="{Binding IsBoth}"
+                                                     Visibility="{Binding CanKeepBoth, Converter={StaticResource BoolVis}}" />
+                                    </UniformGrid>
+                                </v:SquircleBorder>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </v:SquircleBorder>
+</UserControl>

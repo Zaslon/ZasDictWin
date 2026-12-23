@@ -26,12 +26,17 @@ public static class OtmJsonIo
 
     public static OtmDocument Load(string path) => Parse(File.ReadAllText(path), path);
 
+    /// <summary>words・examples も含めた全体を JSON のまま読む。</summary>
+    public static JsonObject ParseRoot(string text)
+    {
+        var node = JsonNode.Parse(text.TrimStart('\uFEFF'), NodeOptions, DocumentOptions)
+                   ?? throw new InvalidDataException(Strings.Otm_ParseEmpty);
+        return node as JsonObject ?? throw new InvalidDataException(Strings.Otm_NotAnObject);
+    }
+
     public static OtmDocument Parse(string text, string? path)
     {
-        var node = JsonNode.Parse(text, NodeOptions, DocumentOptions)
-                   ?? throw new InvalidDataException(Strings.Otm_ParseEmpty);
-        if (node is not JsonObject root)
-            throw new InvalidDataException(Strings.Otm_NotAnObject);
+        var root = ParseRoot(text);
 
         var words = new List<Word>();
         if (root["words"] is JsonArray arr)

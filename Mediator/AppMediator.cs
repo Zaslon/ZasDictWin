@@ -426,6 +426,13 @@ public sealed partial class AppMediator
                 ConfirmCommit();
                 break;
 
+            case IntentKind.MergeSelectAllRequested:
+                if (_state.ModalOverlay is MergeViewModel all && Enum.TryParse<MergeChoice>(payload as string, out var side)) all.SelectAll(side);
+                break;
+            case IntentKind.MergeConfirmed:
+                ConfirmMerge();
+                break;
+
             case IntentKind.ConfirmChoiceSelected:
                 Choose(payload as int? ?? -1);
                 break;

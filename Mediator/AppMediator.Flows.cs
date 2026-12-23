@@ -644,9 +644,10 @@ public sealed partial class AppMediator
     private async Task LoadFromGitHubAsync()
     {
         if (!_services.TryGetGitHubTarget(out var target, out var error)) { SetFailure(error); return; }
+        if (!SaveBeforeLoad()) return;
 
-        // 差があるかどうかを確認ダイアログの前に見ておく。無ければ「破棄して読み込む」確認自体が
-        // 不要（何も破棄されない）なので出さず、その場でステータスに出して終える。
+        // 差があるかどうかを確認ダイアログの前に見ておく。無ければ確認自体が不要なので出さず、
+        // その場でステータスに出して終える。
         // 辞書だけ一致していても更新履歴が違えば読み込む意味があるので、両方を先に取ってから比べる。
         SetGitHubBusy(true);
         SetStatus(Strings.GitHub_Checking);
@@ -674,46 +675,161 @@ public sealed partial class AppMediator
                 SetFailure(string.Format(Strings.GitHub_LoadFailedStatus, json.Message));
                 return;
             }
+            // 通信の間も編集はできる。書きかけのエディタが指す単語は、読み込むと別の実体に替わってしまう。
+            if (EditorOpen) { SetFailure(Strings.GitHub_LoadEditorOpenStatus); return; }
+            if (!SaveBeforeLoad()) return;
 
-            var localPath = _services.GitHubWorkingCopyPath(target, _doc?.Path);
-            var localExists = _services.FileExists(localPath);
-            var csvLocalPath = GitHubChangelogLocalPath(localPath);
-
-            var jsonSame = localExists && TextEquals(_services.ReadAllText(localPath), json.Content);
-            // リモートにまだ CSV が無いのは「最初のコミットで作る」状態で、読み込むものが無いので一致扱い。
-            var csvFailed = csv is { Ok: false, NotFound: false };
-            var csvSame = csv is null or { NotFound: true }
-                || (csv.Ok && _services.FileExists(csvLocalPath) && TextEquals(_services.ReadAllText(csvLocalPath), csv.Content));
-
-            if (jsonSame && csvSame)
-            {
-                _state.IsGitHubSynced = true;
-                SetStatus(Strings.GitHub_NoDiff);
-                return;
-            }
-            if (jsonSame && csvFailed)
-            {
-                // 辞書は一致しているので読み直しても何も変わらない。一致を確かめられなかったことだけ知らせる。
-                SetFailure(string.Format(Strings.GitHub_ChangelogLoadFailedStatus, csv!.Message));
-                return;
-            }
-
-            // 押し間違いで手元のファイルを消さないよう確認を挟む。上書きするのは開いている辞書
-            // そのものなので、どのファイルが置き換わる（または新しく作られる）かを文面に出す。
-            // 取得済みの内容はそのまま渡し、確定後にもう一度取りに行かない。
-            var lines = new List<string>
-            {
-                localExists ? Strings.GitHub_LoadConfirmQuestion : Strings.GitHub_LoadCreateQuestion,
-                TargetLine(localPath),
-            };
-            if (csv is { Ok: true }) lines.Add(TargetLine(csvLocalPath));
-            Confirm(Strings.GitHub_LoadConfirmTitle, string.Join(Environment.NewLine, lines),
-                (Strings.GitHub_LoadConfirmYes, true, () => LoadFromGitHubCore(target, json, csv, localPath, csvLocalPath)),
-                (Strings.Common_Cancel, false, null));
+            CompareWithGitHub(target, json, csv);
         });
+    }
 
-        string TargetLine(string path) => string.Format(
-            _services.FileExists(path) ? Strings.GitHub_LoadConfirmTarget : Strings.GitHub_LoadCreateTarget, path);
+    /// <summary>未保存の編集を保存して、比べる手元の内容を確定させる。保存できなければ false。</summary>
+    private bool SaveBeforeLoad()
+    {
+        // 作ったばかりの空の辞書は、失うものが無いので保存先を尋ねない。
+        if (_doc is null || _doc is { Path: null, Words.Count: 0, Examples.Count: 0 }) return true;
+        if (_state.IsDirty) Save(false);
+        else FlushChangelog();   // 前回の追記に失敗して残っている履歴も、比べる CSV に含める
+        return !_state.IsDirty;
+    }
+
+    /// <summary>GitHub から取った内容を手元に合わせるときの、書き込む内容と書き込み先。</summary>
+    private sealed record GitHubLoad(GitHubTarget Target, GitHubFileResult Json, GitHubFileResult? Csv, GitHubBase? Base,
+                                     string LocalPath, string CsvLocalPath, string? MergedCsv, bool CsvSynced);
+
+    private GitHubLoad? _pendingMerge;
+
+    private void CompareWithGitHub(GitHubTarget target, GitHubFileResult json, GitHubFileResult? csv)
+    {
+        JsonObject remote;
+        try
+        {
+            // 読めない辞書で手元を置き換えないよう、書き込む前に通しておく。
+            OtmJsonIo.Parse(json.Content, null);
+            remote = OtmJsonIo.ParseRoot(json.Content);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException or FormatException)
+        {
+            SetFailure(string.Format(Strings.GitHub_LoadFailedStatus, ex.Message));
+            return;
+        }
+
+        var localPath = _services.GitHubWorkingCopyPath(target, _doc?.Path);
+        var csvLocalPath = GitHubChangelogLocalPath(localPath);
+        var synced = _services.ReadGitHubBase(target, localPath);
+
+        // リモートにまだ CSV が無いのは「最初のコミットで作る」状態で、読み込むものが無いので一致扱い。
+        var csvFailed = csv is { Ok: false, NotFound: false };
+        var localCsv = _services.FileExists(csvLocalPath) ? _services.ReadAllText(csvLocalPath) : null;
+        var mergedCsv = csv is not { Ok: true } ? null
+            : localCsv is null ? csv.Content
+            : ChangelogMerge.Merge(synced?.CsvPath == target.ChangelogPath ? synced.Csv : null, localCsv, csv.Content);
+        var csvSame = mergedCsv is null || (localCsv is not null && TextEquals(localCsv, mergedCsv));
+        var load = new GitHubLoad(target, json, csv, synced, localPath, csvLocalPath, mergedCsv,
+            CsvSynced: !csvFailed && (mergedCsv is null || TextEquals(mergedCsv, csv!.Content)));
+
+        var localExists = _services.FileExists(localPath);
+        if (!localExists || ReadLocalRoot(localPath) is not { } local)
+        {
+            // 手元に無い、または辞書として読めない（比べようが無い）ので、丸ごと置き換える。
+            ConfirmLoad(load, localExists,
+                new[] { localExists ? Strings.GitHub_LoadConfirmQuestion : Strings.GitHub_LoadCreateQuestion }, isDanger: true,
+                () => FinishLoad(load, json.Content, dictionarySynced: true));
+            return;
+        }
+
+        var merge = new DictionaryMerge(ReadBaseRoot(synced), local, remote);
+        if (merge.Conflicts.Count > 0)
+        {
+            _pendingMerge = load;
+            ShowModal(new MergeViewModel(merge));
+            return;
+        }
+
+        var result = merge.Apply();
+        if (result.Incoming.IsZero && csvSame)
+        {
+            RememberSynced(load);
+            _state.IsGitHubSynced = result.Outgoing.IsZero && load.CsvSynced;
+            // 一致を確かめられなかった更新履歴があれば、そのことを知らせる。
+            if (csvFailed) SetFailure(string.Format(Strings.GitHub_ChangelogLoadFailedStatus, csv!.Message));
+            else SetStatus(_state.IsGitHubSynced ? Strings.GitHub_NoDiff : Strings.GitHub_NoIncoming);
+            return;
+        }
+
+        var lines = new List<string>
+        {
+            Strings.GitHub_MergeConfirmQuestion,
+            CountsLine(Strings.GitHub_MergeIncoming, result.Incoming),
+        };
+        if (!result.Outgoing.IsZero) lines.Add(CountsLine(Strings.GitHub_MergeOutgoing, result.Outgoing));
+        ConfirmLoad(load, localExists, lines, isDanger: false, () => FinishMerge(load, result));
+
+        static string CountsLine(string format, MergeCounts c) => string.Format(format, c.Added, c.Changed, c.Removed);
+    }
+
+    /// <summary>押し間違いで手元のファイルを書き換えないよう確認を挟む。どのファイルが置き換わる（または新しく作られる）かを文面に出す。
+    /// 取得済みの内容はそのまま使い、確定後にもう一度取りに行かない。</summary>
+    private void ConfirmLoad(GitHubLoad load, bool localExists, IEnumerable<string> question, bool isDanger, Action then)
+    {
+        string TargetLine(string path, bool exists)
+            => string.Format(exists ? Strings.GitHub_LoadConfirmTarget : Strings.GitHub_LoadCreateTarget, path);
+
+        var lines = question.Append(TargetLine(load.LocalPath, localExists)).ToList();
+        if (load.MergedCsv is not null) lines.Add(TargetLine(load.CsvLocalPath, _services.FileExists(load.CsvLocalPath)));
+        Confirm(Strings.GitHub_LoadConfirmTitle, string.Join(Environment.NewLine, lines),
+            (Strings.GitHub_LoadConfirmYes, isDanger, then),
+            (Strings.Common_Cancel, false, null));
+    }
+
+    private JsonObject? ReadLocalRoot(string localPath)
+    {
+        try
+        {
+            return OtmJsonIo.ParseRoot(_doc?.Path == localPath ? OtmJsonIo.ToJson(_doc) : _services.ReadAllText(localPath));
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException)
+        {
+            _services.LogError($"手元の辞書の読み込み ({localPath})", ex);
+            return null;
+        }
+    }
+
+    private JsonObject? ReadBaseRoot(GitHubBase? synced)
+    {
+        try
+        {
+            return synced is null ? null : OtmJsonIo.ParseRoot(synced.Json);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException)
+        {
+            _services.LogError("最後に同期した版の読み込み", ex);
+            return null;
+        }
+    }
+
+    private void ConfirmMerge()
+    {
+        if (_state.ModalOverlay is not MergeViewModel { IsResolved: true } vm || _pendingMerge is not { } load) return;
+        _pendingMerge = null;
+        DismissModal();
+        FinishMerge(load, vm.Merge.Apply());
+    }
+
+    private void FinishMerge(GitHubLoad load, MergeResult result)
+        // 手元に独自の変更が無ければ GitHub の全文をそのまま置く（書式だけの違いを次のコミットに載せないため）。
+        => FinishLoad(load, result.Outgoing.IsZero ? load.Json.Content : OtmJsonIo.PrettyPrint(result.Root), result.Outgoing.IsZero);
+
+    /// <summary>次に比べる基準として、いま GitHub にある版を控える。更新履歴だけ取れなかったときは、その分は前の基準を残す。</summary>
+    private void RememberSynced(GitHubLoad load)
+    {
+        var (path, csv, sha) = load.Csv switch
+        {
+            { Ok: true } c => (load.Target.ChangelogPath, c.Content, c.Sha),
+            { NotFound: false } => (load.Base?.CsvPath, load.Base?.Csv, load.Base?.CsvSha),
+            _ => ((string?)null, (string?)null, (string?)null),
+        };
+        _services.WriteGitHubBase(load.Target, load.LocalPath, new GitHubBase(load.Json.Content, load.Json.Sha, path, csv, sha));
     }
 
     /// <summary>GitHub から取った更新履歴を置くローカルの CSV。</summary>
@@ -729,31 +845,24 @@ public sealed partial class AppMediator
         return Settings.ChangelogPath;
     }
 
-    private void LoadFromGitHubCore(GitHubTarget target, GitHubFileResult json, GitHubFileResult? csv, string localPath, string csvLocalPath)
+    private void FinishLoad(GitHubLoad load, string dictionary, bool dictionarySynced)
     {
         try
         {
-            _services.WriteAllText(localPath, json.Content, withBom: false);
-
-            // 辞書は読み込めても更新履歴の取得にだけ失敗した場合、ローカルのCSVはGitHub側と
-            // 一致していない。その場合はコミットボタンを無効化しない（＝差ありのまま）。
-            var csvSynced = true;
-            if (csv is { Ok: true })
+            _services.WriteAllText(load.LocalPath, dictionary, withBom: false);
+            if (load.MergedCsv is not null)
             {
-                _services.WriteAllText(csvLocalPath, csv.Content, withBom: true);
-                Settings.ChangelogPath = csvLocalPath;
+                _services.WriteAllText(load.CsvLocalPath, load.MergedCsv.TrimStart('\uFEFF'), withBom: true);
+                Settings.ChangelogPath = load.CsvLocalPath;
             }
-            else if (csv is { NotFound: false })
-            {
-                // 辞書自体は読み込めたので続行する。履歴だけ最初のコミットで新規作成させる。
-                SetWarning(string.Format(Strings.GitHub_ChangelogLoadFailedStatus, csv.Message));
-                csvSynced = false;
-            }
+            RememberSynced(load);
 
-            LoadDictionary(localPath);
+            LoadDictionary(load.LocalPath);
             // LoadDictionary が一旦 false に戻すので、その後で確定させる。
-            if (csvSynced) _state.IsGitHubSynced = true;
-            SetSuccess(string.Format(Strings.GitHub_LoadedStatus, target.Owner, target.Repo, target.Branch));
+            if (dictionarySynced && load.CsvSynced) _state.IsGitHubSynced = true;
+            // 辞書自体は読み込めたので続行する。履歴だけ次のコミットか読み込みで合わせる。
+            if (load.Csv is { Ok: false, NotFound: false }) SetWarning(string.Format(Strings.GitHub_ChangelogLoadFailedStatus, load.Csv.Message));
+            else SetSuccess(string.Format(Strings.GitHub_LoadedStatus, load.Target.Owner, load.Target.Repo, load.Target.Branch));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -802,7 +911,9 @@ public sealed partial class AppMediator
         SetStatus(Strings.GitHub_Committing);
         try
         {
-            var files = new List<GitHubFileChange> { new(target.JsonPath, _services.ReadAllText(_doc.Path)) };
+            var localPath = _doc.Path;
+            var synced = _services.ReadGitHubBase(target, localPath);
+            var files = new List<GitHubFileChange> { new(target.JsonPath, _services.ReadAllText(localPath), synced?.JsonSha) };
 
             var csvPath = Settings.ChangelogPath ?? ChangelogService.DefaultPathFor(_doc.Path);
             if (target.ChangelogPath.Length > 0 && _services.FileExists(csvPath))
@@ -810,12 +921,12 @@ public sealed partial class AppMediator
                 var csvText = _services.ReadAllText(csvPath);
                 if (!csvText.StartsWith(string.Join(',', ChangelogService.DefaultHeader)))
                     csvText = string.Join(',', ChangelogService.DefaultHeader) + "\n" + csvText;
-                files.Add(new GitHubFileChange(target.ChangelogPath, csvText));
+                files.Add(new GitHubFileChange(target.ChangelogPath, csvText,
+                    synced?.CsvPath == target.ChangelogPath ? synced.CsvSha : null));
             }
 
             // 辞書と更新履歴は 1 本のツリーに積んでから 1 回でコミットする（片方だけ更新した中途半端な
-            // コミットにしない）。ブランチ先端を毎回そのまま基点にするので sha を覚えておく必要は無く、
-            // 同時に他所が進めていた場合だけ fast-forward が失敗して安全に弾かれる。
+            // コミットにしない）。
             var result = await _services.CommitGitHubAsync(target, files, message);
             Batch(() =>
             {
@@ -824,8 +935,17 @@ public sealed partial class AppMediator
                 {
                     if (result.AuthFailed) _services.DeleteGitHubToken();
                     SetFailure(string.Format(Strings.GitHub_CommitFailedStatus, result.Message));
+                    if (result.Conflict)
+                    {
+                        Confirm(Strings.GitHub_CommitDialogTitle, Strings.GitHub_RemoteUpdatedConflict,
+                            (Strings.GitHub_LoadButton, false, () => _ = LoadFromGitHubAsync()),
+                            (Strings.Common_Close, false, null));
+                    }
                     return;
                 }
+                var sentCsv = files.ElementAtOrDefault(1);
+                _services.WriteGitHubBase(target, localPath, new GitHubBase(files[0].Content, GitHubApi.BlobSha(files[0].Content),
+                    sentCsv?.Path, sentCsv?.Content, sentCsv is null ? null : GitHubApi.BlobSha(sentCsv.Content)));
                 _state.IsGitHubSynced = true;
                 SetSuccess(Strings.GitHub_Committed);
             });

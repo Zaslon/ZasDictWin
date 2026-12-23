@@ -50,6 +50,7 @@ public enum IntentKind
 
     // ---- GitHub ----
     GitHubLoadRequested, GitHubCommitRequested, GitHubCommitConfirmed,
+    MergeSelectAllRequested, MergeConfirmed,
 
     // ---- モーダル（確認ダイアログ）----
     ConfirmChoiceSelected, ModalDismissRequested,

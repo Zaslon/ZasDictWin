@@ -2,6 +2,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -17,19 +18,23 @@ public sealed record GitHubFileResult(bool Ok, string Message, string Content = 
 
     /// <summary>トークンが原因の失敗（401）。呼び出し側は保存済みのトークンを捨てて入力し直させる。</summary>
     public bool AuthFailed { get; init; }
+
+    /// <summary>取得した版の blob の sha。次のコミットで、その間に他所が書き換えていないかを確かめるのに使う。</summary>
+    public string? Sha { get; init; }
 }
 
 /// <summary>コミット 1 回の結果。</summary>
 public sealed record GitHubCommitResult(bool Ok, string Message)
 {
-    /// <summary>コミットの間にブランチが先へ進んでいた（fast-forward 失敗）。読み込み直してからコミットし直す必要がある。</summary>
+    /// <summary>最後に同期した後で他所が書き換えていた、またはコミットの間にブランチが先へ進んだ。読み込み直してからコミットし直す必要がある。</summary>
     public bool Conflict { get; init; }
 
     public bool AuthFailed { get; init; }
 }
 
 /// <summary>コミットに含める 1 ファイル分の変更。</summary>
-public sealed record GitHubFileChange(string Path, string Content);
+/// <param name="BaseSha">この内容の元にした版の blob の sha。null は GitHub に無かった（または分からない）。</param>
+public sealed record GitHubFileChange(string Path, string Content, string? BaseSha = null);
 
 /// <summary>
 /// GitHub と辞書ファイルをやり取りする。読み取りは Contents API（ファイル 1 つを Base64 で取得。
@@ -96,11 +101,12 @@ public static class GitHubApi
 
             var node = JsonNode.Parse(body) as JsonObject;
             var encoding = node?["encoding"]?.GetValue<string>() ?? "base64";
+            var fileSha = node?["sha"]?.GetValue<string>();
 
             // 1MB を超えるファイルは Contents API が content を返さず encoding だけ変わる。
             // その場合は Git Data API の blob を生のまま取る。download_url（raw.githubusercontent.com）は
             // 数 MB の辞書で 2 分以上かかることがあり、api.github.com からの取得より桁違いに遅い。
-            if (encoding != "base64" && node?["sha"]?.GetValue<string>() is { Length: > 0 } sha)
+            if (encoding != "base64" && fileSha is { Length: > 0 } sha)
             {
                 var blobUrl = $"{ApiBase}/repos/{Uri.EscapeDataString(owner)}/{Uri.EscapeDataString(repo)}/git/blobs/{Uri.EscapeDataString(sha)}";
                 using var blobRequest = NewRequest(HttpMethod.Get, blobUrl, token);
@@ -110,7 +116,7 @@ public static class GitHubApi
                 if (!blobResponse.IsSuccessStatusCode)
                     return new GitHubFileResult(false, string.Format(Strings.GitHub_DownloadFailed, (int)blobResponse.StatusCode));
                 var bytes = await blobResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                return new GitHubFileResult(true, Strings.GitHub_FetchOk, Encoding.UTF8.GetString(bytes));
+                return new GitHubFileResult(true, Strings.GitHub_FetchOk, Encoding.UTF8.GetString(bytes)) { Sha = sha };
             }
 
             // sha が無い応答に備えて download_url も残す（ZasDictAndroid と同じフォールバック）。
@@ -131,7 +137,7 @@ public static class GitHubApi
 
             var content = node?["content"]?.GetValue<string>() ?? "";
             var decoded = Encoding.UTF8.GetString(Convert.FromBase64String(content.Replace("\n", "")));
-            return new GitHubFileResult(true, Strings.GitHub_FetchOk, decoded);
+            return new GitHubFileResult(true, Strings.GitHub_FetchOk, decoded) { Sha = fileSha };
         }
         catch (TaskCanceledException)
         {
@@ -168,6 +174,19 @@ public static class GitHubApi
             if (!refOk) return Failure<GitHubCommitResult>(refStatus, (msg, auth) => new GitHubCommitResult(false, string.Format(Strings.GitHub_BranchFetchFailed, msg)) { AuthFailed = auth });
             var currentCommitSha = (JsonNode.Parse(refBody) as JsonObject)?["object"]?["sha"]?.GetValue<string>();
             if (currentCommitSha is null) return new GitHubCommitResult(false, Strings.GitHub_BranchParseFailed);
+
+            // 最後に同期した版から書き換わっていたら止める。ここから先は手元の全文で置き換えるので、
+            // 止めないと他の端末の変更が黙って消える（下の fast-forward の失敗では、この数秒の間の更新しか防げない）。
+            foreach (var file in files)
+            {
+                var contentsUrl = $"{repoBase}/contents/{EscapePath(file.Path)}?ref={currentCommitSha}";
+                var (fileOk, fileBody, fileStatus) = await SendAsync(HttpMethod.Get, contentsUrl, token, null).ConfigureAwait(false);
+                if (fileStatus == HttpStatusCode.NotFound) continue;
+                if (!fileOk) return Failure<GitHubCommitResult>(fileStatus, (msg, auth) => new GitHubCommitResult(false, string.Format(Strings.GitHub_FetchFailed, msg)) { AuthFailed = auth });
+                var remoteSha = (JsonNode.Parse(fileBody) as JsonObject)?["sha"]?.GetValue<string>();
+                if (remoteSha != file.BaseSha && remoteSha != BlobSha(file.Content))
+                    return new GitHubCommitResult(false, Strings.GitHub_RemoteUpdatedConflict) { Conflict = true };
+            }
 
             // 2. そのコミットが指すベースツリーの sha
             var commitUrl = $"{repoBase}/git/commits/{currentCommitSha}";
@@ -227,6 +246,13 @@ public static class GitHubApi
         {
             return new GitHubCommitResult(false, string.Format(Strings.GitHub_CommitFailedStatus, ex.Message));
         }
+    }
+
+    /// <summary>git がこの内容のファイルに付ける sha（"blob &lt;バイト数&gt;\0" を前に付けた SHA-1）。</summary>
+    public static string BlobSha(string content)
+    {
+        var body = Encoding.UTF8.GetBytes(content);
+        return Convert.ToHexString(SHA1.HashData(Encoding.ASCII.GetBytes($"blob {body.Length}\0").Concat(body).ToArray())).ToLowerInvariant();
     }
 
     private static async Task<(bool Ok, string Body, HttpStatusCode Status)> SendAsync(
