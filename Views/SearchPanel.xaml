@@ -98,16 +98,23 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <!-- 見出し語・訳語とも 1 行に収める。既定スタイルの Wrap のままだと
-                                     折り返しが優先されて TextTrimming が働かず、行の高さも一定にならない
+                                <!-- 見出し語も訳語 1 つずつも、それぞれ 1 行に収める。既定スタイルの Wrap のままだと
+                                     折り返しが優先されて TextTrimming が働かない
                                      （MaxHeight で切ると文字サイズ倍率を上げたときに字が縦に欠ける） -->
                                 <TextBlock Text="{Binding DisplayForm}"
                                            FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=h3}"
                                            FontFamily="{Binding Source={x:Static vm:HeadwordFontState.Instance}, Path=Family}"
                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding TranslationSummary}" Foreground="{DynamicResource Muted}"
-                                           FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
-                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                <!-- Focusable を残すと、一覧の矢印キー移動が行の中のこの欄に止まりうる。 -->
+                                <ItemsControl ItemsSource="{Binding TranslationLines}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Mode=OneTime}" Foreground="{DynamicResource Muted}"
+                                                       FontSize="{Binding Source={x:Static vm:FontScaleState.Instance}, Path=Scale, Converter={StaticResource ScaleFont}, ConverterParameter=body}"
+                                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                             <!-- 中身（編集・複製・削除）は開く直前に Opening で詰める。
                                  ComboBox 等と同じく Popup は使えない（OBS のウィンドウキャプチャに映らない）ため
